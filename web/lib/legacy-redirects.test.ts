@@ -99,6 +99,12 @@ describe("legacyRedirect", () => {
       expect(legacyRedirect("GET", "/Browse/Sites/45/Details", "")).toEqual({ status: 301, location: "/sites/45" });
     });
 
+    it("carries a fuzzed Sort query over unchanged (live alert 2026-12-06); the site page treats it as an unknown column", () => {
+      expect(
+        legacyRedirect("GET", "/Browse/Sites/39202/Details", "?Sort=BotanicalName..%2C%29%28.%22%2C%27.&SortAsc=True"),
+      ).toEqual({ status: 301, location: "/sites/39202?Sort=BotanicalName..%2C%29%28.%22%2C%27.&SortAsc=True" });
+    });
+
     it("/Browse/States/{id}/Details -> /states/{id}", () => {
       expect(legacyRedirect("GET", "/Browse/States/7/Details", "")).toEqual({ status: 301, location: "/states/7" });
     });

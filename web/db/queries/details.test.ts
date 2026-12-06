@@ -369,6 +369,17 @@ describe("details.sql", () => {
       }
     });
 
+    // Live alerts 2026-12-06 08:05-08:07 UTC: ~100 requests to
+    // /Browse/Sites/{id}/Details with injection-style Sort values, each
+    // rejected by legacy's sort switch (NotImplementedException). The value
+    // is only ever a lookup key here, never part of a query.
+    it("injection-style sort values (live alert 2026-12-06) fall back to the default order, not an error", async () => {
+      for (const sort of ["BotanicalName..,)(.\",'.", "BotanicalName'", "MaxHeight;--", "BotanicalName\u0000"]) {
+        const result = await siteSpeciesGrid(gridSiteId, { sort, sortAscending: true }, sql);
+        expect(result.rows.map((r) => r.scientificName)).toEqual(["Acer rubrum", "Fagus grandifolia", "Quercus alba"]);
+      }
+    });
+
     it("pages at size 10 (page index 0-based, `page ?? 0`)", async () => {
       const result = await siteSpeciesGrid(gridSiteId, { page: 0 }, sql);
       expect(result.pageIndex).toBe(0);
