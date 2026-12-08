@@ -88,6 +88,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Check this is the migration branch
+        working-directory: .
+        run: |
+          if [ ! -f web/scripts/dump-legacy.ps1 ] || [ ! -f web/scripts/migrate-data.ts ]; then
+            echo "::error::This branch has no dump script or delta loader. Run again and pick the migration branch in \"Use workflow from\"."
+            exit 1
+          fi
+
       - name: Install sqlcmd
         run: scripts/ci/install-go-sqlcmd.sh
 
