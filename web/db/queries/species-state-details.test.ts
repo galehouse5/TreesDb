@@ -170,13 +170,17 @@ describe("species-state-details.sql", () => {
     // URL-encoded into one value (`siteSpeciesSort=Site%26siteSpeciesSortAsc=True%26...`),
     // which legacy's sort switch rejects with NotImplementedException.
     it("a mangled sort value carrying the rest of the query string falls back to the natural order, not an error", () => {
-      const mangled = "Site&siteSpeciesSortAsc=True&stateSpeciesSort=State&stateSpeciesSortAsc=True&treesSort=Girth&treesSortAsc=False";
       const sites = [
         { siteId: 2, siteName: "Beta", maxHeight: 1 },
         { siteId: 1, siteName: "Alpha", maxHeight: 2 },
       ] as unknown as RecordedSiteRow[];
-      const result = sortAndPage(sites, RECORDED_SITES_SORT_KEYS, { sort: mangled, sortAscending: true }, RECORDED_SITES_SORT_KEYS.Site);
-      expect(result.rows.map((r) => r.siteName)).toEqual(["Alpha", "Beta"]);
+      for (const mangled of [
+        "Site&siteSpeciesSortAsc=True&stateSpeciesSort=State&stateSpeciesSortAsc=True&treesSort=Girth&treesSortAsc=False",
+        "MaxHeight&siteSpeciesSortAsc=False", // live alert 2026-12-08, site 41399
+      ]) {
+        const result = sortAndPage(sites, RECORDED_SITES_SORT_KEYS, { sort: mangled, sortAscending: true }, RECORDED_SITES_SORT_KEYS.Site);
+        expect(result.rows.map((r) => r.siteName)).toEqual(["Alpha", "Beta"]);
+      }
     });
 
     it("without a naturalKeyFn, omits it entirely (no 4th arg) and stays query-natural even when sortAscending=false is (nonsensically) passed alongside a blank sort", () => {

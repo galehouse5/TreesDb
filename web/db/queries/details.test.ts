@@ -373,8 +373,15 @@ describe("details.sql", () => {
     // /Browse/Sites/{id}/Details with injection-style Sort values, each
     // rejected by legacy's sort switch (NotImplementedException). The value
     // is only ever a lookup key here, never part of a query.
-    it("injection-style sort values (live alert 2026-12-06) fall back to the default order, not an error", async () => {
-      for (const sort of ["BotanicalName..,)(.\",'.", "BotanicalName'", "MaxHeight;--", "BotanicalName\u0000"]) {
+    it("injection-style sort values (live alerts 2026-12-06 and 12-07) fall back to the default order, not an error", async () => {
+      for (const sort of [
+        "BotanicalName..,)(.\",'.",
+        "BotanicalName'",
+        "MaxHeight;--",
+        "BotanicalName\u0000",
+        "CommonName') UNION ALL SELECT 37,37,37,CONCAT(CONCAT('qkpkq','gKQzSWlIsC'),'qpkbq'),37,37,37,37,37,37-- uzTt",
+        "MaxGirth' UNION ALL SELECT NULL,NULL,NULL,NULL,NULL,NULL,NULL-- bHRo",
+      ]) {
         const result = await siteSpeciesGrid(gridSiteId, { sort, sortAscending: true }, sql);
         expect(result.rows.map((r) => r.scientificName)).toEqual(["Acer rubrum", "Fagus grandifolia", "Quercus alba"]);
       }
