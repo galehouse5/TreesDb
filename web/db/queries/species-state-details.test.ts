@@ -7,6 +7,7 @@ import {
   recordedStatesForSpecies,
   recordedTreesForSpeciesInSite,
   RECORDED_SITES_SORT_KEYS,
+  RECORDED_STATES_SORT_KEYS,
   resolveSpeciesSlug,
   siteSpeciesMaxima,
   sitesForState,
@@ -16,7 +17,7 @@ import {
   stateSpeciesMaxima,
   stateSummary,
 } from "./species-state-details.sql";
-import type { RecordedSiteRow } from "./species-state-details.sql";
+import type { RecordedSiteRow, RecordedStateRow } from "./species-state-details.sql";
 import type { SqlTag } from "./sql-tag";
 import { createTestDb, insertCountry, insertSite, insertState, insertTree, pgliteSqlTag } from "./test-helpers";
 
@@ -181,6 +182,30 @@ describe("species-state-details.sql", () => {
         const result = sortAndPage(sites, RECORDED_SITES_SORT_KEYS, { sort: mangled, sortAscending: true }, RECORDED_SITES_SORT_KEYS.Site);
         expect(result.rows.map((r) => r.siteName)).toEqual(["Alpha", "Beta"]);
       }
+    });
+
+    // Live alert 2026-12-21: a crawler walked every site-species Details page
+    // with these (valid) sort values until legacy's database hit its request
+    // limit. They must sort here, not fall back.
+    it("sorts the site and state grids by the crawler's MaxGirth / MaxCrownSpread values, descending", () => {
+      const sites = [
+        { siteId: 1, siteName: "Alpha", maxHeight: 30, maxGirth: 2, maxCrownSpread: 9 },
+        { siteId: 2, siteName: "Beta", maxHeight: 20, maxGirth: 5, maxCrownSpread: 4 },
+        { siteId: 3, siteName: "Gamma", maxHeight: 10, maxGirth: 3, maxCrownSpread: 7 },
+      ] as unknown as RecordedSiteRow[];
+      const byGirth = sortAndPage(sites, RECORDED_SITES_SORT_KEYS, { sort: "MaxGirth", sortAscending: false }, RECORDED_SITES_SORT_KEYS.Site);
+      expect(byGirth.rows.map((r) => r.siteName)).toEqual(["Beta", "Gamma", "Alpha"]);
+      const bySpread = sortAndPage(sites, RECORDED_SITES_SORT_KEYS, { sort: "MaxCrownSpread", sortAscending: false }, RECORDED_SITES_SORT_KEYS.Site);
+      expect(bySpread.rows.map((r) => r.siteName)).toEqual(["Alpha", "Gamma", "Beta"]);
+
+      const states = [
+        { stateId: 1, stateName: "Ohio", maxHeight: 1, maxGirth: 4, maxCrownSpread: 1 },
+        { stateId: 2, stateName: "Maine", maxHeight: 2, maxGirth: 1, maxCrownSpread: 8 },
+      ] as unknown as RecordedStateRow[];
+      const statesBySpread = sortAndPage(states, RECORDED_STATES_SORT_KEYS, { sort: "MaxCrownSpread", sortAscending: false }, RECORDED_STATES_SORT_KEYS.State);
+      expect(statesBySpread.rows.map((r) => r.stateName)).toEqual(["Maine", "Ohio"]);
+      const statesByGirth = sortAndPage(states, RECORDED_STATES_SORT_KEYS, { sort: "MaxGirth", sortAscending: false }, RECORDED_STATES_SORT_KEYS.State);
+      expect(statesByGirth.rows.map((r) => r.stateName)).toEqual(["Ohio", "Maine"]);
     });
 
     it("without a naturalKeyFn, omits it entirely (no 4th arg) and stays query-natural even when sortAscending=false is (nonsensically) passed alongside a blank sort", () => {

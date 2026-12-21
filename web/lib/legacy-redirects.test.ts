@@ -206,6 +206,18 @@ describe("legacyRedirect", () => {
       ).toEqual({ status: 301, location: `/species/${SILVER_FIR_SLUG}?site=436` });
     });
 
+    it("collapses a crawler's sort permutations (live alert 2026-12-21) to one canonical URL per site and species", () => {
+      for (const query of [
+        "?parameterNamePrefix=stateSpecies&siteSpeciesPage=0&siteSpeciesSort=MaxGirth&siteSpeciesSortAsc=False&stateSpeciesSort=MaxCrownSpread&stateSpeciesSortAsc=False",
+        "?parameterNamePrefix=siteSpecies&siteSpeciesSort=MaxCrownSpread&siteSpeciesSortAsc=False&stateSpeciesSort=MaxGirth&stateSpeciesSortAsc=False&treesPage=1&treesSort=Height&treesSortAsc=False",
+      ]) {
+        expect(legacyRedirect("GET", "/Browse/Sites/41545/Species/Abies alba (Silver Fir)/Details", query)).toEqual({
+          status: 301,
+          location: `/species/${SILVER_FIR_SLUG}?site=41545`,
+        });
+      }
+    });
+
     it("/Browse/States/{id}/Species/{seg}/Details -> /species/{slug}?state={id}", () => {
       expect(
         legacyRedirect("GET", "/Browse/States/12/Species/Abies alba (Silver Fir)/Details", ""),
