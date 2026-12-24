@@ -208,6 +208,20 @@ describe("species-state-details.sql", () => {
       expect(statesByGirth.rows.map((r) => r.stateName)).toEqual(["Ohio", "Maine"]);
     });
 
+    // Live alerts 2026-12-22/23 and 12-24: crawlers sent the sort in lower
+    // case (`statespeciessort=maxcrownspread`) and as random numbers; legacy's
+    // case-sensitive sort switch throws on both. Here they fall back.
+    it("lower-cased and numeric sort values fall back to the natural order, not an error", () => {
+      const states = [
+        { stateId: 2, stateName: "Maine", maxHeight: 2, maxGirth: 1, maxCrownSpread: 8 },
+        { stateId: 1, stateName: "Ohio", maxHeight: 1, maxGirth: 4, maxCrownSpread: 9 },
+      ] as unknown as RecordedStateRow[];
+      for (const sort of ["maxcrownspread", "666044011"]) {
+        const result = sortAndPage(states, RECORDED_STATES_SORT_KEYS, { sort, sortAscending: false }, RECORDED_STATES_SORT_KEYS.State);
+        expect(result.rows.map((r) => r.stateName)).toEqual(["Maine", "Ohio"]);
+      }
+    });
+
     it("without a naturalKeyFn, omits it entirely (no 4th arg) and stays query-natural even when sortAscending=false is (nonsensically) passed alongside a blank sort", () => {
       const result = sortAndPage(rows, keyFns, { sortAscending: false });
       expect(result.rows.map((r) => r.id)).toEqual([1, 2, 3]); // untouched -- sortAscending only applies to a MATCHED sort key

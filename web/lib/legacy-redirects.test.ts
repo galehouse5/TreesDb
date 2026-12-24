@@ -218,6 +218,23 @@ describe("legacyRedirect", () => {
       }
     });
 
+    it("matches an all-lower-case crawler URL (live alerts 2026-12-23) and drops its sort", () => {
+      expect(
+        legacyRedirect(
+          "GET",
+          "/browse/sites/40166/species/pinus sylvestris (scots pine)/details",
+          "?parameternameprefix=statespecies&statespeciessort=maxcrownspread&statespeciessortasc=false",
+        ),
+      ).toEqual({ status: 301, location: `/species/${speciesSlug("Pinus sylvestris", "Scots Pine")}?site=40166` });
+      expect(
+        legacyRedirect(
+          "GET",
+          "/Browse/Sites/38535/Species/Betula alleghaniensis (Yellow Birch)/Details",
+          "?parameterNamePrefix=stateSpecies&stateSpeciesSortAsc=False&siteSpeciesSort=666044011&siteSpeciesSortAsc=True&treesSort=502765356&treesSortAsc=True",
+        ),
+      ).toEqual({ status: 301, location: `/species/${speciesSlug("Betula alleghaniensis", "Yellow Birch")}?site=38535` });
+    });
+
     it("/Browse/States/{id}/Species/{seg}/Details -> /species/{slug}?state={id}", () => {
       expect(
         legacyRedirect("GET", "/Browse/States/12/Species/Abies alba (Silver Fir)/Details", ""),
