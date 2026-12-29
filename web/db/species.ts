@@ -77,6 +77,51 @@ interface NamePair {
   common_name: string;
 }
 
+/** Names whose slugs match but aren't the same words ("Oak" and "Oak?") each
+ * keep a species row, so the later one gets a numbered slug. */
+async function unusedSlug(pair: NamePair, sql: SqlTag): Promise<string> {
+  const base = speciesSlug(pair.scientific_name, pair.common_name);
+  for (let n = 1; ; n++) {
+    const slug = n === 1 ? base : `${base}-${n}`;
+    const taken = await sql<{ id: number }>`select id from species where slug = ${slug}`;
+    if (taken.length === 0) return slug;
+  }
+}
+
+/** Ignores case, spacing and the punctuation people vary in species names. */
+function foldName(name: string): string {
+  return name.toLowerCase().replace(/[\s\p{Pd}'\u2018\u2019`".,()]+/gu, "");
+}
+
+/**
+ * Returns a function giving the spelling to import a species name under. A
+ * name that differs from a known species only in spacing, hyphens or similar
+ * ("White-Oak" for "White Oak") takes the known spelling: both would have the
+ * same page address, and they are the same species. Also covers two spellings
+ * new in the same trip; the first wins.
+ */
+export function speciesSpellings(sql: SqlTag): (scientificName: string, commonName: string) => Promise<[string, string]> {
+  const seen = new Map<string, NamePair[]>();
+  return async (scientificName, commonName) => {
+    const slug = speciesSlug(scientificName, commonName);
+    let known = seen.get(slug);
+    if (!known) {
+      known = await sql<NamePair>`select scientific_name, common_name from species where slug = ${slug}`;
+      seen.set(slug, known);
+    }
+    const lower = (a: string, b: string) => `${a}\n${b}`.toLowerCase();
+    if (known.some((k) => lower(k.scientific_name, k.common_name) === lower(scientificName, commonName))) {
+      return [scientificName, commonName];
+    }
+    const match = known.find(
+      (k) => foldName(k.scientific_name) === foldName(scientificName) && foldName(k.common_name) === foldName(commonName),
+    );
+    if (match) return [match.scientific_name, match.common_name];
+    known.push({ scientific_name: scientificName, common_name: commonName });
+    return [scientificName, commonName];
+  };
+}
+
 /**
  * Brings `species` in line with the distinct name pairs in `trees`, then
  * upserts `SPECIES_SYNONYMS`. Idempotent. A species no tree carries is
@@ -87,18 +132,18 @@ export async function syncSpecies(
   synonyms: readonly SpeciesSynonymSeed[] = SPECIES_SYNONYMS,
 ): Promise<SyncSpeciesResult> {
   const missing = await sql<NamePair>`
-    select distinct t.scientific_name, t.common_name
+    select distinct on (lower(t.scientific_name), lower(t.common_name)) t.scientific_name, t.common_name
     from trees t
     where not exists (
       select 1 from species s
       where lower(s.scientific_name) = lower(t.scientific_name)
         and lower(s.common_name) = lower(t.common_name))
-    order by t.scientific_name, t.common_name
+    order by lower(t.scientific_name), lower(t.common_name), t.id
   `;
   for (const p of missing) {
     await sql`
       insert into species (scientific_name, common_name, slug)
-      values (${p.scientific_name}, ${p.common_name}, ${speciesSlug(p.scientific_name, p.common_name)})
+      values (${p.scientific_name}, ${p.common_name}, ${await unusedSlug(p, sql)})
     `;
   }
 

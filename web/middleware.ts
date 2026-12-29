@@ -115,6 +115,10 @@ const importAuthMiddleware = auth((req) => {
   const session = asAppSession(req.auth);
 
   if (!session) {
+    // A form posted after the session expired: a redirect here would replay the
+    // POST at the login page, which fails. Every /import action checks the
+    // session itself and redirects to login properly.
+    if (req.method === "POST") return NextResponse.next();
     const loginUrl = new URL("/account/login", req.nextUrl);
     loginUrl.searchParams.set("callbackUrl", `${req.nextUrl.pathname}${req.nextUrl.search}`);
     return NextResponse.redirect(loginUrl);

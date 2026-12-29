@@ -10,6 +10,7 @@
 // unsaved fields in the form beside the gallery are kept.
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { formText } from "@/lib/form-text";
 import { auth } from "@/auth";
 import { asAppSession } from "@/auth.config";
 import { assertTripEditable } from "@/db/queries/import-drafts.sql";
@@ -40,9 +41,9 @@ function safeReturnTo(raw: string, tripId: number): string {
 }
 
 async function readContext(formData: FormData): Promise<PhotoActionContext> {
-  const tripIdRaw = String(formData.get("tripId") ?? "");
+  const tripIdRaw = formText(formData, "tripId");
   const tripId = Number(tripIdRaw);
-  const returnTo = safeReturnTo(String(formData.get("returnTo") ?? ""), tripId);
+  const returnTo = safeReturnTo(formText(formData, "returnTo"), tripId);
 
   const session = asAppSession(await auth());
   if (!session) redirect(`/account/login?callbackUrl=${encodeURIComponent(returnTo)}`);
@@ -111,7 +112,7 @@ export async function saveImportPhotoCaptionAction(
   const ctx = await readContext(formData);
   const referenceId = Number(formData.get("referenceId") ?? "");
   try {
-    await updateImportPhotoCaption(ctx.tripId, referenceId, String(formData.get("caption") ?? ""), new Date());
+    await updateImportPhotoCaption(ctx.tripId, referenceId, formText(formData, "caption"), new Date());
   } catch (err) {
     if (err instanceof ImportPhotoAccessError) return { error: err.message };
     throw err;

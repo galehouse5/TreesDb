@@ -36,16 +36,10 @@
 // `Reimport()`'s own guard exactly: throws if the trip has NOT yet been
 // imported.
 //
-// DESIGN CHOICE (flagged): legacy's `RemoveMeasurementsByTrip`/
-// `RemoveVisitsByTrip` (the Reimport delete phase, see reimport.ts) never
-// call `RecalculateProperties` on a tree/site that merely LOSES a
-// measurement/visit but survives (only fully-orphaned trees/sites get
-// deleted). A surviving tree/site's headline can therefore be transiently
-// stale until the subsequent re-import's own merge touches it again --
-// this port reproduces that exactly (bug-compatible), rather than
-// "fixing" it by eagerly recomputing every survivor's headline, because
-// doing so would diverge from what replay parity (doc 07 §8) is measured
-// against.
+// D-031: when a trip is removed or reimported, trees and sites that keep
+// other measurements/visits have their headline values refreshed from what is
+// left (refreshTreeHeadline/refreshSiteHeadline). Legacy left the removed
+// trip's values showing.
 //
 // computed_measured_species_id (both `trees` and `tree_measurements`):
 // `lib/species-hash.ts`'s `speciesHash` (the plain, unscoped hash -- NOT
@@ -64,7 +58,7 @@
 // this file already operates on normalized text.
 
 import { markSiteStaleForTree, markStatesStaleForSite, recomputeStaleMetrics } from "../../db/recompute";
-import { syncSpecies } from "../../db/species";
+import { speciesSpellings, syncSpecies } from "../../db/species";
 import { defaultSql, type SqlTag, withTransaction } from "../../db/queries/sql-tag";
 import { speciesHash } from "../species-hash";
 import { buildSiteGraph } from "./graph";
@@ -77,7 +71,6 @@ import {
 import { candidateBoundingBox, shouldMergeSite, shouldMergeTree, type SiteMergeCandidate, type TreeMergeCandidate } from "./predicates";
 import {
   type CoordinatesFormatCode,
-  type CoordinatesInput,
   type ImportPhotoInput,
   type ImportSiteInput,
   type ImportTreeInput,
@@ -119,6 +112,23 @@ function toDateOnlyString(value: string | Date): string {
 /** D-016: collapse internal whitespace runs (+ trim) -- see file header. */
 function normalizeSpeciesText(s: string): string {
   return s.replace(/\s+/g, " ").trim();
+}
+
+/** Someone (or a second click) finished this trip first. */
+export class TripAlreadyImportedError extends Error {
+  constructor(tripId: number) {
+    super(`Import trip ${tripId} is already imported; use reimportTrip() to re-finish it.`);
+    this.name = "TripAlreadyImportedError";
+  }
+}
+
+/**
+ * Lets one finish, reimport or removal run at a time, until its transaction
+ * ends. Two at once could both see a trip as unfinished, or both add the same
+ * new site or species. Call first, before reading anything.
+ */
+export async function lockMerges(sql: SqlTag): Promise<void> {
+  await sql`select pg_advisory_xact_lock(710031)`;
 }
 
 export interface FinishTripResult {
@@ -620,7 +630,12 @@ async function mergeIntoExistingTree(
 ): Promise<void> {
   await insertMeasurement(sql, tripId, treeId, measurement, result);
   result.treesMerged++;
+  await refreshTreeHeadline(sql, treeId);
+  await markSiteStaleForTree(siteId, sql);
+}
 
+/** `Tree.RecalculateProperties` over the tree's stored measurements (at least one). */
+export async function refreshTreeHeadline(sql: SqlTag, treeId: number): Promise<void> {
   const allMeasurements = await loadTreeMeasurementsForHeadline(sql, treeId);
   const { headline: h } = applyTreeHeadline(allMeasurements);
   const speciesId = speciesHash(h.scientificName, h.commonName);
@@ -653,8 +668,6 @@ async function mergeIntoExistingTree(
   for (const p of h.photos) {
     await sql`insert into photo_references (type, tree_id, photo_id, caption) values (${p.type}, ${treeId}, ${p.photoId}, ${p.caption})`;
   }
-
-  await markSiteStaleForTree(siteId, sql);
 }
 
 // ---------------------------------------------------------------------------
@@ -722,6 +735,34 @@ async function insertNewSite(
   await markStatesStaleForSite(graph.stateId, sql);
 }
 
+/** `Site.RecalculateProperties` over the site's stored visits (at least one). */
+export async function refreshSiteHeadline(sql: SqlTag, siteId: number): Promise<void> {
+  const allVisits = await loadSiteVisitsForHeadline(sql, siteId);
+  const h = applySiteHeadline(allVisits);
+
+  await sql`
+    update sites set
+      ownership_type = ${h.ownershipType},
+      ownership_contact_info = ${h.ownershipContactInfo},
+      make_ownership_contact_info_public = ${h.makeOwnershipContactInfoPublic},
+      latitude = ${h.coordinates.latitude}, latitude_input_format = ${h.coordinates.latitudeInputFormat},
+      longitude = ${h.coordinates.longitude}, longitude_input_format = ${h.coordinates.longitudeInputFormat},
+      calculated_latitude = ${h.calculatedCoordinates.latitude}, calculated_latitude_input_format = ${h.calculatedCoordinates.latitudeInputFormat},
+      calculated_longitude = ${h.calculatedCoordinates.longitude}, calculated_longitude_input_format = ${h.calculatedCoordinates.longitudeInputFormat},
+      visit_count = ${h.visitCount}
+    where id = ${siteId}
+  `;
+
+  await sql`delete from site_visitors where site_id = ${siteId} and site_visit_id is null`;
+  for (const v of h.visitors) {
+    await sql`insert into site_visitors (site_id, site_visit_id, first_name, last_name) values (${siteId}, ${null}, ${v.firstName}, ${v.lastName})`;
+  }
+  await sql`delete from photo_references where site_id = ${siteId} and type = 4`;
+  for (const p of h.photos) {
+    await sql`insert into photo_references (type, site_id, photo_id, caption) values (${p.type}, ${siteId}, ${p.photoId}, ${p.caption})`;
+  }
+}
+
 async function mergeIntoExistingSite(
   sql: SqlTag,
   tripId: number,
@@ -754,31 +795,7 @@ async function mergeIntoExistingSite(
     await sql`insert into photo_references (type, site_visit_id, photo_id, caption) values (${p.type}, ${visitId}, ${p.photoId}, ${p.caption})`;
   }
 
-  const allVisits = await loadSiteVisitsForHeadline(sql, siteId);
-  const h = applySiteHeadline(allVisits);
-
-  await sql`
-    update sites set
-      ownership_type = ${h.ownershipType},
-      ownership_contact_info = ${h.ownershipContactInfo},
-      make_ownership_contact_info_public = ${h.makeOwnershipContactInfoPublic},
-      latitude = ${h.coordinates.latitude}, latitude_input_format = ${h.coordinates.latitudeInputFormat},
-      longitude = ${h.coordinates.longitude}, longitude_input_format = ${h.coordinates.longitudeInputFormat},
-      calculated_latitude = ${h.calculatedCoordinates.latitude}, calculated_latitude_input_format = ${h.calculatedCoordinates.latitudeInputFormat},
-      calculated_longitude = ${h.calculatedCoordinates.longitude}, calculated_longitude_input_format = ${h.calculatedCoordinates.longitudeInputFormat},
-      visit_count = ${h.visitCount}
-    where id = ${siteId}
-  `;
-
-  await sql`delete from site_visitors where site_id = ${siteId} and site_visit_id is null`;
-  for (const v of h.visitors) {
-    await sql`insert into site_visitors (site_id, site_visit_id, first_name, last_name) values (${siteId}, ${null}, ${v.firstName}, ${v.lastName})`;
-  }
-  await sql`delete from photo_references where site_id = ${siteId} and type = 4`;
-  for (const p of h.photos) {
-    await sql`insert into photo_references (type, site_id, photo_id, caption) values (${p.type}, ${siteId}, ${p.photoId}, ${p.caption})`;
-  }
-
+  await refreshSiteHeadline(sql, siteId);
   await markStatesStaleForSite(stateId, sql);
 
   for (const tree of graph.trees) {
@@ -843,6 +860,7 @@ export async function runImport(sql: SqlTag, tripId: number): Promise<FinishTrip
   const context = await buildTripContext(sql, trip);
   const siteRows = await loadImportSites(sql, tripId);
 
+  const spelling = speciesSpellings(sql);
   const siteInputs: ImportSiteInput[] = [];
   const treeInputsBySite = new Map<number, ImportTreeInput[]>();
   for (const row of siteRows) {
@@ -851,7 +869,9 @@ export async function runImport(sql: SqlTag, tripId: number): Promise<FinishTrip
     const treeRows = await loadImportTrees(sql, row.id);
     const treeInputs: ImportTreeInput[] = [];
     for (const treeRow of treeRows) {
-      treeInputs.push(await buildImportTreeInput(sql, treeRow));
+      const treeInput = await buildImportTreeInput(sql, treeRow);
+      const [scientificName, commonName] = await spelling(treeInput.scientificName, treeInput.commonName);
+      treeInputs.push({ ...treeInput, scientificName, commonName });
     }
     treeInputsBySite.set(row.id, treeInputs);
   }
@@ -893,11 +913,10 @@ export async function finishTrip(
   sql: SqlTag = defaultSql(),
 ): Promise<FinishTripResult> {
   return withTransaction(sql, async (trx) => {
+    await lockMerges(trx);
     const trip = await loadTripRow(trx, tripId);
     if (trip.imported) {
-      throw new Error(
-        `Import trip ${tripId} is already imported; use reimportTrip() to re-finish it.`,
-      );
+      throw new TripAlreadyImportedError(tripId);
     }
     const result = await runImport(trx, tripId);
     await trx`update import_trips set imported = now() where id = ${tripId}`;

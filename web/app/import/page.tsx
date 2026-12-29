@@ -36,6 +36,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatDateMMDDYYYY } from "@/components/details/legacy-format";
 import { DataBadge, MutedBadge } from "@/components/import/wizard-ui";
+import { SubmitButton } from "@/components/import/submit-button";
 import { ConfirmSubmitButton } from "@/components/import/confirm-submit-button";
 import { cn } from "@/lib/utils";
 import { removeTripAction, startTripAction } from "./actions";
@@ -171,9 +172,9 @@ export default async function ImportIndexPage() {
         </CardHeader>
         <CardContent className="pt-4">
           <form action={startTripAction}>
-            <Button type="submit" size="lg" variant={started.length > 0 ? "outline" : "default"} className="w-full">
+            <SubmitButton size="lg" variant={started.length > 0 ? "outline" : "default"} className="w-full">
               Start a new trip
-            </Button>
+            </SubmitButton>
           </form>
         </CardContent>
       </Card>

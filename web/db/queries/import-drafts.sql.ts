@@ -35,6 +35,7 @@ import { CoordinatesFormat } from "../../lib/units/parse-coordinates";
 // (`lib/merge/reimport.ts`, additive exports -- see that file's header note)
 // rather than duplicating `RemoveMeasurementsByTrip`/`RemoveVisitsByTrip`.
 import { removeMeasurementsByTrip, removeVisitsByTrip } from "../../lib/merge/reimport";
+import { lockMerges } from "../../lib/merge/engine";
 import { recomputeStaleMetrics } from "../recompute";
 import { syncSpecies } from "../species";
 import { deleteImportSitePhotoReferences, deleteOrphanedPhotos } from "./import-photos.sql";
@@ -800,6 +801,7 @@ export async function removeTrip(
   sql: SqlTag = defaultSql(),
 ): Promise<number[]> {
   return withTransaction(sql, async (trx) => {
+    await lockMerges(trx);
     await assertTripEditable(tripId, userId, roles, trx);
 
     // Canonical-side cleanup -- no-op for a trip with no canonical rows yet

@@ -9,6 +9,7 @@
 // just trusted from the page's own GET-time check).
 import { sealState } from "@/lib/redisplay-state";
 import { redirect } from "next/navigation";
+import { formText } from "@/lib/form-text";
 import { auth } from "@/auth";
 import { asAppSession } from "@/auth.config";
 import { TripAccessError, assertTripEditable, listImportSites } from "@/db/queries/import-drafts.sql";
@@ -24,6 +25,7 @@ import {
   updateTree,
   updateTrunk,
 } from "@/db/queries/import-trees.sql";
+import { defaultSql, withTransaction } from "@/db/queries/sql-tag";
 import { treeRecordToStepInput } from "@/lib/import-finish";
 import {
   ImportTreeType,
@@ -89,13 +91,22 @@ function editUrl(tripId: number, treeId: number, state?: TreeRedisplayState): st
 // ---------------------------------------------------------------------------
 
 export async function addTreeAction(formData: FormData): Promise<void> {
-  const tripIdRaw = String(formData.get("tripId") ?? "");
+  const tripIdRaw = formText(formData, "tripId");
   const siteId = Number(formData.get("siteId") ?? "");
   const { tripId, userId } = await requireEditableTrip(tripIdRaw);
 
   await initializeTreesForTrip(tripId, new Date());
-  const treeId = await createSingleTrunkTree(tripId, siteId, userId, new Date());
-  redirect(editUrl(tripId, treeId));
+  redirect(await newTreeUrl(tripId, siteId, userId));
+}
+
+/** Adds a tree and returns where to edit it, or the Trees page if the site is gone. */
+async function newTreeUrl(tripId: number, siteId: number, userId: number): Promise<string> {
+  try {
+    return editUrl(tripId, await createSingleTrunkTree(tripId, siteId, userId, new Date()));
+  } catch (err) {
+    if (err instanceof TreeAccessError) return `/import/${tripId}/trees`;
+    throw err;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -103,16 +114,20 @@ export async function addTreeAction(formData: FormData): Promise<void> {
 // ---------------------------------------------------------------------------
 
 export async function removeTreeAction(formData: FormData): Promise<void> {
-  const tripIdRaw = String(formData.get("tripId") ?? "");
+  const tripIdRaw = formText(formData, "tripId");
   const treeId = Number(formData.get("treeId") ?? "");
   const { tripId } = await requireEditableTrip(tripIdRaw);
 
+  await removeTreeIfPresent(tripId, treeId);
+  redirect(`/import/${tripId}/trees`);
+}
+
+async function removeTreeIfPresent(tripId: number, treeId: number): Promise<void> {
   try {
     await deletePhotoBlobs(await removeTree(tripId, treeId, new Date()));
   } catch (err) {
     if (!(err instanceof TreeAccessError)) throw err;
   }
-  redirect(`/import/${tripId}/trees`);
 }
 
 // ---------------------------------------------------------------------------
@@ -130,43 +145,44 @@ export async function removeTreeAction(formData: FormData): Promise<void> {
 //   saveAndRemoveTrunk:{id}    save (excluding that trunk), remove it
 //   saveAndAddTree:{siteId}    save, then create a tree in that site
 //   saveAndContinue            save, then run the Continue gate below
+//   removeTree:{id}            remove another tree; nothing here is saved or lost
 // ---------------------------------------------------------------------------
 
 function readTreeInput(formData: FormData): TreeStepInput {
   return {
     treeType: Number(formData.get("treeType")) === ImportTreeType.MultiTrunk ? ImportTreeType.MultiTrunk : ImportTreeType.SingleTrunk,
-    commonName: String(formData.get("commonName") ?? ""),
-    scientificName: String(formData.get("scientificName") ?? ""),
+    commonName: formText(formData, "commonName"),
+    scientificName: formText(formData, "scientificName"),
     status: Number(formData.get("status") ?? TreeStatus.NotSpecified) as TreeStatus,
     ageClass: Number(formData.get("ageClass") ?? TreeAgeClass.NotSpecified) as TreeAgeClass,
     ageType: Number(formData.get("ageType") ?? TreeAgeType.NotSpecified) as TreeAgeType,
-    age: String(formData.get("age") ?? ""),
-    height: String(formData.get("height") ?? ""),
+    age: formText(formData, "age"),
+    height: formText(formData, "height"),
     heightMeasurementMethod: Number(
       formData.get("heightMeasurementMethod") ?? TreeHeightMeasurementMethod.NotSpecified,
     ) as TreeHeightMeasurementMethod,
-    girth: String(formData.get("girth") ?? ""),
-    combinedGirthNumberOfTrunks: String(formData.get("combinedGirthNumberOfTrunks") ?? ""),
-    crownSpread: String(formData.get("crownSpread") ?? ""),
-    elevation: String(formData.get("elevation") ?? ""),
+    girth: formText(formData, "girth"),
+    combinedGirthNumberOfTrunks: formText(formData, "combinedGirthNumberOfTrunks"),
+    crownSpread: formText(formData, "crownSpread"),
+    elevation: formText(formData, "elevation"),
     terrainType: Number(formData.get("terrainType") ?? TreeTerrainType.NotSpecified) as TreeTerrainType,
     formType: Number(formData.get("formType") ?? TreeFormType.Multi) as TreeFormType,
-    coordinates: String(formData.get("coordinates") ?? ""),
-    generalComments: String(formData.get("generalComments") ?? ""),
+    coordinates: formText(formData, "coordinates"),
+    generalComments: formText(formData, "generalComments"),
   };
 }
 
 function readTrunkInput(formData: FormData, trunkId: number): TrunkInput {
   return {
-    girth: String(formData.get(`trunk_${trunkId}_girth`) ?? ""),
-    girthMeasurementHeight: String(formData.get(`trunk_${trunkId}_girthMeasurementHeight`) ?? ""),
-    height: String(formData.get(`trunk_${trunkId}_height`) ?? ""),
-    trunkComments: String(formData.get(`trunk_${trunkId}_trunkComments`) ?? ""),
+    girth: formText(formData, `trunk_${trunkId}_girth`),
+    girthMeasurementHeight: formText(formData, `trunk_${trunkId}_girthMeasurementHeight`),
+    height: formText(formData, `trunk_${trunkId}_height`),
+    trunkComments: formText(formData, `trunk_${trunkId}_trunkComments`),
   };
 }
 
 export async function saveTreeAction(formData: FormData): Promise<void> {
-  const tripIdRaw = String(formData.get("tripId") ?? "");
+  const tripIdRaw = formText(formData, "tripId");
   const treeId = Number(formData.get("treeId") ?? "");
   const { tripId, userId } = await requireEditableTrip(tripIdRaw);
 
@@ -181,13 +197,14 @@ export async function saveTreeAction(formData: FormData): Promise<void> {
     ? Number(intent.slice("saveAndRemoveTrunk:".length))
     : null;
 
-  const trunkIdsRaw = String(formData.get("trunkIds") ?? "");
-  const trunkIds = trunkIdsRaw
+  const trunkIdsRaw = formText(formData, "trunkIds");
+  const input = readTreeInput(formData);
+  // Switching to single trunk deletes the trunks, so their fields don't count.
+  const trunkIds = (input.treeType === ImportTreeType.MultiTrunk ? trunkIdsRaw : "")
     .split(",")
     .map((s) => Number(s.trim()))
     .filter((n) => Number.isInteger(n) && n > 0 && n !== removingTrunkId);
 
-  const input = readTreeInput(formData);
   const trunkInputs: Record<number, TrunkInput> = {};
   for (const id of trunkIds) trunkInputs[id] = readTrunkInput(formData, id);
 
@@ -202,17 +219,23 @@ export async function saveTreeAction(formData: FormData): Promise<void> {
       ? { totalDegreesLat: site.latitude, totalDegreesLng: site.longitude }
       : undefined;
 
-  const trunksCount = input.treeType === ImportTreeType.MultiTrunk ? trunkIds.length : 0;
-  const { normalized, requiredErrors, optionalErrors } = buildTreeStep(input, trunksCount, { siteCoordinates });
+  const { normalized, requiredErrors, optionalErrors } = buildTreeStep(input, trunkIds.length, { siteCoordinates });
 
   const trunkErrors: Record<number, TrunkFieldError[]> = {};
   const normalizedTrunks: Record<number, ReturnType<typeof buildTrunkInput>["normalized"]> = {};
-  if (input.treeType === ImportTreeType.MultiTrunk) {
-    for (const id of trunkIds) {
-      const { normalized: n, errors } = buildTrunkInput(trunkInputs[id]!);
-      normalizedTrunks[id] = n;
-      if (errors.length > 0) trunkErrors[id] = errors;
-    }
+  for (const id of trunkIds) {
+    const { normalized: n, errors } = buildTrunkInput(trunkInputs[id]!);
+    normalizedTrunks[id] = n;
+    if (errors.length > 0) trunkErrors[id] = errors;
+  }
+
+  // Removing another tree must neither lose what is typed here nor wait for it
+  // to be valid: hand it back unsaved.
+  if (intent.startsWith("removeTree:")) {
+    await removeTreeIfPresent(tripId, Number(intent.slice("removeTree:".length)));
+    redirect(
+      editUrl(tripId, treeId, { input, trunkInputs, requiredErrors: [], optionalErrors: [], trunkErrors: {} }),
+    );
   }
 
   const hasRequiredErrors = requiredErrors.length > 0 || Object.keys(trunkErrors).length > 0;
@@ -224,50 +247,59 @@ export async function saveTreeAction(formData: FormData): Promise<void> {
     );
   }
 
-  await updateTree(
-    tripId,
-    treeId,
-    {
-      type: normalized.treeType,
-      commonName: normalized.commonName,
-      scientificName: normalized.scientificName,
-      status: normalized.status,
-      ageClass: normalized.ageClass,
-      ageType: normalized.ageType,
-      age: normalized.age,
-      height: normalized.height.feet,
-      heightInputFormat: normalized.height.inputFormat,
-      heightMeasurementMethod: normalized.heightMeasurementMethod,
-      girth: normalized.girth.feet,
-      girthInputFormat: normalized.girth.inputFormat,
-      combinedGirthNumberOfTrunks: normalized.combinedGirthNumberOfTrunks,
-      crownSpread: normalized.crownSpread.feet,
-      crownSpreadInputFormat: normalized.crownSpread.inputFormat,
-      elevation: normalized.elevation.feet,
-      elevationInputFormat: normalized.elevation.inputFormat,
-      terrainType: normalized.terrainType,
-      formType: normalized.formType,
-      numberOfTrunks: normalized.numberOfTrunks,
-      latitude: normalized.coordinates.latitude.totalDegrees,
-      latitudeInputFormat: normalized.coordinates.latitude.inputFormat,
-      longitude: normalized.coordinates.longitude.totalDegrees,
-      longitudeInputFormat: normalized.coordinates.longitude.inputFormat,
-      generalComments: normalized.generalComments,
-    },
-    new Date(),
-  );
+  try {
+    await withTransaction(defaultSql(), async (trx) => {
+      await updateTree(
+        tripId,
+        treeId,
+        {
+          type: normalized.treeType,
+          commonName: normalized.commonName,
+          scientificName: normalized.scientificName,
+          status: normalized.status,
+          ageClass: normalized.ageClass,
+          ageType: normalized.ageType,
+          age: normalized.age,
+          height: normalized.height.feet,
+          heightInputFormat: normalized.height.inputFormat,
+          heightMeasurementMethod: normalized.heightMeasurementMethod,
+          girth: normalized.girth.feet,
+          girthInputFormat: normalized.girth.inputFormat,
+          combinedGirthNumberOfTrunks: normalized.combinedGirthNumberOfTrunks,
+          crownSpread: normalized.crownSpread.feet,
+          crownSpreadInputFormat: normalized.crownSpread.inputFormat,
+          elevation: normalized.elevation.feet,
+          elevationInputFormat: normalized.elevation.inputFormat,
+          terrainType: normalized.terrainType,
+          formType: normalized.formType,
+          numberOfTrunks: normalized.numberOfTrunks,
+          latitude: normalized.coordinates.latitude.totalDegrees,
+          latitudeInputFormat: normalized.coordinates.latitude.inputFormat,
+          longitude: normalized.coordinates.longitude.totalDegrees,
+          longitudeInputFormat: normalized.coordinates.longitude.inputFormat,
+          generalComments: normalized.generalComments,
+        },
+        new Date(),
+        trx,
+      );
 
-  for (const id of trunkIds) {
-    const n = normalizedTrunks[id]!;
-    await updateTrunk(tripId, id, {
-      girth: n.girth.feet,
-      girthInputFormat: n.girth.inputFormat,
-      girthMeasurementHeight: n.girthMeasurementHeight.feet,
-      girthMeasurementHeightInputFormat: n.girthMeasurementHeight.inputFormat,
-      height: n.height.feet,
-      heightInputFormat: n.height.inputFormat,
-      trunkComments: n.trunkComments,
-    }, new Date());
+      for (const id of trunkIds) {
+        const n = normalizedTrunks[id]!;
+        await updateTrunk(tripId, id, {
+          girth: n.girth.feet,
+          girthInputFormat: n.girth.inputFormat,
+          girthMeasurementHeight: n.girthMeasurementHeight.feet,
+          girthMeasurementHeightInputFormat: n.girthMeasurementHeight.inputFormat,
+          height: n.height.feet,
+          heightInputFormat: n.height.inputFormat,
+          trunkComments: n.trunkComments,
+        }, new Date(), trx);
+      }
+    });
+  } catch (err) {
+    // The tree or a trunk was removed in another tab: show what is there now.
+    if (err instanceof TreeAccessError) redirect(editUrl(tripId, treeId));
+    throw err;
   }
 
   // Follow-up mutation/navigation for the compound intents (fields are
@@ -290,8 +322,7 @@ export async function saveTreeAction(formData: FormData): Promise<void> {
   }
   if (intent.startsWith("saveAndAddTree:")) {
     const targetSiteId = Number(intent.slice("saveAndAddTree:".length));
-    const newTreeId = await createSingleTrunkTree(tripId, targetSiteId, userId, new Date());
-    redirect(editUrl(tripId, newTreeId));
+    redirect(await newTreeUrl(tripId, targetSiteId, userId));
   }
   if (intent.startsWith("saveAndEdit:")) {
     redirect(editUrl(tripId, Number(intent.slice("saveAndEdit:".length))));
@@ -342,7 +373,7 @@ async function redirectPastTreesGate(tripId: number): Promise<never> {
 }
 
 export async function continueAction(formData: FormData): Promise<void> {
-  const tripIdRaw = String(formData.get("tripId") ?? "");
+  const tripIdRaw = formText(formData, "tripId");
   const { tripId } = await requireEditableTrip(tripIdRaw);
 
   await initializeTreesForTrip(tripId, new Date());

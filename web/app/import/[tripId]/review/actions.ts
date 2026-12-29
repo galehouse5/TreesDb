@@ -31,7 +31,7 @@ import { asAppSession } from "@/auth.config";
 import { TripAccessError, assertTripEditable } from "@/db/queries/import-drafts.sql";
 import { defaultSql } from "@/db/queries/sql-tag";
 import { hasBlockingErrors, validateTripForFinish } from "@/lib/import-finish";
-import { finishTrip } from "@/lib/merge/engine";
+import { TripAlreadyImportedError, finishTrip } from "@/lib/merge/engine";
 import { reimportTrip } from "@/lib/merge/reimport";
 import { loadReviewGraph, toFinishGraphInput } from "./load-graph";
 
@@ -80,6 +80,7 @@ export async function finishAction(formData: FormData): Promise<void> {
       await finishTrip(tripId, defaultSql());
     }
   } catch (err) {
+    if (err instanceof TripAlreadyImportedError) redirect(`/import`); // a second click
     // A database error is ours, not the user's: report it and show a plain
     // sentence rather than the raw Postgres message (lib/finish-error.ts).
     if (isDatabaseError(err)) {

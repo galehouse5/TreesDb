@@ -176,9 +176,9 @@ export default async function SitesStepPage({ params, searchParams }: SitesStepP
       ) : (
         <form action={addSiteAction}>
           <input type="hidden" name="tripId" value={tripId} />
-          <Button type="submit" variant="outline" className="w-full border-dashed">
+          <SubmitButton variant="outline" className="w-full border-dashed">
             Add site
-          </Button>
+          </SubmitButton>
         </form>
       )}
 
@@ -206,13 +206,12 @@ export default async function SitesStepPage({ params, searchParams }: SitesStepP
               <form action={continueSitesAction}>
                 <input type="hidden" name="tripId" value={tripId} />
                 <input type="hidden" name="ignoreOptionalErrors" value={showOptionalBanner ? "true" : "false"} />
-                <Button
-                  type="submit"
+                <SubmitButton
                   size="lg"
                   className={cn(showOptionalBanner && "bg-amber-600 text-white hover:bg-amber-600/90")}
                 >
                   {showOptionalBanner ? "Continue, ignoring optional errors" : "Continue"}
-                </Button>
+                </SubmitButton>
               </form>
             )}
           </div>

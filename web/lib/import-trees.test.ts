@@ -271,3 +271,31 @@ describe("redisplay round trip", () => {
     );
   });
 });
+
+describe("limits on numbers", () => {
+  const fields = (overrides: Partial<TreeStepInput>) =>
+    buildTreeStep(baseTreeInput(overrides), 2).requiredErrors.map((e) => e.field);
+
+  it.each(["99999999999", "0x10", "1e3", "3.5", "old"])("rejects the age %s", (age) => {
+    expect(fields({ age })).toEqual(["age"]);
+  });
+
+  it("accepts ages of ancient clones", () => {
+    expect(fields({ age: "80000" })).toEqual([]);
+  });
+
+  it("rejects distances no tree could have, including ones that overflow", () => {
+    expect(fields({ height: "10001", girth: "9".repeat(60), crownSpread: "4000 m" })).toEqual(["height", "girth", "crownSpread"]);
+    expect(fields({ height: "10000" })).toEqual([]);
+    expect(buildTrunkInput(baseTrunkInput({ girth: "8", girthMeasurementHeight: "9".repeat(60) })).errors.map((e) => e.field)).toEqual([
+      "girthMeasurementHeight",
+    ]);
+  });
+
+  it("rejects odd trunk counts", () => {
+    const multi = { treeType: ImportTreeType.MultiTrunk, formType: TreeFormType.Multi };
+    for (const n of ["0", "0x2", "99999999999"]) {
+      expect(fields({ ...multi, combinedGirthNumberOfTrunks: n })).toEqual(["combinedGirthNumberOfTrunks"]);
+    }
+  });
+});

@@ -362,6 +362,7 @@ export function TreeForm({
             name="generalComments"
             defaultValue={input.generalComments}
             rows={3}
+            aria-invalid={!!fieldError(requiredErrors, "generalComments")}
           />
           <ErrorText message={fieldError(requiredErrors, "generalComments")} />
         </div>
@@ -398,7 +399,9 @@ export function TreeForm({
                       id={`trunk_${trunk.id}_girthMeasurementHeight`}
                       name={`trunk_${trunk.id}_girthMeasurementHeight`}
                       defaultValue={trunkInput.girthMeasurementHeight}
+                      aria-invalid={!!trunkFieldError(errors, "girthMeasurementHeight")}
                     />
+                    <ErrorText message={trunkFieldError(errors, "girthMeasurementHeight")} />
                   </div>
                   <div className="space-y-1">
                     <label htmlFor={`trunk_${trunk.id}_height`} className="text-xs font-medium">
@@ -420,7 +423,9 @@ export function TreeForm({
                       id={`trunk_${trunk.id}_trunkComments`}
                       name={`trunk_${trunk.id}_trunkComments`}
                       defaultValue={trunkInput.trunkComments}
+                      aria-invalid={!!trunkFieldError(errors, "trunkComments")}
                     />
+                    <ErrorText message={trunkFieldError(errors, "trunkComments")} />
                   </div>
                   {/* Ordinal label (raw DB ids leaked before), confirm like
                       every other destructive control, and save-first: this

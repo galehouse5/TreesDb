@@ -17,6 +17,7 @@ import { TreePineIcon } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmSubmitButton } from "@/components/import/confirm-submit-button";
+import { SubmitButton } from "@/components/import/submit-button";
 import { SECTION_HEADER_CLASS, SECTION_TITLE_CLASS } from "@/components/import/wizard-ui";
 import { PhotoGallery } from "@/components/import/photo-gallery";
 import { cn } from "@/lib/utils";
@@ -196,7 +197,19 @@ export default async function TreesStepPage({ params, searchParams }: TreesStepP
                         </li>
                       ) : null}
                     </ul>
-                    {trees.length > 1 ? (
+                    {trees.length > 1 && openFormId ? (
+                      <ConfirmSubmitButton
+                        form={openFormId}
+                        name="intent"
+                        value={`removeTree:${tree.id}`}
+                        variant="destructive"
+                        size="sm"
+                        className="mt-2"
+                        message="Remove this tree?"
+                      >
+                        Remove
+                      </ConfirmSubmitButton>
+                    ) : trees.length > 1 ? (
                       <form action={removeTreeAction} className="mt-2">
                         <input type="hidden" name="tripId" value={tripId} />
                         <input type="hidden" name="treeId" value={tree.id} />
@@ -230,9 +243,9 @@ export default async function TreesStepPage({ params, searchParams }: TreesStepP
                 <form action={addTreeAction}>
                   <input type="hidden" name="tripId" value={tripId} />
                   <input type="hidden" name="siteId" value={site.id} />
-                  <Button type="submit" variant="outline" className="w-full border-dashed">
+                  <SubmitButton variant="outline" className="w-full border-dashed">
                     Add tree
-                  </Button>
+                  </SubmitButton>
                 </form>
               )}
             </CardContent>
@@ -252,7 +265,7 @@ export default async function TreesStepPage({ params, searchParams }: TreesStepP
           ) : (
             <form action={continueAction}>
               <input type="hidden" name="tripId" value={tripId} />
-              <Button type="submit" size="lg">Continue</Button>
+              <SubmitButton size="lg">Continue</SubmitButton>
             </form>
           )}
         </CardContent>

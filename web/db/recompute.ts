@@ -111,6 +111,9 @@ export async function recomputeStaleMetrics(
       const [m] = await siteMetrics(id, trx);
       if (!m) continue;
       await applySiteMetrics(trx, id, m);
+      // FlagStaleMetrics_Sites fires on this UPDATE in legacy, which is how a
+      // changed tree reaches its state's totals.
+      await trx`update states set are_metrics_stale = true where id = (select state_id from sites where id = ${id})`;
       sitesUpdated++;
     }
 

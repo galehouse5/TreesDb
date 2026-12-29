@@ -9,11 +9,23 @@
 //   unsaved it is an ordinary link.
 // - Any other link out of the page (Back, step links, the site header) asks
 //   first, as does closing or reloading the tab.
+// - So does the browser's Back button, where the browser lets a page do that
+//   (the Navigation API; elsewhere Back still leaves without asking).
+// - A second click while a save is running is ignored. This covers buttons
+//   outside the form (Add tree, Continue), which SubmitButton can't.
 // - Fields that failed validation are scrolled to and focused, as legacy did
 //   (SmoothScrollInFocus). A form the user just opened is scrolled into view.
 import { useEffect, useRef } from "react";
+import { useFormStatus } from "react-dom";
 
 const LEAVE_MESSAGE = "You have unsaved changes on this page. Leave without saving them?";
+
+/** The part of the Navigation API used here; TypeScript's DOM types may lack it. */
+interface NavigationLike {
+  addEventListener(type: "navigate", listener: (event: NavigateEventLike) => void): void;
+  removeEventListener(type: "navigate", listener: (event: NavigateEventLike) => void): void;
+}
+type NavigateEventLike = Event & { navigationType: string };
 
 interface FormGuardProps {
   /** What the fields were rendered with. A change means the server has caught up with the form. */
@@ -31,6 +43,13 @@ export function FormGuard({ savedValues, unsaved, opened = false, errorKey }: Fo
   // with no name set, that is a plain save.
   const submitRef = useRef<HTMLButtonElement>(null);
   const dirtyRef = useRef(unsaved);
+
+  const { pending } = useFormStatus();
+  const submittingRef = useRef(false);
+
+  useEffect(() => {
+    if (!pending) submittingRef.current = false;
+  }, [pending]);
 
   useEffect(() => {
     dirtyRef.current = unsaved;
@@ -72,12 +91,31 @@ export function FormGuard({ savedValues, unsaved, opened = false, errorKey }: Fo
       if (dirtyRef.current) event.preventDefault();
     };
 
+    const onSubmit = (event: SubmitEvent) => {
+      if (submittingRef.current) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      submittingRef.current = true;
+    };
+
+    const navigation = (window as { navigation?: NavigationLike }).navigation;
+    const onNavigate = (event: NavigateEventLike) => {
+      if (event.navigationType !== "traverse" || !event.cancelable || !dirtyRef.current) return;
+      if (confirm(LEAVE_MESSAGE)) dirtyRef.current = false;
+      else event.preventDefault();
+    };
+
     form.addEventListener("input", markDirty);
+    form.addEventListener("submit", onSubmit);
+    navigation?.addEventListener("navigate", onNavigate);
     // Capture on window: runs before next/link's own click handler.
     window.addEventListener("click", onClick, true);
     window.addEventListener("beforeunload", onBeforeUnload);
     return () => {
       form.removeEventListener("input", markDirty);
+      form.removeEventListener("submit", onSubmit);
+      navigation?.removeEventListener("navigate", onNavigate);
       window.removeEventListener("click", onClick, true);
       window.removeEventListener("beforeunload", onBeforeUnload);
     };

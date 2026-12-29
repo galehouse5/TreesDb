@@ -23,10 +23,8 @@
 //     is left with ZERO measurements, delete the tree entirely (and its
 //     Photos/Measurers, cascade="all-delete-orphan"). Trees.FlagStaleMetrics_
 //     Trees fires on that Trees.Trees DELETE -> the tree's (surviving) site
-//     is marked stale. A tree that merely loses one of several measurements
-//     but survives triggers NOTHING (the trigger is scoped to Trees.Trees
-//     row mutations, not Measurements mutations) -- see engine.ts's header
-//     DESIGN CHOICE note on why no headline recompute happens here either.
+//     is marked stale. A tree that survives gets its headline refreshed
+//     (D-031; legacy left it showing the removed measurement).
 //   RemoveVisitsByTrip(trip): for every site with >=1 visit tagged to this
 //     trip, remove exactly those visits; if the site is left with ZERO
 //     visits, delete the site entirely (cascading Trees/Photos/Visitors).
@@ -47,7 +45,7 @@
 import { markSiteStaleForTree, markStatesStaleForSite, recomputeStaleMetrics } from "../../db/recompute";
 import { syncSpecies } from "../../db/species";
 import { defaultSql, type SqlTag, withTransaction } from "../../db/queries/sql-tag";
-import { type FinishTripResult, runImport } from "./engine";
+import { type FinishTripResult, lockMerges, refreshSiteHeadline, refreshTreeHeadline, runImport } from "./engine";
 
 interface TripImportedRow {
   id: number;
@@ -95,9 +93,13 @@ export async function removeMeasurementsByTrip(sql: SqlTag, tripId: number): Pro
     const countRows = await sql<{ n: number }>`
       select count(*)::int as n from tree_measurements where tree_id = ${treeId}
     `;
-    if ((countRows[0]?.n ?? 0) >= 1) continue; // tree survives -- no Trees.Trees mutation, no stale-flag per legacy trigger scope.
-
     const siteRows = await sql<{ site_id: number }>`select site_id from trees where id = ${treeId}`;
+    if ((countRows[0]?.n ?? 0) >= 1) {
+      await refreshTreeHeadline(sql, treeId);
+      if (siteRows[0]) await markSiteStaleForTree(siteRows[0].site_id, sql);
+      continue;
+    }
+
     await sql`delete from tree_measurers where tree_id = ${treeId}`;
     await sql`delete from photo_references where type = 6 and tree_id = ${treeId}`;
     await sql`delete from trees where id = ${treeId}`;
@@ -128,7 +130,11 @@ export async function removeVisitsByTrip(sql: SqlTag, tripId: number): Promise<v
     const countRows = await sql<{ n: number }>`
       select count(*)::int as n from site_visits where site_id = ${siteId}
     `;
-    if ((countRows[0]?.n ?? 0) >= 1) continue; // site survives -- SiteVisits has no staleness trigger of its own.
+    if ((countRows[0]?.n ?? 0) >= 1) {
+      await refreshSiteHeadline(sql, siteId);
+      await markSiteStaleForTree(siteId, sql); // the site's metrics include its coordinates
+      continue;
+    }
 
     const stateRows = await sql<{ state_id: number }>`select state_id from sites where id = ${siteId}`;
 
@@ -169,6 +175,7 @@ export async function reimportTrip(
   sql: SqlTag = defaultSql(),
 ): Promise<FinishTripResult> {
   return withTransaction(sql, async (trx) => {
+    await lockMerges(trx);
     const trip = await loadTripImportedFlag(trx, tripId);
     if (!trip.imported) {
       throw new Error(
@@ -182,6 +189,10 @@ export async function reimportTrip(
     // specific identity-map/cascade hazard ("deleted object would be
     // re-saved by cascade") that has no equivalent in a plain-SQL port --
     // every delete above already committed within this same transaction.
+
+    // Forget species only this trip had, so a corrected spelling isn't
+    // matched back to the old one (speciesSpellings).
+    await syncSpecies(trx);
 
     const result = await runImport(trx, tripId);
     await trx`update import_trips set imported = now() where id = ${tripId}`;

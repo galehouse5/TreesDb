@@ -341,6 +341,26 @@ export interface TreeOptionalContext {
   siteCoordinates?: { totalDegreesLat: number; totalDegreesLng: number };
 }
 
+// Limits legacy didn't have. Anything larger is a typo, and the largest values
+// don't fit the database or overflow the volume and points calculations.
+const MAX_DISTANCE_FEET = 10_000;
+const MAX_AGE = 1_000_000;
+const MAX_TRUNKS = 10_000;
+
+function distanceError(distance: ParsedDistance): string | null {
+  if (distance.inputFormat === DistanceFormat.Invalid) {
+    return "Distance must be in fff.f', fff' ii'', mmm.mm m, or yyy.yy yd format."; // Distance.cs:30
+  }
+  if (distance.feet > MAX_DISTANCE_FEET) return "Distance must not exceed 10,000 feet.";
+  return null;
+}
+
+/** Plain digits up to `max`, else NaN (`Number` alone also reads "0x10" and "1e9"). */
+function wholeNumber(text: string, max: number): number {
+  const value = /^\d+$/.test(text) ? Number(text) : NaN;
+  return value <= max ? value : NaN;
+}
+
 /**
  * Splits validation into Required (blocks every submit) vs Optional (blocks
  * only unless the caller passes `ignoreOptional: true`, i.e. the "Save,
@@ -377,28 +397,11 @@ export function buildTreeStep(
   }
 
   const height = parseDistance(input.height);
-  if (height.inputFormat === DistanceFormat.Invalid) {
-    // Distance.cs:30 -- shared message across every Distance-typed field.
-    requiredErrors.push({
-      field: "height",
-      message: "Distance must be in fff.f', fff' ii'', mmm.mm m, or yyy.yy yd format.",
-    });
-  }
-
   const girth = parseDistance(input.girth);
-  if (girth.inputFormat === DistanceFormat.Invalid) {
-    requiredErrors.push({
-      field: "girth",
-      message: "Distance must be in fff.f', fff' ii'', mmm.mm m, or yyy.yy yd format.",
-    });
-  }
-
   const crownSpread = parseDistance(input.crownSpread);
-  if (crownSpread.inputFormat === DistanceFormat.Invalid) {
-    requiredErrors.push({
-      field: "crownSpread",
-      message: "Distance must be in fff.f', fff' ii'', mmm.mm m, or yyy.yy yd format.",
-    });
+  for (const [field, distance] of [["height", height], ["girth", girth], ["crownSpread", crownSpread]] as const) {
+    const message = distanceError(distance);
+    if (message) requiredErrors.push({ field, message });
   }
 
   const elevation = parseElevation(input.elevation);
@@ -444,9 +447,15 @@ export function buildTreeStep(
     requiredErrors.push({ field: "generalComments", message: "General comments must not exceed 1,000 characters." }); // TreeBase.cs:154
   }
 
-  const age = input.age.trim() === "" ? null : Number(input.age.trim());
-  if (age !== null && (!Number.isFinite(age) || !Number.isInteger(age) || age < 0)) {
-    requiredErrors.push({ field: "age", message: "Age must be non-negative." }); // TreeBase.cs:273
+  const ageText = input.age.trim();
+  const age = ageText === "" ? null : wholeNumber(ageText, MAX_AGE);
+  if (Number.isNaN(age)) {
+    requiredErrors.push({
+      field: "age",
+      message: ageText.startsWith("-")
+        ? "Age must be non-negative." // TreeBase.cs:273
+        : `Age must be a whole number of years, up to ${MAX_AGE.toLocaleString("en-US")}.`,
+    });
   }
 
   const isMulti = input.treeType === ImportTreeType.MultiTrunk;
@@ -454,11 +463,8 @@ export function buildTreeStep(
   let combinedGirthNumberOfTrunks: number | null = null;
   if (isMulti) {
     const raw = input.combinedGirthNumberOfTrunks.trim();
-    combinedGirthNumberOfTrunks = raw === "" ? null : Number(raw);
-    if (
-      combinedGirthNumberOfTrunks !== null &&
-      (!Number.isFinite(combinedGirthNumberOfTrunks) || !Number.isInteger(combinedGirthNumberOfTrunks) || combinedGirthNumberOfTrunks < 1)
-    ) {
+    combinedGirthNumberOfTrunks = raw === "" ? null : wholeNumber(raw, MAX_TRUNKS);
+    if (combinedGirthNumberOfTrunks !== null && !(combinedGirthNumberOfTrunks >= 1)) {
       requiredErrors.push({
         field: "combinedGirthNumberOfTrunks",
         message: "Number of trunks in combined girth must be positive.", // MultiTrunkTree.cs:64
@@ -556,21 +562,15 @@ export function buildTrunkInput(input: TrunkInput): { normalized: NormalizedTrun
   const errors: TrunkFieldError[] = [];
 
   const girth = parseDistance(input.girth);
-  if (girth.inputFormat === DistanceFormat.Invalid) {
-    errors.push({ field: "girth", message: "Distance must be in fff.f', fff' ii'', mmm.mm m, or yyy.yy yd format." });
-  }
-
   const girthMeasurementHeight = parseDistance(input.girthMeasurementHeight);
-  if (girthMeasurementHeight.inputFormat === DistanceFormat.Invalid) {
-    errors.push({
-      field: "girthMeasurementHeight",
-      message: "Distance must be in fff.f', fff' ii'', mmm.mm m, or yyy.yy yd format.",
-    });
-  }
-
   const height = parseDistance(input.height);
-  if (height.inputFormat === DistanceFormat.Invalid) {
-    errors.push({ field: "height", message: "Distance must be in fff.f', fff' ii'', mmm.mm m, or yyy.yy yd format." });
+  for (const [field, distance] of [
+    ["girth", girth],
+    ["girthMeasurementHeight", girthMeasurementHeight],
+    ["height", height],
+  ] as const) {
+    const message = distanceError(distance);
+    if (message) errors.push({ field, message });
   }
 
   // Trunk.cs:22-26: at least one of Height/Girth must be specified. Legacy

@@ -145,6 +145,13 @@ export interface NormalizedTripStep {
   measurers: MeasurerName[];
 }
 
+/** A real calendar date in legacy's `datetime` range (years 1753-9999). */
+function isStorableDate(text: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text) || text < "1753") return false;
+  const parsed = new Date(`${text}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(text);
+}
+
 /**
  * Applies every `Trip.cs` setter transform, THEN validates the result
  * against every Required-tagged attribute on `Trip`/`Name` reachable from
@@ -169,9 +176,12 @@ export function buildTripStep(input: TripStepInput): {
     errors.push({ field: "name", message: "Trip name must not exceed 100 characters." }); // Trip.cs:23
   }
 
-  const date = input.date && input.date.trim() !== "" ? input.date : null;
+  let date = input.date.trim() || null;
   if (date === null) {
     errors.push({ field: "date", message: "Trip date must be specified." }); // Trip.cs:32
+  } else if (!isStorableDate(date)) {
+    errors.push({ field: "date", message: "Trip date must be a real date with a four-digit year." });
+    date = null;
   }
 
   const measurerContactInfo = normalizeTrimOnly(input.measurerContactInfo);
@@ -206,6 +216,8 @@ export function buildTripStep(input: TripStepInput): {
           field: measurerFields[i]!,
           message: "Name must be in Lastname, Firstname format.", // ImportMapping.cs:33-35
         });
+      } else if (m.firstName.length > 50 || m.lastName.length > 50) {
+        errors.push({ field: measurerFields[i]!, message: "First and last names must not exceed 50 characters each." });
       }
     });
   }

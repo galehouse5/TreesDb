@@ -24,6 +24,7 @@
 // of them at once.
 import { sealState } from "@/lib/redisplay-state";
 import { redirect } from "next/navigation";
+import { formText } from "@/lib/form-text";
 import { auth } from "@/auth";
 import { asAppSession } from "@/auth.config";
 import {
@@ -78,14 +79,14 @@ async function requireEditableTrip(tripIdRaw: string, callbackPath: string): Pro
 
 function readSiteStepInput(formData: FormData): SiteStepInput {
   return {
-    name: String(formData.get("name") ?? ""),
-    coordinates: String(formData.get("coordinates") ?? ""),
+    name: formText(formData, "name"),
+    coordinates: formText(formData, "coordinates"),
     stateId: formData.get("stateId") ? Number(formData.get("stateId")) : null,
-    county: String(formData.get("county") ?? ""),
-    ownershipType: String(formData.get("ownershipType") ?? ""),
-    ownershipContactInfo: String(formData.get("ownershipContactInfo") ?? ""),
+    county: formText(formData, "county"),
+    ownershipType: formText(formData, "ownershipType"),
+    ownershipContactInfo: formText(formData, "ownershipContactInfo"),
     makeOwnershipContactInfoPublic: formData.get("makeOwnershipContactInfoPublic") === "on",
-    comments: String(formData.get("comments") ?? ""),
+    comments: formText(formData, "comments"),
   };
 }
 
@@ -99,7 +100,7 @@ async function findStateBounds(stateId: number | null, states: ImportStateOption
  * from the trip's CURRENT `DefaultState`/`DefaultCounty` (which the most
  * recently successfully-saved site may have updated, `Site.SetTripDefaults`). */
 export async function addSiteAction(formData: FormData): Promise<void> {
-  const tripIdRaw = String(formData.get("tripId") ?? "");
+  const tripIdRaw = formText(formData, "tripId");
   const tripId = await requireEditableTrip(tripIdRaw, `/import/${tripIdRaw}/sites`);
 
   const trip = await getTrip(tripId);
@@ -123,7 +124,7 @@ export async function addSiteAction(formData: FormData): Promise<void> {
  * a hidden form field the redisplayed form flips on for its retry submit.
  */
 export async function saveSiteAction(formData: FormData): Promise<void> {
-  const tripIdRaw = String(formData.get("tripId") ?? "");
+  const tripIdRaw = formText(formData, "tripId");
   const siteId = Number(formData.get("siteId") ?? "");
   const ignoreOptionalErrors = formData.get("ignoreOptionalErrors") === "true";
   const tripId = await requireEditableTrip(tripIdRaw, `/import/${tripIdRaw}/sites`);
@@ -211,7 +212,7 @@ export async function saveSiteAction(formData: FormData): Promise<void> {
  * GET (`ImportController.cs:91`).
  */
 export async function removeSiteAction(formData: FormData): Promise<void> {
-  const tripIdRaw = String(formData.get("tripId") ?? "");
+  const tripIdRaw = formText(formData, "tripId");
   const siteId = Number(formData.get("siteId") ?? "");
   const tripId = await requireEditableTrip(tripIdRaw, `/import/${tripIdRaw}/sites`);
 
@@ -268,7 +269,7 @@ async function continuePastSites(tripId: number, ignoreOptionalErrors: boolean):
 }
 
 export async function continueSitesAction(formData: FormData): Promise<void> {
-  const tripIdRaw = String(formData.get("tripId") ?? "");
+  const tripIdRaw = formText(formData, "tripId");
   const ignoreOptionalErrors = formData.get("ignoreOptionalErrors") === "true";
   const tripId = await requireEditableTrip(tripIdRaw, `/import/${tripIdRaw}/sites`);
 

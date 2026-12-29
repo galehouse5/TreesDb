@@ -403,3 +403,26 @@ made in this plan; the executor appends from D-016 onward.
   the new password; a verified one is refused.
 - Unlike legacy, it also gets a new verification token, so an older emailed
   link can't confirm a password someone else chose later.
+
+## D-031: Removing or reimporting a trip refreshes what it shared (2026-12-29)
+
+- Why: when a trip is removed, a tree or site that other trips also measured
+  kept the removed trip's height, dates, photos, coordinates and ownership
+  contact info. Legacy does the same; the contact info alone is reason to fix it.
+- `removeMeasurementsByTrip`/`removeVisitsByTrip` now recalculate each survivor
+  from its remaining measurements/visits. The replay harness (doc 07 §8) will
+  show this as a difference for such trees and sites.
+- A site's totals changing now marks its state for recalculation, as legacy's
+  trigger on `Sites.Sites` did.
+- Finish, reimport and removal run one at a time (an advisory lock), so a double
+  click or two people finishing together can't import anything twice.
+
+## D-032: Species spelled with different punctuation join the known species (2026-12-29)
+
+- Why: "White-Oak" and "White Oak" have the same page address (D-011), and the
+  unique index made Finish fail for good.
+- On import, a name that matches a known species except for case, spacing,
+  hyphens, apostrophes, full stops, commas or parentheses takes the known
+  spelling. The draft keeps what was typed, as in D-016.
+- Names that share an address but differ otherwise ("Oak" and "Oak?") stay
+  separate species. The address then opens the first one, a known limitation.

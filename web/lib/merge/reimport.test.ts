@@ -4,7 +4,8 @@
 import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { finishTrip } from "./engine";
-import { reimportTrip } from "./reimport";
+import { recomputeStaleMetrics } from "../../db/recompute";
+import { reimportTrip, removeMeasurementsByTrip, removeVisitsByTrip } from "./reimport";
 import { createTestDb, insertCountry, insertState, pgliteSqlTag } from "../../db/queries/test-helpers";
 import type { SqlTag } from "../../db/queries/sql-tag";
 import { CoordinatesFormat } from "./types";
@@ -298,14 +299,9 @@ describe("reimportTrip", () => {
       select count(*)::int as n from site_visits where site_id = ${siteId}
     `;
     expect(visitRows[0]!.n).toBe(1);
-    // ...but per engine.ts's documented DESIGN CHOICE (matching legacy
-    // exactly), the orphan-cleanup phase never recomputes a SURVIVING
-    // site's headline -- the stored `visit_count` column is left stale at
-    // its pre-cleanup value until something merges into this site again.
-    const [staleHeadline] = await sql<{ visit_count: number }>`
-      select visit_count from sites where id = ${siteId}
-    `;
-    expect(staleHeadline!.visit_count).toBe(2);
+    // ...and so does the surviving site's own count (D-031).
+    const [headline] = await sql<{ visit_count: number }>`select visit_count from sites where id = ${siteId}`;
+    expect(headline!.visit_count).toBe(1);
 
     const treesAfter = await sql<{ id: number }>`select id from trees where site_id = ${siteId}`;
     expect(treesAfter).toHaveLength(1); // trip1's tree untouched
@@ -346,5 +342,74 @@ describe("reimportTrip", () => {
     }>`select are_metrics_stale, computed_trees_measured_count from sites where id = ${siteId}`;
     expect(siteAfter!.are_metrics_stale).toBe(false); // recomputeStaleMetrics clears it before reimportTrip returns
     expect(siteAfter!.computed_trees_measured_count).toBe(2); // both trees counted again, sentinel gone
+  });
+
+  it("removing a trip restores a shared tree, site and state to the other trip's values", async () => {
+    const stateId = await freshState();
+    const at = { latitude: 45, latitudeInputFormat: 2, longitude: -88, longitudeInputFormat: 2 };
+
+    const trip1 = await insertImportTrip(db, { date: "2019-01-01" });
+    await insertImportTree(db, await insertImportSite(db, trip1, stateId, { name: "Undo Park", latitude: 45, longitude: -88 }), {
+      ...at,
+      height: 50,
+    });
+    await finishTrip(trip1, sql);
+    const snapshot = async () => ({
+      tree: await sql`select height, girth, last_measured, entspts, latitude from trees where site_id in (select id from sites where state_id = ${stateId})`,
+      site: await sql`select visit_count, ownership_contact_info, computed_rhi5, computed_trees_measured_count, computed_last_measurement_date from sites where state_id = ${stateId}`,
+      state: await sql`select computed_rhi5, computed_trees_measured_count, computed_last_measurement_date from states where id = ${stateId}`,
+      measurers: await sql`select first_name, last_name from tree_measurers where tree_id in (select t.id from trees t join sites s on s.id = t.site_id where s.state_id = ${stateId})`,
+    });
+    const before = await snapshot();
+
+    const trip2 = await insertImportTrip(db, { date: "2021-01-01" });
+    await insertImportTree(db, await insertImportSite(db, trip2, stateId, { name: "Undo Park", latitude: 45, longitude: -88 }), {
+      ...at,
+      height: 99,
+    });
+    expect((await finishTrip(trip2, sql)).treesMerged).toBe(1);
+    expect(await snapshot()).not.toEqual(before);
+
+    await removeMeasurementsByTrip(sql, trip2);
+    await removeVisitsByTrip(sql, trip2);
+    await recomputeStaleMetrics(sql);
+    expect(await snapshot()).toEqual(before);
+  });
+
+  it("a species spelled with different punctuation finishes and joins the known species", async () => {
+    const stateId = await freshState();
+    const add = async (name: string, commonNames: string[]) => {
+      const trip = await insertImportTrip(db, { date: "2020-01-01" });
+      const site = await insertImportSite(db, trip, stateId, { name, latitude: 46, longitude: -89 });
+      const ids = [];
+      for (const commonName of commonNames) {
+        ids.push(await insertImportTree(db, site, { commonName, scientificName: "Testus slugus" }));
+      }
+      await finishTrip(trip, sql);
+      return { trip, ids };
+    };
+    const names = async () =>
+      (await sql<{ common_name: string }>`select common_name from species where scientific_name = 'Testus slugus' order by 1`).map((r) => r.common_name);
+
+    await add("Slug One", ["Blue Oak"]);
+    const second = await add("Slug Two", ["Blue-Oak", "Blue  oak"]);
+    expect(await names()).toEqual(["Blue Oak"]);
+
+    // Different words that only share a slug stay apart.
+    await add("Slug Three", ["Blue Oak?"]);
+    expect(await names()).toEqual(["Blue Oak", "Blue Oak?"]);
+
+    // Two new spellings in one trip, and two that differ only by case.
+    const fourth = await add("Slug Four", ["Red-Oak", "Red Oak", "red oak"]);
+    expect(await names()).toEqual(["Blue Oak", "Blue Oak?", "Red-Oak"]);
+
+    // Correcting the only trip that has a spelling is not matched back to it.
+    for (const id of fourth.ids) await sql`update import_trees set common_name = 'Red Oak' where id = ${id}`;
+    await reimportTrip(fourth.trip, sql);
+    expect(await names()).toEqual(["Blue Oak", "Blue Oak?", "Red Oak"]);
+
+    // The draft keeps what was typed.
+    const [draft] = await sql<{ common_name: string }>`select common_name from import_trees where id = ${second.ids[0]}`;
+    expect(draft!.common_name).toBe("Blue-Oak");
   });
 });

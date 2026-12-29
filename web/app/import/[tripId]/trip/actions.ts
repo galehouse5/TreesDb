@@ -12,6 +12,7 @@
 // `model`, not a re-fetched entity, for exactly this reason).
 import { sealState } from "@/lib/redisplay-state";
 import { redirect } from "next/navigation";
+import { formText } from "@/lib/form-text";
 import { auth } from "@/auth";
 import { asAppSession } from "@/auth.config";
 import { assertTripEditable, saveTripStep } from "@/db/queries/import-drafts.sql";
@@ -27,7 +28,7 @@ function encodeState(state: TripStepRedisplayState): string {
 }
 
 export async function saveTripAction(formData: FormData): Promise<void> {
-  const tripIdRaw = String(formData.get("tripId") ?? "");
+  const tripIdRaw = formText(formData, "tripId");
   const tripId = Number(tripIdRaw);
 
   const session = asAppSession(await auth());
@@ -50,14 +51,14 @@ export async function saveTripAction(formData: FormData): Promise<void> {
   }
 
   const input: TripStepInput = {
-    name: String(formData.get("name") ?? ""),
-    date: String(formData.get("date") ?? ""),
-    measurerContactInfo: String(formData.get("measurerContactInfo") ?? ""),
+    name: formText(formData, "name"),
+    date: formText(formData, "date"),
+    measurerContactInfo: formText(formData, "measurerContactInfo"),
     makeMeasurerContactInfoPublic: formData.get("makeMeasurerContactInfoPublic") === "on",
-    firstMeasurer: String(formData.get("firstMeasurer") ?? ""),
-    secondMeasurer: String(formData.get("secondMeasurer") ?? ""),
-    thirdMeasurer: String(formData.get("thirdMeasurer") ?? ""),
-    website: String(formData.get("website") ?? ""),
+    firstMeasurer: formText(formData, "firstMeasurer"),
+    secondMeasurer: formText(formData, "secondMeasurer"),
+    thirdMeasurer: formText(formData, "thirdMeasurer"),
+    website: formText(formData, "website"),
   };
 
   const { normalized, errors } = buildTripStep(input);

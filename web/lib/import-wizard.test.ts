@@ -200,3 +200,30 @@ describe("import-wizard", () => {
     });
   });
 });
+
+describe("values the database can't store are errors, not failures", () => {
+  const valid = {
+    name: "Trip",
+    date: "2024-02-29",
+    measurerContactInfo: "x",
+    makeMeasurerContactInfoPublic: false,
+    firstMeasurer: "Doe, Jane",
+    secondMeasurer: "",
+    thirdMeasurer: "",
+    website: "",
+  };
+
+  it.each(["275760-01-01", "0024-05-01", "2023-02-29", "not a date"])("rejects the date %s", (date) => {
+    expect(buildTripStep({ ...valid, date }).errors.map((e) => e.field)).toEqual(["date"]);
+  });
+
+  it("accepts a leap day", () => {
+    expect(buildTripStep(valid).errors).toEqual([]);
+  });
+
+  it("limits each measurer name to 50 characters", () => {
+    const at = (n: number) => buildTripStep({ ...valid, secondMeasurer: `${"a".repeat(n)}, Jane` }).errors.map((e) => e.field);
+    expect(at(50)).toEqual([]);
+    expect(at(51)).toEqual(["secondMeasurer"]);
+  });
+});
