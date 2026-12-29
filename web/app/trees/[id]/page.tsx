@@ -30,7 +30,8 @@ import { treeDetails, type TreeMeasurementRow } from "@/db/queries/details.sql";
 import { readUnitsPreference } from "@/lib/units/cookie";
 import type { Units } from "@/lib/units/format";
 import { speciesSlug } from "@/lib/slug";
-import { ExportDataLink, Portlet, PhotoSummaryTable, ReportRow, ReportTable, ViewOnMapLink } from "@/components/details/report-table";
+import { ExportDataLink, Portlet, PhotoSummaryTable, ReportRow, ReportTable, PageTitle, ViewOnMapLink } from "@/components/details/report-table";
+import { TreeIndexNotes } from "@/components/details/metric-notes";
 import { MeasurementView } from "./measurement-view";
 import {
   calculateTDI2,
@@ -102,12 +103,12 @@ interface TreeCardFields {
  * values -- extracted rows (`toReportRowsExcluding`) come only from here;
  * the pager/Measurers/Measured-on footer lives OUTSIDE in
  * measurement-view.tsx. */
-function treeCardTable(f: TreeCardFields, units: Units, speciesHref: string) {
+function treeCardTable(f: TreeCardFields, units: Units, speciesHref: string, key: number) {
   const tdi2 = calculateTDI2(f);
   const tdi3 = calculateTDI3(f);
   const champion = championPointsRow(f.championPoints, f.abbreviatedChampionPoints);
   return (
-    <ReportTable>
+    <ReportTable key={key}>
       <ReportRow label="Botanical name" tone="text">
         <Link href={speciesHref} className="italic text-link hover:underline">
           {f.scientificName}
@@ -169,7 +170,7 @@ export default async function TreeDetailsPage({ params }: TreeDetailsPageProps) 
   // measurement row) so the served default is byte-identical to the
   // pre-pager page for the extractor.
   const measurementTables = orderedMeasurements.map((m, i) =>
-    i === defaultIndex ? treeCardTable(data, units, speciesHref) : treeCardTable(m, units, speciesHref),
+    treeCardTable(i === defaultIndex ? data : m, units, speciesHref, m.id),
   );
   const measurementDates = orderedMeasurements.map((m) => formatDateMMDDYYYY(m.measured));
   const measurementMeasurers = orderedMeasurements.map((m) => concatenateNames(m.measurers));
@@ -202,6 +203,15 @@ export default async function TreeDetailsPage({ params }: TreeDetailsPageProps) 
        Measurement portlets keep their relative DOM order (the extractor
        collects "Measured on " headings in document order). */
     <div data-tree-id={data.id} className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 p-4">
+      <PageTitle
+        note={
+          <>
+            {data.scientificName}, at <Link href={`/sites/${data.siteId}`}>{data.siteName}</Link>
+          </>
+        }
+      >
+        {data.commonName}
+      </PageTitle>
       <div className="grid items-start gap-6 md:grid-cols-2">
         <Portlet heading="Tree" tabNav={<ExportDataLink href={`/export/trees/${treeId}`} />}>
           {/* Measurement pager (owner design 2026-07): the card's fields
@@ -215,6 +225,7 @@ export default async function TreeDetailsPage({ params }: TreeDetailsPageProps) 
             measurers={measurementMeasurers}
             defaultIndex={defaultIndex}
           />
+          <TreeIndexNotes />
         </Portlet>
 
         <div className="space-y-4">
@@ -247,6 +258,35 @@ export default async function TreeDetailsPage({ params }: TreeDetailsPageProps) 
         </div>
       </div>
 
+      {orderedMeasurements.length > 1 && (
+        <Portlet heading="Measurement history">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm tabular-nums [&_td]:px-3 [&_td]:py-2 [&_td]:align-top [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:font-medium [&_th]:text-muted-foreground">
+              <thead>
+                <tr className="border-b border-border">
+                  <th scope="col">Measured on</th>
+                  <th scope="col">Height</th>
+                  <th scope="col">Girth</th>
+                  <th scope="col">Crown spread</th>
+                  <th scope="col">Measurers</th>
+                </tr>
+              </thead>
+              <tbody>
+                {orderedMeasurements.map((m) => (
+                  <tr key={m.id} className="border-b border-border/60 last:border-0">
+                    <td>{formatDateMMDDYYYY(m.measured)}</td>
+                    <td>{historyValue(formatDistanceField(m.height, m.heightInputFormat, units))}</td>
+                    <td>{historyValue(formatDistanceField(m.girth, m.girthInputFormat, units, "subprefix"))}</td>
+                    <td>{historyValue(formatDistanceField(m.crownSpread, m.crownSpreadInputFormat, units))}</td>
+                    <td className="min-w-40">{concatenateNames(m.measurers)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Portlet>
+      )}
+
       {/* Measurement pager parity stash: the "Measured on ..." portlets are
           no longer part of the visible page (the Tree card's pager replaced
           them) but parity/extractors/new/tree-details.ts walks their
@@ -261,6 +301,11 @@ export default async function TreeDetailsPage({ params }: TreeDetailsPageProps) 
       </div>
     </div>
   );
+}
+
+/** "(no data)" and the like take up a whole column of a comparison; a dash reads faster. */
+function historyValue(text: string): string {
+  return text.startsWith("(") ? "-" : text;
 }
 
 function MeasurementPortlet({

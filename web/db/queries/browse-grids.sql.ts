@@ -141,7 +141,7 @@ export const BROWSE_GRID_PAGE_SIZE = 40;
  */
 export function resolveBrowsePageIndex(page: number | undefined): number {
   if (page === undefined || !Number.isFinite(page) || page < 0) return 0;
-  return Math.trunc(page);
+  return Math.min(Math.trunc(page), 1_000_000); // larger offsets overflow in Postgres
 }
 
 /** `!sortAsc.HasValue || sortAsc.Value` (BrowseController.cs:219,245): absent -> ascending. */

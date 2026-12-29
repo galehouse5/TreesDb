@@ -29,15 +29,12 @@ const MARKERS_SOURCE_ID = "markers";
 const MARKERS_LAYER_ID = "markers";
 const MARKER_RING_LAYER_ID = "marker-hover-ring";
 
-// Continental-US-ish default viewport -- legacy's `Map/Index` fits the
-// browser to the bounding box of every site's raw Coordinates
-// (`MapMapping.cs:58-60`, `CoordinateBounds.Create` over
-// `Repositories.Sites.ListAll()`); this port achieves the equivalent effect
-// by fitting to the bounding box of the fetched marker set once it loads
-// (below), with this center/zoom only as the pre-fetch placeholder so the
-// map isn't blank while `/api/map/markers` is in flight.
-const INITIAL_CENTER: [number, number] = [-98.5, 39.8];
-const INITIAL_ZOOM = 3.3;
+// Opens on the contiguous US, where 1,300 of the 1,370 sites are. Legacy fitted
+// every site, which put mid-Atlantic in the middle (D-034).
+const INITIAL_BOUNDS: [[number, number], [number, number]] = [
+  [-124.8, 24.4],
+  [-66.9, 49.4],
+];
 
 const POPUP_OFFSET = 20;
 const POPUP_MARGIN = 8;
@@ -138,8 +135,9 @@ export default function MapView({ initialView }: { initialView?: MapInitialView 
         sources: BASEMAP_SOURCES,
         layers: basemapLayers(basemapRef.current),
       },
-      center: initialView ? [initialView.lng, initialView.lat] : INITIAL_CENTER,
-      zoom: initialView ? initialView.zoom : INITIAL_ZOOM,
+      ...(initialView
+        ? { center: [initialView.lng, initialView.lat] as [number, number], zoom: initialView.zoom }
+        : { bounds: INITIAL_BOUNDS }),
       minZoom: 0,
       maxZoom: 22,
     });
@@ -153,7 +151,16 @@ export default function MapView({ initialView }: { initialView?: MapInitialView 
     // apply generically to every control group MapLibre renders (not scoped
     // to NavigationControl specifically), so this picks up the same
     // rounded-corner/shadow/40px styling automatically.
+    map.addControl(new maplibregl.GeolocateControl({ fitBoundsOptions: { maxZoom: 10 } }), "top-right");
     map.addControl(new maplibregl.FullscreenControl({ container: wrapperRef.current ?? undefined }), "top-right");
+
+    // Keeps the address in step with the view, so Back, refresh and shared
+    // links come back to the same place.
+    map.on("moveend", () => {
+      const { lat, lng } = map.getCenter().wrap();
+      const view = `lat=${lat.toFixed(5)}&lng=${lng.toFixed(5)}&zoom=${map.getZoom().toFixed(2)}`;
+      window.history.replaceState(null, "", `/map?${view}`);
+    });
 
     // The style is inline, so "style.load" fires at once. "load" would wait
     // for every basemap tile, which can take many seconds on a slow link.
@@ -352,18 +359,6 @@ export default function MapView({ initialView }: { initialView?: MapInitialView 
         },
         MARKERS_LAYER_ID,
       );
-
-      // Skipped when `initialView` was supplied (a "View on map" deep link)
-      // -- fitting to every marker's bounding box would immediately zoom
-      // back out to the continental view, discarding the requested
-      // center/zoom the caller navigated here for.
-      if (!initialView) {
-        const bounds = new maplibregl.LngLatBounds();
-        for (const m of markers) bounds.extend([m.Longitude, m.Latitude]);
-        if (!bounds.isEmpty()) {
-          map.fitBounds(bounds, { padding: 40, maxZoom: 5, duration: 0 });
-        }
-      }
 
       // The widened bandFilter keeps fading/faded markers renderable for
       // the cross-fade, which also keeps them hit-testable at opacity 0 --

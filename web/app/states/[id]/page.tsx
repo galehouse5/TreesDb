@@ -45,7 +45,8 @@ import {
 import { readUnitsPreference } from "@/lib/units/cookie";
 import { Units, distanceSubunit, formatDistance, formatRuckerIndex } from "@/lib/units/format";
 import { speciesSlug } from "@/lib/slug";
-import { ExportDataLink, Portlet, ReportRow, ReportTable } from "@/components/details/report-table";
+import { ExportDataLink, Portlet, ReportRow, ReportTable, PageTitle } from "@/components/details/report-table";
+import { RuckerIndexNotes } from "@/components/details/metric-notes";
 import { BrowseGrid, type BrowseGridColumn, type BrowseGridRow } from "@/components/grids/browse-grid";
 import { codeOf, formatCoordinatesValue, formatDateMMDDYYYY, formatRuckerField, isValidAndSpecifiedFormat } from "@/components/details/legacy-format";
 import { firstParam, parseBoolParam, parseId, parseNumberParam } from "@/lib/request-params";
@@ -169,20 +170,16 @@ export default async function StateDetailsPage({ params, searchParams }: StateDe
     { id: "RGI5", header: "RGI5", sortable: true, defaultSortAscending: false, align: "right", filterable: false },
     { id: "RGI10", header: "RGI10", sortable: true, defaultSortAscending: false, align: "right", filterable: false },
   ];
-  // NOTE (documented legacy quirk, see file header on species-state-details.sql.ts):
-  // these 4 cells intentionally ignore the visitor's `units` cookie --
-  // `SitesGridPartial.cshtml` calls `RuckerIndex.ToString()` (no Units arg),
-  // always feet-basis, unlike every other Rucker-index value on this page.
   const sitesRows: BrowseGridRow[] = sitesGrid.rows.map((s) => ({
     key: s.id,
     cells: [
       <Link key="site" href={`/sites/${s.id}`} prefetch={false} className="hover:underline">
         {s.name}
       </Link>,
-      s.computedRhi5 !== null ? formatRuckerIndex(s.computedRhi5, Units.Default) : "-",
-      s.computedRhi10 !== null ? formatRuckerIndex(s.computedRhi10, Units.Default) : "-",
-      s.computedRgi5 !== null ? formatRuckerIndex(s.computedRgi5, Units.Default) : "-",
-      s.computedRgi10 !== null ? formatRuckerIndex(s.computedRgi10, Units.Default) : "-",
+      numericCell(s.computedRhi5 !== null ? formatRuckerIndex(s.computedRhi5, units) : "-"),
+      numericCell(s.computedRhi10 !== null ? formatRuckerIndex(s.computedRhi10, units) : "-"),
+      numericCell(s.computedRgi5 !== null ? formatRuckerIndex(s.computedRgi5, units) : "-"),
+      numericCell(s.computedRgi10 !== null ? formatRuckerIndex(s.computedRgi10, units) : "-"),
     ],
   }));
 
@@ -199,6 +196,7 @@ export default async function StateDetailsPage({ params, searchParams }: StateDe
        needs 613px min-content vs the 512px a half column offers, clipping
        101px of table with no scroll cue. Full width fits every grid. */
     <div data-state-id={data.id} className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 p-4">
+      <PageTitle note={data.countryName}>{data.name}</PageTitle>
       <div className="grid items-start gap-6 md:grid-cols-2">
         <Portlet heading="State" tabNav={<ExportDataLink href={`/export/states/${stateId}`} />}>
           {/* Emphasis sweep 2026-07: emphasizeIdentity dropped -- identity
@@ -220,6 +218,7 @@ export default async function StateDetailsPage({ params, searchParams }: StateDe
             </ReportRow>
             <ReportRow label="Last measurement date">{formatDateMMDDYYYY(data.computedLastMeasurementDate)}</ReportRow>
           </ReportTable>
+          <RuckerIndexNotes />
         </Portlet>
 
         <Portlet heading="Location">

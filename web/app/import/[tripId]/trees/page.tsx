@@ -251,7 +251,7 @@ export default async function TreesStepPage({ params, searchParams }: TreesStepP
       })}
 
       <Card>
-        <CardContent className="flex items-center justify-between pt-6">
+        <CardContent className="flex items-center justify-between">
           <Link href={`/import/${tripId}/sites`} className={cn(buttonVariants({ variant: "outline" }))}>
             Back
           </Link>

@@ -436,3 +436,14 @@ made in this plan; the executor appends from D-016 onward.
   name in the wrong place and served an empty file.
 - `/api/map/markers` may be cached for a minute, so a new tree can take that
   long to appear on the map.
+
+## D-034: Browse and detail pages, beyond legacy (2026-12-29)
+
+- Sorting a grid goes back to its first page; legacy kept the page number.
+- The state page's Sites grid follows the visitor's units; legacy always
+  showed feet.
+- On a species page, a state or site opens the species within it, one click
+  from the whole state or site. Legacy opened the state or site itself.
+- Search ignores spaces around the term, which phone keyboards add.
+- The map opens on the contiguous US instead of the whole world, and keeps its
+  position in the address bar.

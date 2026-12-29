@@ -190,7 +190,7 @@ export default async function SitesStepPage({ params, searchParams }: SitesStepP
       ) : null}
 
       <Card>
-        <CardContent className="flex items-center justify-between gap-3 pt-6">
+        <CardContent className="flex items-center justify-between gap-3">
           <Link href={`/import/${tripId}/trip`} className={cn(buttonVariants({ variant: "outline" }))}>
             Back
           </Link>

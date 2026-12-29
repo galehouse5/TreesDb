@@ -106,7 +106,7 @@ export function ReportRow({
         ) : tone === "data" ? (
           <Badge
             className={cn(
-              "border-transparent bg-badge font-medium text-badge-foreground",
+              "h-auto max-w-full border-transparent bg-badge font-medium whitespace-normal text-badge-foreground",
               emphasize && "h-7 px-3 text-sm font-semibold",
             )}
           >
@@ -132,7 +132,7 @@ export function Portlet({
   return (
     <div className="portlet overflow-hidden rounded-xl border border-border bg-card">
       <div className="portlet-header flex flex-wrap items-center justify-between gap-2 border-b border-border bg-secondary px-4 py-2.5">
-        <h4 className="font-semibold text-secondary-foreground">{heading}</h4>
+        <h4 aria-level={2} className="font-semibold text-secondary-foreground">{heading}</h4>
         {tabNav}
       </div>
       <div className="portlet-content p-4">{children}</div>
@@ -225,13 +225,15 @@ export async function PhotoSummaryTable({ rows, photoRefType }: { rows: PhotoSum
                 <ul className="gallery flex flex-wrap gap-1">
                   {photoIdsByRow[rowIndex]!.map((photoId, i) => (
                     <li key={photoId}>
-                      {/* eslint-disable-next-line @next/next/no-img-element -- thumbnails come from the P1-12 /photos/{id}/{size} route, no next/image benefit here (same as marker-info-popup.tsx's own photo thumbnails). */}
-                      <img
-                        src={`/photos/${photoId}/Square`}
-                        alt={`Photo ${i + 1} from ${r.date}`}
-                        loading="lazy"
-                        className="size-8 rounded object-cover"
-                      />
+                      <a href={`/photos/${photoId}/Original`} target="_blank" rel="noopener" className="block rounded">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- already resized by /photos/{id}/{size} */}
+                        <img
+                          src={`/photos/${photoId}/Square`}
+                          alt={`Photo ${i + 1} from ${r.date}, opens full size`}
+                          loading="lazy"
+                          className="size-16 rounded object-cover"
+                        />
+                      </a>
                     </li>
                   ))}
                 </ul>
@@ -289,5 +291,15 @@ export function ViewOnMapLink({
       <MapIcon aria-hidden="true" className="size-3.5" />
       View on map
     </Link>
+  );
+}
+
+/** The page's name, above its cards. */
+export function PageTitle({ children, note }: { children: ReactNode; note?: ReactNode }) {
+  return (
+    <div>
+      <h1 className="text-xl font-semibold text-balance [overflow-wrap:anywhere]">{children}</h1>
+      {note && <p className="text-sm text-muted-foreground [&_a]:text-link [&_a]:hover:underline">{note}</p>}
+    </div>
   );
 }

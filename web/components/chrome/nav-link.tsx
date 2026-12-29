@@ -60,7 +60,7 @@ export function NavLink({
         // sm:h-9 (was h-8): one control height with the 36px search input,
         // so the header row has a single vertical rhythm (header-balance
         // review 2026-07).
-        "h-10 rounded-full sm:h-9",
+        "h-10 rounded-full focus-visible:border-white focus-visible:ring-white/70 sm:h-9",
         active
           ? "bg-white/15 text-primary-foreground font-semibold"
           : "text-primary-foreground hover:bg-white/10 hover:text-primary-foreground",

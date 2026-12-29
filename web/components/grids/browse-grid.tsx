@@ -3,8 +3,7 @@
 /**
  * Shared client grid for the Locations (`/locations`) and Species
  * (`/species`) browse pages (task P1-03/P1-04, doc 03 "P1-03/04"): header
- * sort toggles + filter inputs update the URL searchParams via
- * `router.replace`; page size + rows themselves are fully server-resolved
+ * sort toggles + filter inputs update the URL searchParams; page size + rows themselves are fully server-resolved
  * (`db/queries/browse-grids.sql.ts`) and passed in as props, this component
  * only ever *navigates*, it never re-sorts, re-filters, or re-paginates
  * client-side.
@@ -33,33 +32,9 @@
  * cell (and column metadata is plain data) and this component just lays
  * the already-built pieces out.
  *
- * Interaction semantics are transcribed from the legacy grid partials'
- * generated markup/links (`TMD/Extensions/DataTablesGrid.cs`
- * `DataTablesGridModel`/`DataTablesGridRenderer`, read in full for this
- * task) so the resulting URLs behave identically to clicking a legacy
- * grid's sort header / submitting its filter row / paging:
- *   - Sort header click (`GetSortUrl`, DataTablesGrid.cs:304-320): keeps
- *     every other current query param (including `page` -- legacy does
- *     NOT reset paging on sort!), and sets `sort`=this column's id,
- *     `sortAsc`=toggled-current-direction if this column was already
- *     active, else the column's own `defaultSortAscending`.
- *   - Filter row submit (`GetFilterUrl`/hidden sort fields,
- *     DataTablesGrid.cs:340-343,398-409): a real `<form method="get">`
- *     targeting the bare path, so it drops any query param that isn't one
- *     of the form's own fields -- concretely: drops `page` (form has no
- *     page field), keeps `sort`/`sortAsc` (rendered as hidden inputs only
- *     when currently present), and submits every filterable column's
- *     current value (even unchanged/blank ones, since it's one form).
- *     This component reproduces the same drop/keep/submit-all-together
- *     shape via `router.replace`, not an actual native form GET.
- *   - Pager links (`GetPageUrl`, DataTablesGrid.cs:322-332): keep every
- *     other current query param, set `page`=target index.
- *   - Pager text/enabled state (`DataTablesGridRenderer.RenderPager`,
- *     DataTablesGrid.cs:477-517): reproduced verbatim in `pageInfoText`/
- *     `hasPreviousPage`/`hasNextPage` below -- this is exactly what
- *     `parity/extractors/new/{locations,species}-grid.ts` (via the
- *     reused `parity/extractors/legacy/dom-helpers.ts` `parseGrid`) reads
- *     back out for comparison against the legacy extractor's JSON.
+ * Sorting and filtering go back to the first page (legacy kept the page
+ * number when sorting, D-034); paging keeps everything else. While the next
+ * rows load, the current ones dim. The "Showing X to Y" text is legacy's.
  *
  * Markup deliberately reuses the legacy grid's own class-name
  * conventions (`dataTablesGrid` / `display` / `sortable` /
@@ -175,10 +150,11 @@ export function BrowseGrid({
         ...currentParams,
         [sortParamName]: column.id,
         [sortAscParamName]: String(nextAscending),
+        [pageParamName]: undefined,
       };
       return `${basePath}${buildQueryString(next)}`;
     },
-    [basePath, currentAscending, currentParams, currentSortRaw, sortAscParamName, sortParamName],
+    [basePath, currentAscending, currentParams, currentSortRaw, pageParamName, sortAscParamName, sortParamName],
   );
 
   const pageHref = React.useCallback(
@@ -190,31 +166,48 @@ export function BrowseGrid({
   );
 
   const filterableColumns = columns.filter((c) => c.filterable);
-  const [pendingFilters, setPendingFilters] = React.useState<Record<string, string>>(() => {
-    const initial: Record<string, string> = {};
-    for (const c of filterableColumns) {
-      if (c.filterParamName) initial[c.filterParamName] = currentParams[c.filterParamName] ?? "";
-    }
-    return initial;
-  });
+  const appliedFilters: Record<string, string> = {};
+  for (const c of filterableColumns) {
+    if (c.filterParamName) appliedFilters[c.filterParamName] = currentParams[c.filterParamName] ?? "";
+  }
+  const [pendingFilters, setPendingFilters] = React.useState(appliedFilters);
+  // Back and Forward change the filters in the URL; the boxes follow.
+  const appliedKey = JSON.stringify(appliedFilters);
+  const [seenKey, setSeenKey] = React.useState(appliedKey);
+  if (appliedKey !== seenKey) {
+    setSeenKey(appliedKey);
+    setPendingFilters(appliedFilters);
+  }
 
-  function submitFilters(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    // Legacy's filter form (GetFilterUrl -> bare Path) drops `page` and
-    // keeps `sort`/`sortAsc` only if they were already present -- see the
-    // file header note on DataTablesGrid.cs:340-343/398-409.
+  const [isPending, startTransition] = React.useTransition();
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  const navigate = (href: string) => startTransition(() => router.push(href, { scroll: false }));
+
+  /** Plain clicks go through the transition so the table can show it's loading; ctrl-click and the like stay links. */
+  function linkClick(href: string) {
+    return (e: React.MouseEvent) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      navigate(href);
+    };
+  }
+
+  // The pager is below the rows, so a new page would open at its last row.
+  const shownPage = React.useRef(pageIndex);
+  React.useEffect(() => {
+    if (shownPage.current === pageIndex) return;
+    shownPage.current = pageIndex;
+    if (rootRef.current && rootRef.current.getBoundingClientRect().top < 0) rootRef.current.scrollIntoView();
+  }, [pageIndex]);
+
+  function applyFilters(filters: Record<string, string>) {
     const next: Record<string, string | undefined> = {};
     if (currentSortRaw !== undefined) next[sortParamName] = currentSortRaw;
     if (currentParams[sortAscParamName] !== undefined) next[sortAscParamName] = currentParams[sortAscParamName];
-    for (const [key, value] of Object.entries(pendingFilters)) {
-      if (value) next[key] = value;
+    for (const [key, value] of Object.entries(filters)) {
+      if (value.trim()) next[key] = value.trim();
     }
-    // scroll: false (also on the sort/pager Links below): these
-    // navigations re-render the same page with the grid re-sorted/paged/
-    // filtered -- jumping to the top on every click made an embedded grid
-    // (e.g. the species grid partway down /states/{id}) feel like a full
-    // page load and lost the user's place.
-    router.replace(`${basePath}${buildQueryString(next)}`, { scroll: false });
+    navigate(`${basePath}${buildQueryString(next)}`);
   }
 
   // DataTablesGridRenderer.RenderPager (DataTablesGrid.cs:477-517), verbatim.
@@ -226,14 +219,20 @@ export function BrowseGrid({
           (pageIndex + 1) * pageSize,
           effectiveCount,
         )} of ${effectiveCount} entries` + (filteredCount !== null ? ` (filtered from ${totalCount} total entries)` : "");
-  const hasPreviousPage = pageIndex >= 1;
   const hasNextPage = (pageIndex + 1) * pageSize < effectiveCount;
   const pageCount = Math.max(1, Math.ceil(effectiveCount / pageSize));
+  const hasPreviousPage = pageIndex >= 1;
+  const previousPage = Math.min(pageIndex, pageCount) - 1;
 
   return (
-    <div className="dataTablesGrid space-y-3">
+    <div ref={rootRef} className="dataTablesGrid scroll-mt-4 space-y-3">
       {filterableColumns.length > 0 && (
-        <form onSubmit={submitFilters} className="flex flex-wrap items-end gap-2">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            applyFilters(pendingFilters);
+          }}
+          className="flex flex-wrap items-end gap-2">
           {filterableColumns.map((column) => (
             <div key={column.id} className="flex min-w-[45%] flex-1 flex-col gap-1 sm:min-w-0 sm:flex-none">
               <label htmlFor={`filter-${column.id}`} className="text-xs font-medium text-muted-foreground">
@@ -255,10 +254,18 @@ export function BrowseGrid({
           <Button type="submit" size="sm" variant="default" className="self-end">
             Filter
           </Button>
+          {Object.values(appliedFilters).some(Boolean) && (
+            <Button type="button" size="sm" variant="ghost" className="self-end" onClick={() => applyFilters({})}>
+              Clear
+            </Button>
+          )}
         </form>
       )}
 
-      <div className="relative overflow-hidden rounded-md border border-border shadow-[inset_-12px_0_8px_-8px_rgba(0,0,0,0.15)] sm:shadow-none">
+      <div
+        aria-busy={isPending}
+        className={cn("relative overflow-hidden rounded-md border border-border shadow-[inset_-12px_0_8px_-8px_rgba(0,0,0,0.15)] transition-opacity sm:shadow-none", isPending && "opacity-50")}
+      >
         <Table className="display">
           <TableHeader>
             <TableRow className="border-none hover:bg-transparent">
@@ -301,6 +308,7 @@ export function BrowseGrid({
                         return (
                           <Link
                             href={sortHref(column)}
+                            onClick={linkClick(sortHref(column))}
                             scroll={false}
                             prefetch={false}
                             className={cn(
@@ -327,6 +335,13 @@ export function BrowseGrid({
             </TableRow>
           </TableHeader>
           <TableBody>
+            {rows.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={columns.length} className="py-6 text-center whitespace-normal text-muted-foreground">
+                  {filteredCount === 0 ? "Nothing matches this filter." : "Nothing to show here."}
+                </TableCell>
+              </TableRow>
+            )}
             {rows.map((row, rowIndex) => (
               <TableRow key={row.key} className={cn(rowIndex % 2 === 1 && "bg-muted/40")}>
                 {row.cells.map((cell, cellIndex) => (
@@ -335,6 +350,8 @@ export function BrowseGrid({
                     className={cn(
                       "[&_a]:text-link [&_a]:hover:underline",
                       cellIndex === 0 && "sticky left-0 z-10 [&_span.tabular-nums]:text-left",
+                      // On phones the pinned column would otherwise cover the values.
+                      cellIndex === 0 && "max-sm:max-w-34 max-sm:whitespace-normal max-sm:[overflow-wrap:anywhere]",
                       // Sticky cells need an OPAQUE backdrop (the row
                       // scrolls beneath them), but plain bg-muted read
                       // visibly darker than the row's bg-muted/40 --
@@ -370,7 +387,8 @@ export function BrowseGrid({
         <div className="dataTables_paginate flex items-center gap-2">
           {hasPreviousPage ? (
             <Link
-              href={pageHref(pageIndex - 1)}
+              href={pageHref(previousPage)}
+              onClick={linkClick(pageHref(previousPage))}
               scroll={false}
               prefetch={false}
               aria-label="Previous page"
@@ -388,12 +406,13 @@ export function BrowseGrid({
           )}
           {pageCount > 1 && (
             <span className="text-xs tabular-nums">
-              {pageIndex + 1} of {pageCount}
+              {Math.min(pageIndex + 1, pageCount)} of {pageCount}
             </span>
           )}
           {hasNextPage ? (
             <Link
               href={pageHref(pageIndex + 1)}
+              onClick={linkClick(pageHref(pageIndex + 1))}
               scroll={false}
               prefetch={false}
               aria-label="Next page"

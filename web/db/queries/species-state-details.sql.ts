@@ -107,7 +107,7 @@
 import { fround } from "@/lib/units/float32";
 import { speciesSlug } from "@/lib/slug";
 import { type SqlTag, defaultSql } from "./sql-tag";
-import { measuredSpecies, measuredSpeciesByState, type MeasuredSpeciesByStateRow } from "./measured-species.sql";
+import { measuredSpeciesByState, type MeasuredSpeciesByStateRow } from "./measured-species.sql";
 import { resolveBrowsePageIndex } from "./browse-grids.sql";
 
 export const SPECIES_STATE_GRID_PAGE_SIZE = 10;
@@ -122,9 +122,11 @@ export interface ResolvedSpecies {
 }
 
 export async function resolveSpeciesSlug(slug: string, sql: SqlTag = defaultSql()): Promise<ResolvedSpecies | null> {
-  const all = await measuredSpecies(sql);
-  const match = all.find((r) => speciesSlug(r.scientificName, r.commonName) === slug);
-  return match ? { scientificName: match.scientificName, commonName: match.commonName } : null;
+  const all = await sql<{ scientific_name: string; common_name: string }>`
+    select scientific_name, common_name from trees group by scientific_name, common_name order by scientific_name, common_name
+  `;
+  const match = all.find((r) => speciesSlug(r.scientific_name, r.common_name) === slug);
+  return match ? { scientificName: match.scientific_name, commonName: match.common_name } : null;
 }
 
 // ---------------------------------------------------------------------------

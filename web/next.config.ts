@@ -1,6 +1,20 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async rewrites() {
+    return {
+      beforeFiles: [
+        // Legacy answered the same address with JSON for XHR requests.
+        {
+          source: "/search",
+          has: [{ type: "header" as const, key: "x-requested-with", value: "XMLHttpRequest" }],
+          destination: "/api/search",
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   experimental: {
     serverActions: {
       // Photo uploads (P3-08) go through a server action. Vercel functions

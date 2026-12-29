@@ -47,7 +47,7 @@ export function MutedBadge({ children, className }: { children: ReactNode; class
  * CardHeader/CardTitle primitives (components/ui/card.tsx) rather than
  * forking them, so every other page using that shared component is
  * unaffected by this wizard-only restyle. */
-export const SECTION_HEADER_CLASS = "border-b bg-primary/5";
+export const SECTION_HEADER_CLASS = "border-b bg-primary/5 py-3";
 export const SECTION_TITLE_CLASS = "text-primary";
 
 /**

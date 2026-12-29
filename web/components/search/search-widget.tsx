@@ -2,15 +2,13 @@
 
 /**
  * Header search widget (task P1-09, deliverable 3). Self-contained client
- * component -- debounced fetch to `/search` in AJAX mode
- * (`X-Requested-With: XMLHttpRequest`, `app/search/route.ts`), rendering
+ * component -- debounced fetch to `/api/search`, rendering
  * Category/Subject/Description links exactly like the legacy `_MenuWidget`
  * partial (`SearchController.MenuWidget`, `TMD/Views/Search/
  * _MenuWidget.cshtml`) did.
  *
  * Wrapped in `<form action="/search" method="get">` (design-audit item 6a)
- * so the SAME GET contract `route.ts` already serves works with no client
- * JS at all -- pressing Enter (or, with JS disabled, the browser's implicit
+ * so it works with no client JS at all -- pressing Enter (or, with JS disabled, the browser's implicit
  * single-field submission) navigates to the canonical `/search?term=...`
  * results page. The AJAX dropdown is a progressive enhancement layered on
  * top; picking a suggestion follows its own `<Link href>` and never touches
@@ -67,9 +65,7 @@ export function SearchWidget() {
     if (trimmed.length === 0) return;
     debounceRef.current = setTimeout(() => {
       const requestId = ++requestIdRef.current;
-      fetch(`/search?term=${encodeURIComponent(trimmed)}`, {
-        headers: { "X-Requested-With": "XMLHttpRequest" },
-      })
+      fetch(`/api/search?term=${encodeURIComponent(trimmed)}`)
         .then((res) => (res.ok ? (res.json() as Promise<SearchResultJson[]>) : []))
         .then((data) => {
           if (requestId !== requestIdRef.current) return; // stale response, ignore
@@ -121,6 +117,14 @@ export function SearchWidget() {
   const showListbox = open && results.length > 0;
   const activeOptionId = activeIndex >= 0 ? `${listboxId}-option-${activeIndex}` : undefined;
 
+  // Also drops a suggestion request that is still on its way.
+  function close() {
+    requestIdRef.current++;
+    setResults([]);
+    setOpen(false);
+    setActiveIndex(-1);
+  }
+
   function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
     if (event.key === "ArrowDown") {
       if (results.length === 0) return;
@@ -139,7 +143,7 @@ export function SearchWidget() {
         // behavior a mouse click on that option would have.
         event.preventDefault();
         router.push(results[activeIndex].Url);
-        setOpen(false);
+        close();
       }
       // Else: fall through to the form's plain GET submission (no-JS
       // fallback contract, see file header) -- no active option to follow.
@@ -159,7 +163,18 @@ export function SearchWidget() {
   // line. A 16rem basis keeps it inline down to ~700px.
   return (
     <div ref={containerRef} className="relative w-full min-w-0 max-w-sm sm:w-auto sm:flex-1 sm:basis-64">
-      <form action="/search" method="get" role="search" className="relative">
+      <form
+        action="/search"
+        method="get"
+        role="search"
+        className="relative"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (debounceRef.current) clearTimeout(debounceRef.current);
+          close();
+          if (term.trim()) router.push(`/search?term=${encodeURIComponent(term.trim())}`);
+        }}
+      >
         <SearchIcon
           aria-hidden="true"
           className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
@@ -171,6 +186,7 @@ export function SearchWidget() {
           onChange={(e) => {
             const value = e.target.value;
             setTerm(value);
+            setActiveIndex(-1); // the list still shows the previous term until the next answer
             if (value.trim().length === 0) {
               requestIdRef.current++; // invalidate any in-flight request
               setResults([]);
@@ -216,7 +232,8 @@ export function SearchWidget() {
                 {r.Category === "message" ? (
                   <Link
                     href={r.Url}
-                    onMouseEnter={() => setActiveIndex(i)}
+                    onClick={close}
+                    onMouseMove={() => setActiveIndex(i)}
                     className={cn(
                       "block px-3 py-2 text-center text-sm text-muted-foreground hover:bg-accent",
                       active && "bg-accent",
@@ -230,7 +247,8 @@ export function SearchWidget() {
                 ) : (
                   <Link
                     href={r.Url}
-                    onMouseEnter={() => setActiveIndex(i)}
+                    onClick={close}
+                    onMouseMove={() => setActiveIndex(i)}
                     className={cn("block px-3 py-2 text-sm hover:bg-accent", active && "bg-accent")}
                   >
                     <span className="font-medium text-link">{r.Subject}</span>

@@ -23,6 +23,7 @@ import { DownloadIcon } from "lucide-react";
 import { browseSites, resolveBrowsePageIndex, BROWSE_GRID_PAGE_SIZE } from "@/db/queries/browse-grids.sql";
 import { readUnitsPreference } from "@/lib/units/cookie";
 import { formatRuckerIndex } from "@/lib/units/format";
+import { RuckerIndexNotes } from "@/components/details/metric-notes";
 import { BrowseGrid, type BrowseGridColumn, type BrowseGridRow } from "@/components/grids/browse-grid";
 import { BrowseTabs } from "@/components/chrome/browse-tabs";
 import { firstParam, parseBoolParam } from "@/lib/request-params";
@@ -135,7 +136,8 @@ export default async function LocationsPage({ searchParams }: LocationsPageProps
             totalCount={result.totalCount}
             filteredCount={result.filteredCount}
           />
-          <div className="mt-3 flex justify-end">
+          <div className="mt-3 flex flex-wrap items-start justify-between gap-x-6">
+            <RuckerIndexNotes />
             <Link
               href={exportHref}
               className="inline-flex items-center gap-1.5 text-sm text-link hover:underline"

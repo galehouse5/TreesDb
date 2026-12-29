@@ -162,8 +162,8 @@ export default async function ImportIndexPage() {
         </section>
       ) : null}
 
-      <Card className="gap-0">
-        <CardHeader className="border-b bg-primary/5 pb-4">
+      <Card>
+        <CardHeader className="border-b bg-primary/5 py-3">
           <CardTitle className="flex items-center gap-2 text-primary">
             <CarIcon className="size-4 text-primary/70" aria-hidden />
             Start a new trip

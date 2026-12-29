@@ -61,7 +61,7 @@ import {
 import { siteDetails } from "@/db/queries/details.sql";
 import { readUnitsPreference } from "@/lib/units/cookie";
 import { type Units, distanceSubunit, formatDistance } from "@/lib/units/format";
-import { ExportDataLink, Portlet, ReportRow, ReportTable } from "@/components/details/report-table";
+import { ExportDataLink, Portlet, ReportRow, ReportTable, PageTitle } from "@/components/details/report-table";
 import { BrowseGrid, type BrowseGridColumn, type BrowseGridRow } from "@/components/grids/browse-grid";
 import { formatStateWithCountry, isValidAndSpecifiedFormat } from "@/components/details/legacy-format";
 import { firstParam, parseBoolParam, parseId, parseNumberParam } from "@/lib/request-params";
@@ -243,7 +243,7 @@ export default async function SpeciesDetailsPage({ params, searchParams }: Speci
   const statesRows: BrowseGridRow[] = recordedStatesGrid.rows.map((r) => ({
     key: r.stateId,
     cells: [
-      <Link key="state" href={`/states/${r.stateId}`} className="hover:underline">
+      <Link key="state" href={`/species/${slug}?state=${r.stateId}`} prefetch={false}>
         {r.stateName}
       </Link>,
       maximaCell(r.maxHeightInputFormat, r.maxHeightTreeId, formatDistance(r.maxHeight, units)),
@@ -262,7 +262,7 @@ export default async function SpeciesDetailsPage({ params, searchParams }: Speci
     recordedSitesGrid?.rows.map((r) => ({
       key: r.siteId,
       cells: [
-        <Link key="site" href={`/sites/${r.siteId}`} className="hover:underline">
+        <Link key="site" href={`/species/${slug}?site=${r.siteId}`} prefetch={false}>
           {r.siteName}
         </Link>,
         maximaCell(r.maxHeightInputFormat, r.maxHeightTreeId, formatDistance(r.maxHeight, units)),
@@ -312,15 +312,8 @@ export default async function SpeciesDetailsPage({ params, searchParams }: Speci
 
   const stateLabel = stateSum ? formatStateWithCountry(stateSum.name, stateSum.countryDoubleLetterCode, stateSum.countryTripleLetterCode) : "";
 
-  // Task P1-16 (export link): mirrors `parseSpeciesSegment`'s route-segment
-  // shape (`app/export/_lib/species-segment.ts`) in reverse -- legacy's
-  // literal `"Export/Species/{botanicalName} ({commonName})"` route
-  // template, `encodeURIComponent`-escaped per path segment so a raw
-  // space/paren/slash in either name can't be misread as a path separator.
-  // This is the GLOBAL (unscoped) export link, matching this portlet's own
-  // global maxima -- task brief explicitly calls for `/export/species/
-  // {species-segment}`, not a site-/state-scoped variant.
-  const exportHref = `/export/species/${encodeURIComponent(`${scientificName} (${commonName})`)}`;
+  // The segment app/export/_lib/species-segment.ts parses.
+  const exportSegment = `species/${encodeURIComponent(`${scientificName} (${commonName})`)}`;
 
   return (
     /* Layout review 2026-07: meta band + full-width grids -- the shared
@@ -331,8 +324,9 @@ export default async function SpeciesDetailsPage({ params, searchParams }: Speci
        (parity/extractors/new/species-details.ts assigns .eq(0)=state,
        .eq(1)=site by document order) -- the band below preserves that. */
     <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 p-4">
+      <PageTitle note={scientificName}>{commonName}</PageTitle>
       <div className="grid items-start gap-6 md:grid-cols-2">
-        <Portlet heading="Species" tabNav={<ExportDataLink href={exportHref} />}>
+        <Portlet heading="Species" tabNav={<ExportDataLink href={`/export/${exportSegment}`} />}>
           <ReportTable>
             <ReportRow label="Botanical name">
               <span className="italic">{scientificName}</span>
@@ -343,7 +337,10 @@ export default async function SpeciesDetailsPage({ params, searchParams }: Speci
         </Portlet>
 
         {stateSum && stateMaxima && (
-          <Portlet heading={`Species within ${stateLabel}`}>
+          <Portlet
+            heading={`Species within ${stateLabel}`}
+            tabNav={<ExportDataLink href={`/export/states/${stateSum.id}/${exportSegment}`} />}
+          >
             <ReportTable>
               <ReportRow label="State" tone="text">
                 <Link href={`/states/${stateSum.id}`} className="text-link hover:underline">
@@ -356,7 +353,10 @@ export default async function SpeciesDetailsPage({ params, searchParams }: Speci
         )}
 
         {siteIdentity && siteMaxima && (
-          <Portlet heading={`Species within ${siteIdentity.name}`}>
+          <Portlet
+            heading={`Species within ${siteIdentity.name}`}
+            tabNav={<ExportDataLink href={`/export/sites/${siteIdentity.id}/${exportSegment}`} />}
+          >
             <ReportTable>
               <ReportRow label="Site" tone="text">
                 <Link href={`/sites/${siteIdentity.id}`} className="text-link hover:underline">

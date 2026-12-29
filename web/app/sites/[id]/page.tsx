@@ -30,7 +30,8 @@ import { siteDetails, siteSpeciesGrid, SITE_SPECIES_GRID_PAGE_SIZE } from "@/db/
 import { readUnitsPreference } from "@/lib/units/cookie";
 import { distanceSubunit, formatDistance } from "@/lib/units/format";
 import { speciesSlug } from "@/lib/slug";
-import { ExportDataLink, Portlet, PhotoSummaryTable, ReportRow, ReportTable, ViewOnMapLink } from "@/components/details/report-table";
+import { ExportDataLink, Portlet, PhotoSummaryTable, ReportRow, ReportTable, PageTitle, ViewOnMapLink } from "@/components/details/report-table";
+import { RuckerIndexNotes } from "@/components/details/metric-notes";
 import { BrowseGrid, type BrowseGridColumn, type BrowseGridRow } from "@/components/grids/browse-grid";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -182,6 +183,16 @@ export default async function SiteDetailsPage({ params, searchParams }: SiteDeta
        FULL-WIDTH data grids. Parity extractors match portlets by
        id/heading, never position -- band wrappers are invisible to them. */
     <div data-site-id={data.id} className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 p-4">
+      <PageTitle
+        note={
+          <>
+            {data.county && `${data.county}, `}
+            <Link href={`/states/${data.stateId}`}>{data.stateName}</Link>
+          </>
+        }
+      >
+        {data.name}
+      </PageTitle>
       <div className="grid items-start gap-6 md:grid-cols-2">
         <Portlet heading="Site" tabNav={<ExportDataLink href={`/export/sites/${siteId}`} />}>
           {/* Emphasis sweep 2026-07: emphasizeIdentity dropped -- identity
@@ -214,7 +225,7 @@ export default async function SiteDetailsPage({ params, searchParams }: SiteDeta
               </ReportRow>
             </ReportTable>
           </div>
-
+          <RuckerIndexNotes />
         </Portlet>
 
         <div className="space-y-4">

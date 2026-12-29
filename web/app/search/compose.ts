@@ -58,7 +58,7 @@ export async function composeSearch(
   maxResultsPerCategory: number,
   sql?: SqlTag,
 ): Promise<ComposedSearch> {
-  if (term === null) {
+  if (!term) {
     return { term: "", results: [], hasAllResults: true };
   }
 
@@ -92,4 +92,9 @@ export async function composeSearch(
   ];
 
   return { term, results, hasAllResults: page.hasAllResults };
+}
+
+/** Phone keyboards add a trailing space, which would match nothing. NUL is dropped because Postgres rejects it. */
+export function cleanSearchTerm(term: string | null): string | null {
+  return term === null ? null : term.replaceAll("\0", "").trim().replace(/\s+/g, " ");
 }
