@@ -5,6 +5,7 @@
 // (forms can't nest); every control posts to app/import/photo-actions.ts.
 import { Input } from "@/components/ui/input";
 import { ConfirmSubmitButton } from "@/components/import/confirm-submit-button";
+import { PhotoForm } from "@/components/import/photo-form";
 import { SubmitButton } from "@/components/import/submit-button";
 import {
   addImportPhotoAction,
@@ -21,10 +22,9 @@ interface PhotoGalleryProps {
   photos: ImportPhoto[];
   /** The step page (with its query) the actions return to. */
   returnTo: string;
-  error?: string;
 }
 
-function HiddenContext({ tripId, ownerKind, ownerId, returnTo }: Omit<PhotoGalleryProps, "photos" | "error">) {
+function HiddenContext({ tripId, ownerKind, ownerId, returnTo }: Omit<PhotoGalleryProps, "photos">) {
   return (
     <>
       <input type="hidden" name="tripId" value={tripId} />
@@ -36,7 +36,7 @@ function HiddenContext({ tripId, ownerKind, ownerId, returnTo }: Omit<PhotoGalle
 }
 
 export function PhotoGallery(props: PhotoGalleryProps) {
-  const { photos, error, ownerKind, ownerId } = props;
+  const { photos, ownerKind, ownerId } = props;
   const inputId = `photo-${ownerKind}-${ownerId}`;
   return (
     <section className="space-y-3 border-t pt-4" aria-label="Photos">
@@ -54,10 +54,11 @@ export function PhotoGallery(props: PhotoGalleryProps) {
                 className="size-[100px] shrink-0 rounded object-cover ring-1 ring-border"
               />
               <div className="flex min-w-0 flex-1 flex-col gap-2">
-                <form action={saveImportPhotoCaptionAction} className="flex gap-2">
+                <PhotoForm action={saveImportPhotoCaptionAction} className="flex gap-2">
                   <HiddenContext {...props} />
                   <input type="hidden" name="referenceId" value={photo.referenceId} />
                   <Input
+                    key={photo.caption ?? ""}
                     name="caption"
                     defaultValue={photo.caption ?? ""}
                     maxLength={MAX_CAPTION_LENGTH}
@@ -68,20 +69,20 @@ export function PhotoGallery(props: PhotoGalleryProps) {
                   <SubmitButton variant="outline" size="sm">
                     Save
                   </SubmitButton>
-                </form>
-                <form action={removeImportPhotoAction}>
+                </PhotoForm>
+                <PhotoForm action={removeImportPhotoAction}>
                   <HiddenContext {...props} />
                   <input type="hidden" name="referenceId" value={photo.referenceId} />
                   <ConfirmSubmitButton variant="destructive" size="sm" message="Remove this photo?">
                     Remove
                   </ConfirmSubmitButton>
-                </form>
+                </PhotoForm>
               </div>
             </li>
           ))}
         </ul>
       ) : null}
-      <form action={addImportPhotoAction} className="flex flex-wrap items-center gap-2">
+      <PhotoForm action={addImportPhotoAction} className="flex flex-wrap items-center gap-2">
         <HiddenContext {...props} />
         <label htmlFor={inputId} className="sr-only">
           Photo file
@@ -100,12 +101,7 @@ export function PhotoGallery(props: PhotoGalleryProps) {
         <p className="w-full text-xs text-muted-foreground">
           JPEG, PNG or GIF, up to {MAX_UPLOAD_BYTES / (1024 * 1024)} MB.
         </p>
-      </form>
-      {error ? (
-        <p role="alert" className="text-xs text-destructive">
-          {error}
-        </p>
-      ) : null}
+      </PhotoForm>
     </section>
   );
 }

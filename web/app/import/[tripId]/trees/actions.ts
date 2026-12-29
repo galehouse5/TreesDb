@@ -18,12 +18,13 @@ import {
   createSingleTrunkTree,
   getTree,
   initializeTreesForTrip,
+  listAllSiteTreesForTrip,
   removeTree,
   removeTrunk,
   updateTree,
   updateTrunk,
 } from "@/db/queries/import-trees.sql";
-import { defaultSql } from "@/db/queries/sql-tag";
+import { treeRecordToStepInput } from "@/lib/import-finish";
 import {
   ImportTreeType,
   TreeAgeClass,
@@ -67,6 +68,8 @@ export interface TreeRedisplayState {
   requiredErrors: TreeFieldError[];
   optionalErrors: TreeFieldError[];
   trunkErrors: Record<number, TrunkFieldError[]>;
+  /** `input` is the stored tree (Continue found it incomplete), not a rejected edit. */
+  fromSaved?: boolean;
 }
 
 function encodeState(state: TreeRedisplayState): string {
@@ -215,7 +218,7 @@ export async function saveTreeAction(formData: FormData): Promise<void> {
   const hasRequiredErrors = requiredErrors.length > 0 || Object.keys(trunkErrors).length > 0;
   const hasOptionalErrors = optionalErrors.length > 0;
 
-  if (hasRequiredErrors || (hasOptionalErrors && intent !== "saveIgnoringOptional")) {
+  if (hasRequiredErrors || (hasOptionalErrors && formData.get("ignoreOptionalErrors") !== "true")) {
     redirect(
       editUrl(tripId, treeId, { input, trunkInputs, requiredErrors, optionalErrors, trunkErrors }),
     );
@@ -290,6 +293,9 @@ export async function saveTreeAction(formData: FormData): Promise<void> {
     const newTreeId = await createSingleTrunkTree(tripId, targetSiteId, userId, new Date());
     redirect(editUrl(tripId, newTreeId));
   }
+  if (intent.startsWith("saveAndEdit:")) {
+    redirect(editUrl(tripId, Number(intent.slice("saveAndEdit:".length))));
+  }
   if (intent === "saveAndContinue") {
     await redirectPastTreesGate(tripId);
   }
@@ -311,13 +317,26 @@ export async function saveTreeAction(formData: FormData): Promise<void> {
 // ---------------------------------------------------------------------------
 
 async function redirectPastTreesGate(tripId: number): Promise<never> {
-  const incomplete = await defaultSql()<{ count: string }>`
-    select count(*)::text as count from import_trees t
-    join import_sites s on s.id = t.site_id
-    where s.trip_id = ${tripId} and t.common_name = ''
-  `;
-  if (Number(incomplete[0]?.count ?? "0") > 0) {
-    redirect(`/import/${tripId}/trees?error=${encodeURIComponent("Every tree needs at least a common name before continuing.")}`);
+  // Reopen the first incomplete tree with its error, rather than a banner
+  // that doesn't say which tree it means.
+  const treesBySite = await listAllSiteTreesForTrip(tripId);
+  for (const site of await listImportSites(tripId)) {
+    for (const tree of treesBySite[site.id] ?? []) {
+      const input = treeRecordToStepInput(tree);
+      const requiredErrors = buildTreeStep(input, 0).requiredErrors.filter((e) => e.field === "commonName");
+      if (requiredErrors.length > 0) {
+        redirect(
+          editUrl(tripId, tree.id, {
+            input,
+            trunkInputs: {},
+            requiredErrors,
+            optionalErrors: [],
+            trunkErrors: {},
+            fromSaved: true,
+          }),
+        );
+      }
+    }
   }
   redirect(`/import/${tripId}/review`);
 }

@@ -27,6 +27,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { CoordinatePicker } from "@/components/import/coordinate-picker";
 import { ConfirmSubmitButton } from "@/components/import/confirm-submit-button";
+import { FormGuard } from "@/components/import/form-guard";
 import { SubmitButton } from "@/components/import/submit-button";
 import { NATIVE_SELECT_CLASS_NAME, SECTION_HEADER_CLASS, SECTION_TITLE_CLASS } from "@/components/import/wizard-ui";
 import { PhotoGallery } from "@/components/import/photo-gallery";
@@ -71,6 +72,7 @@ interface RedisplayState {
   siteId: number;
   input: SiteStepInput;
   errors: SiteStepFieldError[];
+  fromSaved?: boolean;
 }
 
 export default async function SitesStepPage({ params, searchParams }: SitesStepPageProps) {
@@ -94,8 +96,6 @@ export default async function SitesStepPage({ params, searchParams }: SitesStepP
     listImportPhotosForTrip(tripId),
   ]);
   const photosForSite = (siteId: number) => photos.filter((p) => p.importSiteId === siteId);
-  const photoError = firstParam(sp.photoError);
-  const photoOwner = firstParam(sp.photoOwner);
 
   const editParam = firstParam(sp.edit);
   const forcedEditId = editParam ? Number(editParam) : null;
@@ -104,24 +104,17 @@ export default async function SitesStepPage({ params, searchParams }: SitesStepP
   // Sealed by the step's action (lib/redisplay-state.ts).
   const redisplay = openState<RedisplayState>(firstParam(sp.state));
 
-  // `ImportMapping.cs:62-63` -- `IsEditing` defaults to true for any site
-  // currently failing Required-tag validation (e.g. every freshly-added
-  // blank site), independent of the explicit `?edit=` toggle below.
-  const editingIds = new Set<number>();
-  for (const site of sites) {
-    const { errors } = buildSiteStep(siteToStepInput(site));
-    if (errors.length > 0) editingIds.add(site.id);
-  }
-  if (forcedEditId !== null) editingIds.add(forcedEditId);
-  // A photo error belongs to an open gallery, so keep its site's form open.
-  if (photoError && photoOwner?.startsWith("site-")) editingIds.add(Number(photoOwner.slice(5)));
-  const anyEditing = editingIds.size > 0;
-  // With exactly one site form open (the overwhelmingly common case), the
-  // page-level Add site/Continue buttons submit THAT form with a compound
-  // intent so its typed fields save first (UX audit 2026-07 P0). With
-  // several forms open at once (multiple invalid sites) there's no single
-  // form to join -- those keep the plain actions and the hint below.
-  const soleOpenFormId = editingIds.size === 1 ? `site-form-${[...editingIds][0]}` : null;
+  // One form open at a time, like the Trees step: the one asked for, else the
+  // first site still failing Required-tag validation (legacy opens every
+  // failing site, ImportMapping.cs:62-63, and posts them all together). The
+  // page-level Add site/Continue buttons and other sites' Edit links submit
+  // the open form with a compound intent, so typed fields always save first.
+  const incompleteIds = new Set(
+    sites.filter((site) => buildSiteStep(siteToStepInput(site)).errors.length > 0).map((site) => site.id),
+  );
+  const editingId =
+    sites.find((site) => site.id === forcedEditId)?.id ?? sites.find((site) => incompleteIds.has(site.id))?.id ?? null;
+  const openFormId = editingId !== null ? `site-form-${editingId}` : null;
 
   return (
     <div className="space-y-4">
@@ -139,7 +132,7 @@ export default async function SitesStepPage({ params, searchParams }: SitesStepP
       </Card>
 
       {sites.map((site) =>
-        editingIds.has(site.id) ? (
+        site.id === editingId ? (
           <SiteEditCard
             key={site.id}
             tripId={tripId}
@@ -148,20 +141,28 @@ export default async function SitesStepPage({ params, searchParams }: SitesStepP
             isRemovable={sites.length > 1}
             redisplay={redisplay && redisplay.siteId === site.id ? redisplay : null}
             photos={photosForSite(site.id)}
-            photoError={photoOwner === `site-${site.id}` ? photoError : undefined}
+            opened={forcedEditId === site.id}
+            errorKey={redisplay?.siteId === site.id ? firstParam(sp.state) : undefined}
           />
         ) : (
-          <SiteSummaryCard key={site.id} tripId={tripId} site={site} states={states} photos={photosForSite(site.id)} />
+          <SiteSummaryCard
+            key={site.id}
+            tripId={tripId}
+            site={site}
+            states={states}
+            photos={photosForSite(site.id)}
+            incomplete={incompleteIds.has(site.id)}
+          />
         ),
       )}
 
       {/* Full-width dashed "add" affordance so the control reads as part of
           the site list rather than a stray button on the page background
           (design-review finding). */}
-      {soleOpenFormId ? (
+      {openFormId ? (
         <Button
           type="submit"
-          form={soleOpenFormId}
+          form={openFormId}
           name="intent"
           value="saveAndAddSite"
           variant="outline"
@@ -194,28 +195,22 @@ export default async function SitesStepPage({ params, searchParams }: SitesStepP
             Back
           </Link>
           <div className="flex items-center gap-3">
-            {soleOpenFormId ? (
-              <Button type="submit" form={soleOpenFormId} name="intent" value="saveAndContinue" size="lg">
+            {openFormId ? (
+              <Button type="submit" form={openFormId} name="intent" value="saveAndContinue" size="lg">
                 Continue
               </Button>
             ) : (
-              <>
-                {anyEditing ? (
-                  <span className="text-sm text-muted-foreground">Save your open sites first.</span>
-                ) : null}
-                <form action={continueSitesAction}>
-                  <input type="hidden" name="tripId" value={tripId} />
-                  <input type="hidden" name="ignoreOptionalErrors" value={showOptionalBanner ? "true" : "false"} />
-                  <Button
-                    type="submit"
-                    size="lg"
-                    variant={anyEditing ? "outline" : "default"}
-                    className={cn(!anyEditing && showOptionalBanner && "bg-amber-600 text-white hover:bg-amber-600/90")}
-                  >
-                    {showOptionalBanner ? "Continue, ignoring optional errors" : "Continue"}
-                  </Button>
-                </form>
-              </>
+              <form action={continueSitesAction}>
+                <input type="hidden" name="tripId" value={tripId} />
+                <input type="hidden" name="ignoreOptionalErrors" value={showOptionalBanner ? "true" : "false"} />
+                <Button
+                  type="submit"
+                  size="lg"
+                  className={cn(showOptionalBanner && "bg-amber-600 text-white hover:bg-amber-600/90")}
+                >
+                  {showOptionalBanner ? "Continue, ignoring optional errors" : "Continue"}
+                </Button>
+              </form>
             )}
           </div>
         </CardContent>
@@ -233,11 +228,13 @@ function SiteSummaryCard({
   site,
   states,
   photos,
+  incomplete,
 }: {
   tripId: number;
   site: ImportSite;
   states: ImportStateOption[];
   photos: ImportPhoto[];
+  incomplete: boolean;
 }) {
   const state = states.find((s) => s.id === site.stateId);
   return (
@@ -250,6 +247,7 @@ function SiteSummaryCard({
             {site.ownershipType ? ` · ${site.ownershipType}` : ""}
             {photos.length > 0 ? ` · ${photos.length} photo${photos.length === 1 ? "" : "s"}` : ""}
           </p>
+          {incomplete ? <p className="text-sm text-destructive">Missing required details</p> : null}
         </div>
         <div className="flex shrink-0 gap-2">
           {/* Code-audit finding: standardized on the plain `<Link
@@ -259,6 +257,7 @@ function SiteSummaryCard({
               <Link/>}`) for the exact same affordance. */}
           <Link
             href={`/import/${tripId}/sites?edit=${site.id}`}
+            data-save-intent={`saveAndEdit:${site.id}`}
             className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
           >
             Edit
@@ -276,7 +275,8 @@ function SiteEditCard({
   isRemovable,
   redisplay,
   photos,
-  photoError,
+  opened,
+  errorKey,
 }: {
   tripId: number;
   site: ImportSite;
@@ -284,7 +284,9 @@ function SiteEditCard({
   isRemovable: boolean;
   redisplay: RedisplayState | null;
   photos: ImportPhoto[];
-  photoError: string | undefined;
+  /** See FormGuard. */
+  opened: boolean;
+  errorKey: string | undefined;
 }) {
   const values: SiteStepInput = redisplay ? redisplay.input : siteToStepInput(site);
   const errors = redisplay ? redisplay.errors : [];
@@ -309,6 +311,12 @@ function SiteEditCard({
             `form` attribute and save-then-act instead of discarding typed
             fields (UX audit 2026-07 P0). */}
         <form action={saveSiteAction} id={`site-form-${site.id}`} className="space-y-4">
+          <FormGuard
+            savedValues={JSON.stringify(values)}
+            unsaved={redisplay !== null && !redisplay.fromSaved}
+            opened={opened}
+            errorKey={errorKey}
+          />
           <input type="hidden" name="tripId" value={tripId} />
           <input type="hidden" name="siteId" value={site.id} />
           <input type="hidden" name="ignoreOptionalErrors" value={hasOnlyOptionalErrors ? "true" : "false"} />
@@ -490,7 +498,6 @@ function SiteEditCard({
             ownerId={site.id}
             photos={photos}
             returnTo={`/import/${tripId}/sites?edit=${site.id}`}
-            error={photoError}
           />
         </div>
       </CardContent>

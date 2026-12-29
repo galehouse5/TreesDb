@@ -65,7 +65,6 @@
  * legacy reachable surface for exactly those fields.
  * ---------------------------------------------------------------------------
  */
-import { fround } from "./units/float32";
 import {
   DistanceFormat,
   ElevationFormat,
@@ -593,30 +592,9 @@ export function buildTrunkInput(input: TrunkInput): { normalized: NormalizedTrun
   return { normalized: { girth, girthMeasurementHeight, height, trunkComments }, errors };
 }
 
-// ---------------------------------------------------------------------------
-// Redisplay helpers -- editable-text-field round trip when redisplaying an
-// already-saved tree/trunk (mirrors legacy binding a Distance/Elevation
-// value object's `.ToString()` back into its editor textbox). Feet is the
-// storage unit for Distance/Elevation; `Unspecified`/`Invalid` -> blank so a
-// never-entered field doesn't show a fabricated "0.0'".
-// ---------------------------------------------------------------------------
-
-export function distanceToEditableText(feet: number, inputFormat: DistanceFormat): string {
-  if (inputFormat === DistanceFormat.Unspecified || inputFormat === DistanceFormat.Invalid) return "";
-  return `${(Math.round(fround(feet) * 100) / 100).toString()}'`;
-}
-
-export function elevationToEditableText(feet: number, inputFormat: ElevationFormat): string {
-  if (inputFormat === ElevationFormat.Unspecified || inputFormat === ElevationFormat.Invalid) return "";
-  return `${(Math.round(fround(feet) * 10) / 10).toString()} ft`;
-}
-
-export function coordinatesToEditableText(
-  latTotalDegrees: number,
-  latFormat: CoordinatesFormat,
-  lngTotalDegrees: number,
-  lngFormat: CoordinatesFormat,
-): string {
-  if (latFormat === CoordinatesFormat.Unspecified && lngFormat === CoordinatesFormat.Unspecified) return "";
-  return `${fround(latTotalDegrees)}, ${fround(lngTotalDegrees)}`;
-}
+// Redisplay helpers: stored value -> text for a reopened tree/trunk field.
+export {
+  coordinatesToEditableText,
+  distanceToEditableText,
+  elevationToEditableText,
+} from "./units/editable-text";

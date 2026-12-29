@@ -50,6 +50,8 @@ interface SiteRedisplayState {
   siteId: number;
   input: SiteStepInput;
   errors: SiteStepFieldError[];
+  /** `input` is the stored site (Continue found it incomplete), not a rejected edit. */
+  fromSaved?: boolean;
 }
 
 function encodeState(state: SiteRedisplayState): string {
@@ -180,6 +182,9 @@ export async function saveSiteAction(formData: FormData): Promise<void> {
       redirect(`/import/${tripId}/sites?edit=${newSiteId}`);
     }
   }
+  if (intent.startsWith("saveAndEdit:")) {
+    redirect(`/import/${tripId}/sites?edit=${Number(intent.slice("saveAndEdit:".length))}`);
+  }
   if (intent === "saveAndContinue") {
     await continuePastSites(tripId, ignoreOptionalErrors);
   }
@@ -232,7 +237,7 @@ async function continuePastSites(tripId: number, ignoreOptionalErrors: boolean):
     const input = siteToStepInput(site);
     const { errors } = buildSiteStep(input);
     if (errors.length > 0) {
-      redirect(`/import/${tripId}/sites?edit=${site.id}&state=${encodeState({ siteId: site.id, input, errors })}`);
+      redirect(`/import/${tripId}/sites?edit=${site.id}&state=${encodeState({ siteId: site.id, input, errors, fromSaved: true })}`);
     }
   }
 

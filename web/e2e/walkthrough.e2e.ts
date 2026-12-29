@@ -179,7 +179,8 @@ async function saveTreeForm(page: import("@playwright/test").Page): Promise<void
   // Not `getByRole("button", { name: "Save" })`: the page footer's unrelated
   // units-preference form (every page in the app) also has a "Save" button,
   // making that locator ambiguous. TreeForm's own submit button is uniquely
-  // identified by its `name="intent"` attribute (tree-form.tsx).
-  await page.locator('button[name="intent"]').click();
+  // identified by its form plus `intent=save`; the page-level Add tree and
+  // Continue buttons share the `intent` name.
+  await page.locator('form[id^="tree-form-"] button[name="intent"][value="save"]').click();
   await page.waitForURL(/\/import\/\d+\/trees$/);
 }

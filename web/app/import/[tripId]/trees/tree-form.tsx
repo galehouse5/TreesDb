@@ -32,7 +32,9 @@ import {
 } from "@/lib/import-trees";
 import type { TreeRedisplayState } from "./actions";
 import { ConfirmSubmitButton } from "@/components/import/confirm-submit-button";
-import { saveTreeAction } from "./actions";
+import { FormGuard } from "@/components/import/form-guard";
+import { SpeciesFields } from "@/components/import/species-fields";
+import { removeTreeAction, saveTreeAction } from "./actions";
 
 // Code-audit finding: this used to be a local literal duplicating
 // `app/import/[tripId]/sites/page.tsx`'s state-select class string --
@@ -101,6 +103,11 @@ interface TreeFormProps {
   tree: TreeRecord;
   trunks: TrunkRecord[];
   redisplay: TreeRedisplayState | null;
+  /** The site has other trees, so this one can go (legacy: only when more than one). */
+  isRemovable: boolean;
+  /** See FormGuard. */
+  opened: boolean;
+  errorKey: string | undefined;
   /** Parent site's parsed coordinates, if it has any -- seeds the picker's
    * starting viewport (legacy tier 2) so each tree doesn't start from a
    * continental-US view. */
@@ -109,7 +116,17 @@ interface TreeFormProps {
   children?: ReactNode;
 }
 
-export function TreeForm({ tripId, tree, trunks, redisplay, siteView, children }: TreeFormProps) {
+export function TreeForm({
+  tripId,
+  tree,
+  trunks,
+  redisplay,
+  isRemovable,
+  opened,
+  errorKey,
+  siteView,
+  children,
+}: TreeFormProps) {
   const isRedisplayForThisTree = redisplay !== null;
   const input = isRedisplayForThisTree ? redisplay!.input : defaultInputFor(tree);
   const requiredErrors = redisplay?.requiredErrors ?? [];
@@ -123,8 +140,15 @@ export function TreeForm({ tripId, tree, trunks, redisplay, siteView, children }
           can join it via the `form` attribute and save-then-act instead of
           discarding the open form's fields (UX audit 2026-07 P0). */}
       <form action={saveTreeAction} id={`tree-form-${tree.id}`} className="space-y-4">
+        <FormGuard
+          savedValues={JSON.stringify([input, trunks])}
+          unsaved={redisplay !== null && !redisplay.fromSaved}
+          opened={opened}
+          errorKey={errorKey}
+        />
         <input type="hidden" name="tripId" value={tripId} />
         <input type="hidden" name="treeId" value={tree.id} />
+        <input type="hidden" name="ignoreOptionalErrors" value={optionalErrors.length > 0 ? "true" : "false"} />
         <input type="hidden" name="trunkIds" value={trunks.map((t) => t.id).join(",")} />
 
         <div className="space-y-1">
@@ -153,27 +177,13 @@ export function TreeForm({ tripId, tree, trunks, redisplay, siteView, children }
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="space-y-1">
-            <label htmlFor={`commonName-${tree.id}`} className="text-sm font-medium">
-              Common name
-            </label>
-            <Input
-              id={`commonName-${tree.id}`}
-              name="commonName"
-              defaultValue={input.commonName}
-              aria-invalid={!!fieldError(requiredErrors, "commonName")}
-            />
-            <ErrorText message={fieldError(requiredErrors, "commonName")} />
-          </div>
-          <div className="space-y-1">
-            <label htmlFor={`scientificName-${tree.id}`} className="text-sm font-medium">
-              Scientific name
-            </label>
-            <Input id={`scientificName-${tree.id}`} name="scientificName" defaultValue={input.scientificName} />
-            <ErrorText message={fieldError(requiredErrors, "scientificName")} />
-          </div>
-        </div>
+        <SpeciesFields
+          treeId={tree.id}
+          commonName={input.commonName}
+          scientificName={input.scientificName}
+          commonNameError={fieldError(requiredErrors, "commonName")}
+          scientificNameError={fieldError(requiredErrors, "scientificName")}
+        />
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="space-y-1">
@@ -335,7 +345,7 @@ export function TreeForm({ tripId, tree, trunks, redisplay, siteView, children }
               id={`coordinates-${tree.id}`}
               name="coordinates"
               defaultValue={input.coordinates}
-              aria-invalid={!!fieldError(requiredErrors, "coordinates")}
+              aria-invalid={!!fieldError(requiredErrors, "coordinates") || !!fieldError(optionalErrors, "coordinates")}
             />
             <CoordinatePicker targetInputId={`coordinates-${tree.id}`} initialView={siteView} />
           </div>
@@ -442,18 +452,23 @@ export function TreeForm({ tripId, tree, trunks, redisplay, siteView, children }
         ) : null}
 
         {/* `Model.HasOptionalErrors ? "Save, ignoring optional errors" : "Save"`
-            (TreePartial.cshtml:49-51) -- one button whose label AND submitted
-            `intent` both switch once an Optional-tag warning is present, not
-            two separate buttons. */}
-        <div className="flex flex-wrap gap-2">
+            (TreePartial.cshtml:49-51). The hidden `ignoreOptionalErrors` above
+            carries the choice, so once a warning has been shown, Continue, Add
+            tree and other trees' Edit get past it too, as on the Sites step. */}
+        <div className="flex flex-wrap justify-between gap-2">
           <Button
             type="submit"
             name="intent"
-            value={optionalErrors.length > 0 ? "saveIgnoringOptional" : "save"}
+            value="save"
             className={cn(optionalErrors.length > 0 && "bg-amber-600 text-white hover:bg-amber-600/90")}
           >
             {optionalErrors.length > 0 ? "Save, ignoring optional errors" : "Save"}
           </Button>
+          {isRemovable ? (
+            <ConfirmSubmitButton formAction={removeTreeAction} variant="destructive" message="Remove this tree?">
+              Remove
+            </ConfirmSubmitButton>
+          ) : null}
         </div>
       </form>
       {children ? <div className="mt-4">{children}</div> : null}

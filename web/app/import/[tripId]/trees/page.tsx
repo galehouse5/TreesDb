@@ -94,8 +94,6 @@ export default async function TreesStepPage({ params, searchParams }: TreesStepP
   const treesBySite = await listAllSiteTreesForTrip(tripId);
   const photos = await listImportPhotosForTrip(tripId);
   const photosForTree = (treeId: number) => photos.filter((p) => p.importTreeId === treeId);
-  const photoError = firstParam(sp.photoError);
-  const photoOwner = firstParam(sp.photoOwner);
 
   const editIdRaw = firstParam(sp.edit);
   // Legacy opened every tree failing Required validation, so a fresh trip's
@@ -112,7 +110,6 @@ export default async function TreesStepPage({ params, searchParams }: TreesStepP
     editId !== null && Object.values(treesBySite).some((list) => list.some((t) => t.id === editId))
       ? `tree-form-${editId}`
       : null;
-  const errorBanner = firstParam(sp.error);
 
   // Sealed by the step's action (lib/redisplay-state.ts).
   const redisplay = openState<TreeRedisplayState>(firstParam(sp.state));
@@ -130,20 +127,13 @@ export default async function TreesStepPage({ params, searchParams }: TreesStepP
   return (
     <div className="space-y-4">
       <Card className="overflow-hidden py-0 gap-0">
-        <CardHeader className={cn("bg-primary/5 py-4", errorBanner && "border-b")}>
+        <CardHeader className="bg-primary/5 py-4">
           <CardTitle className="flex items-center gap-2 text-primary">
             <TreePineIcon className="size-4 text-primary/70" aria-hidden />
             Enter trees
           </CardTitle>
           <CardDescription>Add every tree measured at each site, single- or multi-trunk.</CardDescription>
         </CardHeader>
-        {errorBanner ? (
-          <CardContent className="pt-4">
-            <p role="alert" className="rounded-md border border-destructive/50 bg-destructive/10 p-2 text-sm text-destructive">
-              {errorBanner}
-            </p>
-          </CardContent>
-        ) : null}
       </Card>
 
       {sites.map((site) => {
@@ -163,6 +153,9 @@ export default async function TreesStepPage({ params, searchParams }: TreesStepP
                     tree={tree}
                     trunks={editingTrunks}
                     redisplay={redisplay}
+                    isRemovable={trees.length > 1}
+                    opened={editIdRaw !== undefined}
+                    errorKey={redisplay ? firstParam(sp.state) : undefined}
                     siteView={siteView}
                   >
                     <PhotoGallery
@@ -171,7 +164,6 @@ export default async function TreesStepPage({ params, searchParams }: TreesStepP
                       ownerId={tree.id}
                       photos={photosForTree(tree.id)}
                       returnTo={`/import/${tripId}/trees?edit=${tree.id}`}
-                      error={photoOwner === `tree-${tree.id}` ? photoError : undefined}
                     />
                   </TreeForm>
                 ) : (
@@ -180,6 +172,7 @@ export default async function TreesStepPage({ params, searchParams }: TreesStepP
                       <h4 className="font-medium">{treeSummaryLabel(tree)}</h4>
                       <Link
                         href={`/import/${tripId}/trees?edit=${tree.id}`}
+                        data-save-intent={`saveAndEdit:${tree.id}`}
                         className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
                       >
                         Edit

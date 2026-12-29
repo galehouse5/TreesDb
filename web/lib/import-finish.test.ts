@@ -386,7 +386,7 @@ describe("treeRecordToStepInput", () => {
     expect(step.girth).toBe("200'");
     expect(step.crownSpread).toBe("60'");
     expect(step.elevation).toBe("500 ft");
-    expect(step.coordinates).toBe("40, -83");
+    expect(step.coordinates).toBe("40.00000, -083.00000");
   });
 
   it("unspecified fields round-trip to blank text, not a fabricated zero", () => {

@@ -9,6 +9,7 @@
 // `DefaultLaserBrand`/`DefaultClinometerBrand`/`DefaultHeightMeasurementMethod`)
 // are set from the Sites step (P3-04, `Site.SetTripDefaults`), out of this
 // task's scope.
+import { FormGuard } from "@/components/import/form-guard";
 import { openState } from "@/lib/redisplay-state";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -87,6 +88,11 @@ export default async function TripStepPage({ params, searchParams }: TripStepPag
       </CardHeader>
       <CardContent className="pt-4">
         <form action={saveTripAction} className="space-y-4">
+          <FormGuard
+            savedValues={JSON.stringify(values)}
+            unsaved={parsed !== null}
+            errorKey={parsed ? firstParam(sp.state) : undefined}
+          />
           <input type="hidden" name="tripId" value={tripId} />
 
           <div className="grid gap-4 sm:grid-cols-2">

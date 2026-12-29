@@ -366,3 +366,21 @@ made in this plan; the executor appends from D-016 onward.
   re-issued at 7 days on its next refresh; nobody is signed out at deploy.
 - The preview tester button (D-024) doesn't use the box; it keeps the
   persistent cookie.
+
+## D-028: Import wizard: exact redisplay, save-first editing, species suggestions (2026-12-29)
+
+- Why: comparing the wizard with legacy's source showed reopened trees came
+  back in decimal feet/degrees whatever was typed, so saving again changed the
+  stored value and unit; several paths dropped unsaved typing; errors could
+  land off-screen; and legacy's species suggestions were missing.
+- Redisplay (`lib/units/editable-text.ts`): a value reopens in the unit it was
+  typed in, as in legacy, but as the shortest text that parses back to exactly
+  the stored value. Legacy rounded (whole inches, 0.1 ft).
+- Unsaved changes (`components/import/form-guard.tsx`): Edit on another site or
+  tree saves the open form first; other links ask before leaving. Photo actions
+  refresh in place instead of redirecting.
+- Sites opens one form at a time, like Trees. Legacy opened every incomplete
+  site and posted them together.
+- Trees: an optional warning blocks once, then any button gets past it, as on
+  Sites. Legacy had a separate "ignoring optional errors" button for this.
+- Species suggestions use the existing `/api/species/suggest`, still free text.

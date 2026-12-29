@@ -43,8 +43,7 @@
  */
 import { legacyTitleCase } from "./account-flows";
 import { normalizeTrimOnly } from "./import-wizard";
-import type { CoordinateFormat } from "./geo/coordinates";
-import { formatLatitude, formatLongitude } from "./geo/coordinates";
+import { coordinatesToEditableText } from "./units/editable-text";
 import { CoordinatesFormat, parseCoordinates } from "./units/parse-coordinates";
 
 // ---------------------------------------------------------------------------
@@ -79,22 +78,6 @@ export function normalizeOwnershipType(raw: string): string {
 // forced DDM.)
 // ---------------------------------------------------------------------------
 
-function coordinateFormatFromCode(code: number): CoordinateFormat | null {
-  switch (code) {
-    case CoordinatesFormat.DegreesMinutesDecimalSeconds:
-      return "DegreesMinutesDecimalSeconds";
-    case CoordinatesFormat.DegreesDecimalMinutes:
-    case CoordinatesFormat.Default:
-      return "DegreesDecimalMinutes";
-    case CoordinatesFormat.DecimalDegrees:
-      return "DecimalDegrees";
-    default:
-      // Unspecified/Invalid -- Invalid can never reach here for a
-      // successfully-saved site (Required-tag validation below blocks it).
-      return null;
-  }
-}
-
 /**
  * Formats a PERSISTED site's stored lat/lng + format codes back into the
  * single comma-joined text the Coordinates field accepts as input --
@@ -110,14 +93,7 @@ export function formatStoredCoordinates(
   longitude: number,
   longitudeInputFormat: number,
 ): string {
-  const latSpecified = latitudeInputFormat !== CoordinatesFormat.Unspecified;
-  const lngSpecified = longitudeInputFormat !== CoordinatesFormat.Unspecified;
-  if (!latSpecified && !lngSpecified) return "";
-  const latFormat = coordinateFormatFromCode(latitudeInputFormat);
-  const lngFormat = coordinateFormatFromCode(longitudeInputFormat);
-  const latStr = latSpecified && latFormat ? formatLatitude(latitude, latFormat) : "";
-  const lngStr = lngSpecified && lngFormat ? formatLongitude(longitude, lngFormat) : "";
-  return `${latStr}, ${lngStr}`;
+  return coordinatesToEditableText(latitude, latitudeInputFormat, longitude, longitudeInputFormat);
 }
 
 // ---------------------------------------------------------------------------

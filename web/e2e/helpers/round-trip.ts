@@ -8,19 +8,9 @@
 // reproducing the ORIGINAL format code (not just the original value) is
 // load-bearing, not cosmetic.
 //
-// lib/import-trees.ts's own `distanceToEditableText`/`elevationToEditableText`
-// look similar but are NOT reusable here: they always render decimal-feet
-// text regardless of the stored input_format (a deliberate simplification
-// for that file's "redisplay an editor field" use case), which would
-// silently flip e.g. a FeetDecimalInches(3) girth to DecimalFeet(4) on
-// re-save -- exactly the kind of drift this walkthrough exists to catch, so
-// this module reimplements the inverse relationship precisely instead.
-//
-// Coordinates deliberately do NOT reuse lib/import-sites.ts's
-// `formatStoredCoordinates` (a first attempt here did, expecting it to be
-// exact -- it turned out not to be, see below). This module reimplements the
-// coordinate axis formatter with the same search-and-verify strategy as
-// Distance/Elevation instead.
+// The app's own lib/units/editable-text.ts now does the same job for
+// reopened fields. This module stays separate on purpose: it generates the
+// walkthrough's input, so sharing the code under test would hide its bugs.
 //
 // --- Why a search instead of closed-form inversion ---------------------
 // `parseDistance`/`parseElevation`/`parseLatitude`/`parseLongitude` store

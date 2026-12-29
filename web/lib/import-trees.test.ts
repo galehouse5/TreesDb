@@ -267,7 +267,7 @@ describe("redisplay round trip", () => {
   });
   it("coordinatesToEditableText renders lat, lng", () => {
     expect(coordinatesToEditableText(41.5, CoordinatesFormat.DecimalDegrees, -81.5, CoordinatesFormat.DecimalDegrees)).toBe(
-      "41.5, -81.5",
+      "41.50000, -081.50000",
     );
   });
 });
