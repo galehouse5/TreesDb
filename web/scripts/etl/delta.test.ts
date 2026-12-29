@@ -231,4 +231,74 @@ describe("delta sync (PGlite)", () => {
     expect(res.rows[0]!.h).not.toBe(0);
     expect(res.rows[1]).toMatchObject({ s: "Acer rubrum", c: "Red Maple", h: 7 });
   });
+
+  describe("users", () => {
+    const USER_HEADER = TABLES.users!.columns.map((c) => c.legacy);
+    const HASH_A = "aa".repeat(32);
+    const HASH_B = "bb".repeat(32);
+
+    function user(id: number, email: string, hash: string, firstname = "Ann"): (string | null)[] {
+      const values: Record<string, string> = {
+        Id: String(id),
+        Email: email,
+        Firstname: firstname,
+        Lastname: "Lee",
+        Roles: "3",
+        PasswordHash: hash,
+        PasswordNumerics: "1",
+        PasswordUppercase: "1",
+        PasswordLowercase: "6",
+        PasswordSpecials: "0",
+        PasswordLength: "8",
+        Created: "2020-01-01T00:00:00",
+        LastLogin: "2020-01-01T00:00:00",
+        EmailVerificationToken: "cc".repeat(32),
+        RecentlyFailedLoginAttempts: "0",
+      };
+      return USER_HEADER.map((h) => values[h] ?? null);
+    }
+
+    async function syncUsers(rows: (string | null)[][]) {
+      const result = await syncTableDelta({
+        executor,
+        table: TABLES.users!,
+        header: USER_HEADER,
+        fill: makeInsertFillStrategy(executor, asDumpRows(USER_HEADER, rows)),
+      });
+      await dropIncoming(executor, "users");
+      return result;
+    }
+
+    async function login(id: number) {
+      const res = await db.query<{ email: string; password_algo: string; password_argon2: string | null }>(
+        `SELECT email, password_algo, password_argon2 FROM users WHERE id = $1`,
+        [id],
+      );
+      return res.rows[0]!;
+    }
+
+    beforeEach(async () => {
+      await syncUsers([user(1, "ann@example.com", HASH_A)]);
+      await db.exec(`UPDATE users SET password_algo = 'argon2id', password_argon2 = 'upgraded' WHERE id = 1`);
+    });
+
+    it("keeps the upgraded password when only other columns changed", async () => {
+      await syncUsers([user(1, "ann@example.com", HASH_A, "Anna")]);
+      expect(await login(1)).toEqual({ email: "ann@example.com", password_algo: "argon2id", password_argon2: "upgraded" });
+    });
+
+    it.each([
+      ["password", user(1, "ann@example.com", HASH_B), "ann@example.com"],
+      ["email", user(1, "ann2@example.com", HASH_A), "ann2@example.com"],
+    ])("goes back to the legacy hash when the %s changed on legacy", async (_what, row, email) => {
+      await syncUsers([row]);
+      expect(await login(1)).toEqual({ email, password_algo: "legacy-sha256", password_argon2: null });
+    });
+
+    it("refuses to overwrite an account created in the new app", async () => {
+      await db.exec(`UPDATE users SET password_hash = decode(repeat('00', 32), 'hex') WHERE id = 1`);
+      await expect(syncUsers([user(1, "bob@example.com", HASH_B)])).rejects.toThrow(/id\(s\) 1 belong to accounts/);
+      expect((await login(1)).email).toBe("ann@example.com");
+    });
+  });
 });

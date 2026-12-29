@@ -120,10 +120,7 @@
  * SQL wildcards, exactly like search.sql.ts's D-010 note): `browseSites`'s
  * filters are real Postgres `ILIKE '%'+filter+'%'` patterns, so this falls
  * out for free. `browseSpecies`'s in-memory filtering is NOT run through
- * SQL, so `likeAnywhereRegExp` below hand-reproduces the same wildcard
- * semantics (`%` -> `.*`, `_` -> `.`, every other regex metacharacter
- * escaped, case-insensitive) so a filter term containing `%`/`_` still
- * behaves like the SQL Server `LIKE` it stands in for.
+ * SQL, so `likeAnywhereMatcher` below reproduces the same wildcards.
  */
 import { type SqlTag, defaultSql } from "./sql-tag";
 import { measuredSpecies, type MeasuredSpeciesRow } from "./measured-species.sql";
@@ -408,16 +405,34 @@ function resolveSpeciesSortColumn(sort: string | undefined): SpeciesSortColumn {
 }
 
 /**
- * Emulates Postgres `ILIKE '%' + filter + '%'` (D-010: `%`/`_` inside
- * `filter` are wildcards, not escaped) as a case-insensitive JS RegExp,
- * for the in-memory species filter. Every other regex metacharacter in
- * `filter` is escaped so it matches literally, exactly like SQL `LIKE`
- * treats any character other than `%`/`_` as literal.
+ * Postgres `ILIKE '%' + filter + '%'` for the in-memory species filter
+ * (D-010: `%`/`_` in `filter` are wildcards, not escaped). Each `%`-separated
+ * piece is matched at its earliest position, without backtracking: a RegExp
+ * built from the filter could be made to run for minutes with a few dozen `%`.
  */
-function likeAnywhereRegExp(filter: string): RegExp {
-  const escaped = filter.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const withWildcards = escaped.replace(/%/g, ".*").replace(/_/g, ".");
-  return new RegExp(withWildcards, "i");
+export function likeAnywhereMatcher(filter: string): (text: string) => boolean {
+  const pieces = filter.toLowerCase().split("%").filter((piece) => piece !== "");
+  return (text) => {
+    const haystack = text.toLowerCase();
+    let from = 0;
+    for (const piece of pieces) {
+      const at = indexOfLikePiece(haystack, piece, from);
+      if (at === -1) return false;
+      from = at + piece.length;
+    }
+    return true;
+  };
+}
+
+/** `indexOf`, where `_` in `piece` matches any one character. */
+function indexOfLikePiece(text: string, piece: string, from: number): number {
+  if (!piece.includes("_")) return text.indexOf(piece, from);
+  for (let start = from; start + piece.length <= text.length; start++) {
+    let i = 0;
+    while (i < piece.length && (piece[i] === "_" || piece[i] === text[start + i])) i++;
+    if (i === piece.length) return start;
+  }
+  return -1;
 }
 
 function comparePrimarySpecies(a: MeasuredSpeciesRow, b: MeasuredSpeciesRow, column: SpeciesSortColumn): number {
@@ -491,16 +506,16 @@ export async function browseSpecies(
   sql: SqlTag = defaultSql(),
 ): Promise<BrowseSpeciesResult> {
   const page = resolveBrowsePageIndex(params.page);
-  const botanicalRegExp = params.botanicalNameFilter ? likeAnywhereRegExp(params.botanicalNameFilter) : null;
-  const commonRegExp = params.commonNameFilter ? likeAnywhereRegExp(params.commonNameFilter) : null;
-  const hasFilters = botanicalRegExp !== null || commonRegExp !== null;
+  const botanicalMatches = params.botanicalNameFilter ? likeAnywhereMatcher(params.botanicalNameFilter) : null;
+  const commonMatches = params.commonNameFilter ? likeAnywhereMatcher(params.commonNameFilter) : null;
+  const hasFilters = botanicalMatches !== null || commonMatches !== null;
 
   const all = await measuredSpecies(sql);
   const filtered = hasFilters
     ? all.filter(
         (r) =>
-          (botanicalRegExp === null || botanicalRegExp.test(r.scientificName)) &&
-          (commonRegExp === null || commonRegExp.test(r.commonName)),
+          (botanicalMatches === null || botanicalMatches(r.scientificName)) &&
+          (commonMatches === null || commonMatches(r.commonName)),
       )
     : all;
 

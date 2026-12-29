@@ -384,3 +384,22 @@ made in this plan; the executor appends from D-016 onward.
 - Trees: an optional warning blocks once, then any button gets past it, as on
   Sites. Legacy had a separate "ignoring optional errors" button for this.
 - Species suggestions use the existing `/api/species/suggest`, still free text.
+
+## D-029: Delta sync and accounts used in the new app (2026-12-29)
+
+- Why: signing in to the new app stores an argon2 hash next to the legacy one
+  (D-005). `--delta` updated only the dump's columns, so after a password or
+  email change on legacy the old password still worked in the new app.
+- When a synced user's legacy hash or email differs from the dump, the row goes
+  back to `legacy-sha256` and its argon2 hash is cleared.
+- The sync stops if the dump gives a different person the id of an account
+  registered in the new app, because the update would hand over that account's
+  trips. This can include the preview tester (D-024): delete it and its imports,
+  then sync again; it's recreated on next use.
+
+## D-030: Registering again with an unverified email (2026-12-29)
+
+- As in legacy, an email that was never verified can register again and gets
+  the new password; a verified one is refused.
+- Unlike legacy, it also gets a new verification token, so an older emailed
+  link can't confirm a password someone else chose later.

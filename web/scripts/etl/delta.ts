@@ -15,8 +15,8 @@
  *   2. It's cast into a typed "incoming" temp table created `LIKE` the real
  *      table, so every value has the target column's exact type (varchar(n),
  *      char(n), real, ...) and compares like-for-like with what's stored.
- *      (LIKE copies column types and NOT NULLs only: no identity, defaults
- *      or FKs.) The id is made its PRIMARY KEY, which also rejects a dump with a
+ *      (LIKE copies column types, NOT NULLs and defaults: no identity or
+ *      FKs.) The id is made its PRIMARY KEY, which also rejects a dump with a
  *      duplicated id.
  *   3. D-016 species whitespace normalization runs on the incoming copy, so
  *      rows that the full load normalized don't show up as "changed" on
@@ -70,11 +70,12 @@ export function buildDropIncomingDdl(table: string): string {
   return `DROP TABLE IF EXISTS ${quoteIdent(incomingTableName(table))}`;
 }
 
-/** Typed copy of the real table's shape (no identity, no FKs). */
+/** Typed copy of the real table's shape (no identity, no FKs). Defaults fill
+ * NOT NULL columns the dump doesn't have (users.password_algo). */
 export function buildIncomingDdl(table: string): string {
   return (
     `CREATE TEMP TABLE ${quoteIdent(incomingTableName(table))} ` +
-    `(LIKE ${quoteIdent(table)})`
+    `(LIKE ${quoteIdent(table)} INCLUDING DEFAULTS)`
   );
 }
 
@@ -130,7 +131,18 @@ export function buildUpdateChangedSql(
   const inc = quoteIdent(incomingTableName(table.name));
   const valueCols = columns.filter((c) => c.pg !== "id").map((c) => quoteIdent(c.pg));
   if (valueCols.length === 0) return null;
-  const set = valueCols.map((c) => `${c} = i.${c}`).join(", ");
+  const sets = valueCols.map((c) => `${c} = i.${c}`);
+  if (table.name === "users") {
+    // An argon2 hash made here from the old legacy password would keep
+    // working after a password change on legacy, or carry over to whoever
+    // the row now belongs to. Go back to checking the dump's own hash.
+    const changed = "ROW(x.email, x.password_hash) IS DISTINCT FROM ROW(i.email, i.password_hash)";
+    sets.push(
+      `password_algo = CASE WHEN ${changed} THEN 'legacy-sha256' ELSE x.password_algo END`,
+      `password_argon2 = CASE WHEN ${changed} THEN NULL ELSE x.password_argon2 END`,
+    );
+  }
+  const set = sets.join(", ");
   const current = valueCols.map((c) => `x.${c}`).join(", ");
   const incoming = valueCols.map((c) => `i.${c}`).join(", ");
   return (
@@ -139,6 +151,24 @@ export function buildUpdateChangedSql(
     `WHERE x.id = i.id AND ROW(${current}) IS DISTINCT FROM ROW(${incoming}) ` +
     `RETURNING 1) SELECT count(*)::int AS n FROM upd`
   );
+}
+
+/**
+ * Accounts registered in the new app (all-zero legacy hash, see
+ * db/queries/auth.sql.ts) whose id the dump gives to someone else. Updating
+ * such a row would hand that account's trips to the other person.
+ */
+export async function assertNoNewAppUserIdClash(executor: SqlExecutor): Promise<void> {
+  const res = await executor.query<{ id: number }>(
+    `SELECT x.id FROM users x JOIN ${quoteIdent(incomingTableName("users"))} i ON i.id = x.id ` +
+      `WHERE x.password_hash = decode(repeat('00', 32), 'hex') AND i.password_hash <> x.password_hash ORDER BY x.id`,
+  );
+  if (res.rows.length > 0) {
+    throw new Error(
+      `users: id(s) ${res.rows.map((r) => r.id).join(", ")} belong to accounts created in the new app ` +
+        `but to different accounts in the dump. Remove or renumber the new-app accounts, then sync again.`,
+    );
+  }
 }
 
 export function buildMissingFromDumpSql(table: string): string {
@@ -217,6 +247,7 @@ export async function syncTableDelta(
     executor,
     `SELECT count(*) AS n FROM ${quoteIdent(incomingTableName(table.name))}`,
   );
+  if (table.name === "users") await assertNoNewAppUserIdClash(executor);
   const inserted = await count(executor, buildInsertNewSql(table, columns));
   const updateSql = buildUpdateChangedSql(table, columns);
   const updated = updateSql ? await count(executor, updateSql) : 0;

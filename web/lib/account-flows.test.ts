@@ -132,17 +132,33 @@ describe("account-flows", () => {
       expect(await argon2Verify(row.password_argon2!, "  Password1  ".trim())).toBe(true);
     });
 
-    it("rejects a duplicate normalized email with the legacy message", async () => {
+    it("rejects an email whose account is verified, with the legacy message", async () => {
       const now = new Date("2024-06-02T00:00:00Z");
       const first = await registerUser("dup@example.com", "Password1", "A", "B", now, sql);
-      expect(first.success).toBe(true);
+      if (!first.success) throw new Error("expected success");
+      await verifyEmail(encodeToken(first.verificationToken), now, sql);
+      const before = await rawUserByEmail(db, "dup@example.com");
 
       const second = await registerUser("  DUP@Example.com  ", "Password2", "C", "D", now, sql);
-      expect(second.success).toBe(false);
-      if (!second.success) {
-        expect(second.error).toBe("duplicate-email");
-        expect(second.message).toBe("You must choose a different email.");
-      }
+      expect(second).toEqual({
+        success: false,
+        error: "duplicate-email",
+        message: "You must choose a different email.",
+      });
+      expect(await rawUserByEmail(db, "dup@example.com")).toEqual(before);
+    });
+
+    it("lets an unverified email register again: new password, new link, old link dead", async () => {
+      const now = new Date("2024-06-02T00:00:00Z");
+      const first = await registerUser("again@example.com", "Password1", "A", "B", now, sql);
+      const second = await registerUser("Again@example.com", "Password2", "", "", now, sql);
+      if (!first.success || !second.success) throw new Error("expected success");
+
+      expect(second.userId).toBe(first.userId);
+      const row = await rawUserByEmail(db, "again@example.com");
+      expect(await argon2Verify(row.password_argon2!, "Password2")).toBe(true);
+      expect((await verifyEmail(encodeToken(first.verificationToken), now, sql)).success).toBe(false);
+      expect((await verifyEmail(encodeToken(second.verificationToken), now, sql)).success).toBe(true);
     });
   });
 

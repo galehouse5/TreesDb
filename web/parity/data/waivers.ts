@@ -290,7 +290,7 @@ export function classifyD016SpeciesDetailArtifact(legacyUrl: string): boolean {
 }
 
 /**
- * Replicates `db/queries/browse-grids.sql.ts`'s `likeAnywhereRegExp` (D-010:
+ * Replicates `db/queries/browse-grids.sql.ts`'s `likeAnywhereMatcher` (D-010:
  * `%`/`_` inside `filter` act as SQL `LIKE` wildcards, not escaped; every
  * other regex metacharacter IS escaped so it matches literally) - this
  * module has no dependency on `db/queries` (data/verify layering, and that

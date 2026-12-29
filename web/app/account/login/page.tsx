@@ -22,6 +22,7 @@ import { cookies } from "next/headers";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { signIn } from "@/auth";
 import { makeSessionCookiesSessionOnly, SESSION_ONLY_MARKER } from "@/lib/session-persistence";
+import { sameOriginPath } from "@/lib/same-origin-path";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { LoginForm, type LoginFormState } from "./login-form";
 import { isPreviewTestLoginEnabled } from "@/lib/preview-login";
@@ -43,10 +44,7 @@ function firstString(value: string | string[] | undefined): string | undefined {
 
 /** Only allow same-app relative paths through as a redirect target (no open redirect). */
 function sanitizeCallbackUrl(candidate: string | undefined): string {
-  if (!candidate || !candidate.startsWith("/") || candidate.startsWith("//")) {
-    return DEFAULT_CALLBACK_URL;
-  }
-  return candidate;
+  return sameOriginPath(candidate) ?? DEFAULT_CALLBACK_URL;
 }
 
 /** Legacy "Remember me on this computer": unticked means a browser-session

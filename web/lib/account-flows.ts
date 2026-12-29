@@ -19,6 +19,7 @@ import {
   consumePasswordAssistanceToken,
   issuePasswordAssistanceToken,
   markEmailVerified,
+  reregisterUnverifiedUser,
   upgradePasswordHash,
   ZERO_TOKEN,
 } from "@/db/queries/auth.sql";
@@ -133,14 +134,10 @@ export type RegisterUserResult =
  * `firstname`/`lastname` are title-cased here (see `legacyTitleCase`) before
  * being persisted via `createUser`.
  *
- * Duplicate-email handling is a deliberate simplification of legacy: legacy
- * only rejects when the EXISTING account's email is already verified,
- * otherwise silently reusing/overwriting the unverified duplicate's password
- * (`User.ChangePasswordIfNonEmailVerified`, `AccountController.cs:122-132`).
- * This task's `createUser` is insert-only (no update path in this task's
- * file ownership), so ANY existing user with the normalized email is
- * rejected here -- using the exact legacy rejection message either way
- * (`AccountController.cs:127`, `"You must choose a different email."`).
+ * An email whose account was never verified can register again, as in legacy
+ * (`AccountController.cs:122-132`): the account gets the new password. Unlike
+ * legacy it also gets a new verification token, so an older emailed link
+ * can't confirm a password chosen later by someone else.
  */
 export async function registerUser(
   email: string,
@@ -157,16 +154,20 @@ export async function registerUser(
 
   const normalizedEmail = email.trim().toLowerCase();
   const existing = await findUserByEmail(normalizedEmail, sql);
-  if (existing) {
-    return {
-      success: false,
-      error: "duplicate-email",
-      message: "You must choose a different email.",
-    };
-  }
+  const duplicateEmail: RegisterUserResult = {
+    success: false,
+    error: "duplicate-email",
+    message: "You must choose a different email.",
+  };
+  if (existing?.emailVerified) return duplicateEmail;
 
   const verificationToken = generateToken();
   const passwordArgon2 = await hashPasswordArgon2(password);
+
+  if (existing) {
+    const updated = await reregisterUnverifiedUser(existing.id, passwordArgon2, verificationToken, sql);
+    return updated ? { success: true, userId: existing.id, verificationToken } : duplicateEmail;
+  }
 
   const userId = await createUser(
     {

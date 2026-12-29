@@ -26,6 +26,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { UNITS_COOKIE_MAX_AGE_SECONDS, UNITS_COOKIE_NAME, isValidUnitsName } from "@/lib/units/cookie";
+import { sameOriginPath } from "@/lib/same-origin-path";
 
 function resolveRedirectTarget(request: NextRequest, redirectToField: FormDataEntryValue | null): string {
   const candidate =
@@ -33,16 +34,7 @@ function resolveRedirectTarget(request: NextRequest, redirectToField: FormDataEn
       ? redirectToField
       : request.headers.get("referer");
 
-  if (!candidate) return "/map";
-
-  try {
-    const requestOrigin = new URL(request.url).origin;
-    const resolved = new URL(candidate, request.url);
-    if (resolved.origin !== requestOrigin) return "/map";
-    return `${resolved.pathname}${resolved.search}${resolved.hash}`;
-  } catch {
-    return "/map";
-  }
+  return sameOriginPath(candidate, request.url) ?? "/map";
 }
 
 export async function POST(request: NextRequest) {

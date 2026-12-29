@@ -444,3 +444,21 @@ describe("legacyRedirect", () => {
     });
   });
 });
+
+describe("canonical account paths keep their query", () => {
+  it.each([
+    ["/account/register", "?sent=1"],
+    ["/account/register", "?error=Your%20passwords%20do%20not%20match."],
+    ["/account/password-assistance", "?sent=1"],
+  ])("%s%s is not redirected", (path, search) => {
+    expect(legacyRedirect("GET", path, search)).toBeNull();
+  });
+
+  it("still redirects the legacy casing", () => {
+    expect(legacyRedirect("GET", "/Account/Register", "")).toEqual({ status: 301, location: "/account/register" });
+  });
+
+  it.each(["/\\evil.com", "/..//evil.com", "//evil.com"])("drops an off-site ReturnUrl (%s)", (url) => {
+    expect(legacyRedirect("GET", "/Account/LogOn", `?ReturnUrl=${encodeURIComponent(url)}`)?.location).toBe("/account/login");
+  });
+});

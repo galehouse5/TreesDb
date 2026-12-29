@@ -395,6 +395,33 @@ export async function createUser(
   return rows[0]!.id;
 }
 
+/**
+ * Registering again with an email that was never verified: new password and
+ * a new verification token. Returns false, changing nothing, if the account
+ * has been verified in the meantime. The legacy hash stays for audit (D-005).
+ */
+export async function reregisterUnverifiedUser(
+  userId: number,
+  passwordArgon2: string,
+  emailVerificationToken: Buffer,
+  sql: SqlTag = defaultSql(),
+): Promise<boolean> {
+  const rows = await sql<{ id: number }>`
+    update users set
+      password_argon2 = ${passwordArgon2},
+      password_algo = 'argon2id',
+      password_numerics = 0,
+      password_uppercase = 0,
+      password_lowercase = 0,
+      password_specials = 0,
+      password_length = 0,
+      email_verification_token = ${emailVerificationToken}
+    where id = ${userId} and email_verified is null
+    returning id
+  `;
+  return rows.length > 0;
+}
+
 // ---------------------------------------------------------------------------
 // Token lookups (task P2-04/P2-05, doc 01 §6.3) -- ports
 // `UserRepository.InternalFindByEmailVerificationToken` /

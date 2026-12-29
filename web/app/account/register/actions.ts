@@ -7,6 +7,7 @@
 // form additionally collects first/last name up front (a modernization --
 // legacy's `User.Create` left them empty at registration and only set them
 // later via Account/Edit, doc 04 §P2-06).
+import * as Sentry from "@sentry/nextjs";
 import { redirect } from "next/navigation";
 import { encodeToken } from "@/lib/crypto/secure-token";
 import { registerUser } from "@/lib/account-flows";
@@ -41,7 +42,13 @@ export async function registerAction(formData: FormData): Promise<void> {
 
   const tokenString = encodeToken(result.verificationToken);
   const mail = verificationEmail(tokenString);
-  await getMailTransport().sendMail({ to: email.trim().toLowerCase(), ...mail });
+  try {
+    await getMailTransport().sendMail({ to: email.trim().toLowerCase(), ...mail });
+  } catch (err) {
+    // The account exists but is unverified, so registering again resends.
+    Sentry.captureException(err);
+    failWith("We couldn't send the confirmation email. Please try again in a few minutes.");
+  }
 
   redirect("/account/register?sent=1");
 }

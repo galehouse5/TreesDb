@@ -113,6 +113,7 @@
  * renders inside that root layout like every other page, so it already has
  * a working search box. Verified by reading both files.
  */
+import { sameOriginPath } from "./same-origin-path";
 import {
   URL_EQUIVALENCE_TABLE,
   splitSpeciesRouteSegmentBalanced,
@@ -173,9 +174,8 @@ function passthroughQuery(path: string, search: string): string {
  */
 function loginTarget(search: string): string {
   const returnUrl = new URLSearchParams(search).get("ReturnUrl") ?? new URLSearchParams(search.toLowerCase()).get("returnurl");
-  if (returnUrl && returnUrl.startsWith("/") && !returnUrl.startsWith("//") && !returnUrl.startsWith("/\\")) {
-    return `/account/login?callbackUrl=${encodeURIComponent(returnUrl)}`;
-  }
+  const path = sameOriginPath(returnUrl);
+  if (path) return `/account/login?callbackUrl=${encodeURIComponent(path)}`;
   return "/account/login";
 }
 
@@ -355,10 +355,9 @@ export function legacyRedirect(method: string, pathname: string, search: string)
     // (virtually every species export segment) and the guard silently
     // failed into an infinite 302 loop on canonical /export/species/**
     // URLs (design-audit follow-up finding).
-    const queryStart = location.indexOf("?");
-    const locationPath = queryStart === -1 ? location : location.slice(0, queryStart);
-    const locationSearch = queryStart === -1 ? "" : location.slice(queryStart);
-    if (decodeLegacyPathname(locationPath) === decodedPathname && locationSearch === search) return null;
+    // The query is ignored: a canonical path must keep its own query (e.g.
+    // `/account/register?sent=1`), which some shapes drop.
+    if (decodeLegacyPathname(location.split("?")[0]!) === decodedPathname) return null;
 
     return { status: shape.status, location };
   }
