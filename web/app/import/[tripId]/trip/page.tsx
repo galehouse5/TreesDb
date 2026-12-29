@@ -12,6 +12,7 @@
 import { FormGuard } from "@/components/import/form-guard";
 import { openState } from "@/lib/redisplay-state";
 import type { Metadata } from "next";
+import { canOpenTrip } from "../access";
 import { notFound } from "next/navigation";
 import { CarIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -57,6 +58,8 @@ function draftValues(trip: TripDraft): TripStepInput {
 
 export default async function TripStepPage({ params, searchParams }: TripStepPageProps) {
   const { tripId: tripIdParam } = await params;
+  // The layout shows the "Unauthorized" message.
+  if (!(await canOpenTrip(tripIdParam))) return null;
   const tripId = Number(tripIdParam);
   const sp = await searchParams;
 

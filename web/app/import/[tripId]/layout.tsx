@@ -24,11 +24,8 @@
 // instead, consistent with that existing precedent.
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
 import { ArrowLeftIcon } from "lucide-react";
-import { auth } from "@/auth";
-import { asAppSession } from "@/auth.config";
-import { TripAccessError, assertTripEditable } from "@/db/queries/import-drafts.sql";
+import { canOpenTrip } from "./access";
 import { StepNav } from "@/components/import/step-nav";
 
 interface ImportTripLayoutProps {
@@ -38,30 +35,7 @@ interface ImportTripLayoutProps {
 
 export default async function ImportTripLayout({ children, params }: ImportTripLayoutProps) {
   const { tripId: tripIdParam } = await params;
-  const tripId = Number(tripIdParam);
-  if (!Number.isInteger(tripId) || tripId <= 0) {
-    notFound();
-  }
-
-  const session = asAppSession(await auth());
-  if (!session) {
-    // `/import/{id}` itself has no page (steps live at /trip, /sites, ...),
-    // so sending the bare trip URL as callbackUrl would land a freshly
-    // logged-in user on a 404 (code-audit finding). Send them to the Trip
-    // step; middleware.ts (which normally handles this first) preserves the
-    // exact requested path, this fallback just needs a real page.
-    redirect(`/account/login?callbackUrl=${encodeURIComponent(`/import/${tripIdParam}/trip`)}`);
-  }
-
-  try {
-    await assertTripEditable(tripId, session.userId, session.roles);
-  } catch (err) {
-    if (err instanceof TripAccessError && err.reason === "not-found") {
-      notFound();
-    }
-    // TripAccessError("unauthorized") -- role Import missing (shouldn't
-    // reach here, middleware.ts already gates /import/**) or not the
-    // trip's creator (`UnauthorizedResult()` in legacy, doc 01 §1).
+  if (!(await canOpenTrip(tripIdParam))) {
     return (
       <div className="mx-auto w-full max-w-2xl flex-1 p-4">
         <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-6 text-sm text-destructive">
@@ -70,6 +44,7 @@ export default async function ImportTripLayout({ children, params }: ImportTripL
       </div>
     );
   }
+  const tripId = Number(tripIdParam);
 
   return (
     <div className="mx-auto w-full max-w-3xl flex-1 p-4">

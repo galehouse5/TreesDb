@@ -39,6 +39,7 @@
 //          column, which is independently blank-or-not), CommonName
 //          (always), Height/Girth/CrownSpread (only if specified).
 import type { Metadata } from "next";
+import { canOpenTrip } from "../access";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { getTrip, listImportSites, listStates, type ImportSite } from "@/db/queries/import-drafts.sql";
@@ -139,6 +140,8 @@ function SiteCard({
 
 export default async function ImportViewPage({ params }: ViewPageProps) {
   const { tripId: tripIdParam } = await params;
+  // The layout shows the "Unauthorized" message.
+  if (!(await canOpenTrip(tripIdParam))) return null;
   const tripId = Number(tripIdParam);
   if (!Number.isInteger(tripId) || tripId <= 0) notFound();
 

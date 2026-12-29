@@ -11,6 +11,7 @@
 // this task's explicit brief, not the trimmed legacy HTML).
 import { openState } from "@/lib/redisplay-state";
 import type { Metadata } from "next";
+import { canOpenTrip } from "../access";
 import Link from "next/link";
 import { TreePineIcon } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -78,6 +79,8 @@ function firstTreeNeedingRequiredFields(
 
 export default async function TreesStepPage({ params, searchParams }: TreesStepPageProps) {
   const { tripId: tripIdParam } = await params;
+  // The layout shows the "Unauthorized" message.
+  if (!(await canOpenTrip(tripIdParam))) return null;
   const tripId = Number(tripIdParam);
   const sp = await searchParams;
 

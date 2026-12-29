@@ -18,6 +18,7 @@
 // "submit the whole multi-site page" request in this port.
 import { openState } from "@/lib/redisplay-state";
 import type { Metadata } from "next";
+import { canOpenTrip } from "../access";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MapPinIcon } from "lucide-react";
@@ -77,6 +78,8 @@ interface RedisplayState {
 
 export default async function SitesStepPage({ params, searchParams }: SitesStepPageProps) {
   const { tripId: tripIdParam } = await params;
+  // The layout shows the "Unauthorized" message.
+  if (!(await canOpenTrip(tripIdParam))) return null;
   const tripId = Number(tripIdParam);
   const sp = await searchParams;
 

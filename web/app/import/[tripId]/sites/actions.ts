@@ -27,6 +27,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { asAppSession } from "@/auth.config";
 import {
+  SiteAccessError,
   assertTripEditable,
   createImportSite,
   getTrip,
@@ -147,24 +148,29 @@ export async function saveSiteAction(formData: FormData): Promise<void> {
     }
   }
 
-  await saveImportSite(
-    siteId,
-    tripId,
-    {
-      name: normalized.name,
-      latitude: normalized.latitude,
-      latitudeInputFormat: normalized.latitudeInputFormat,
-      longitude: normalized.longitude,
-      longitudeInputFormat: normalized.longitudeInputFormat,
-      stateId: normalized.stateId,
-      county: normalized.county,
-      ownershipType: normalized.ownershipType,
-      ownershipContactInfo: normalized.ownershipContactInfo,
-      makeOwnershipContactInfoPublic: normalized.makeOwnershipContactInfoPublic,
-      comments: normalized.comments,
-    },
-    new Date(),
-  );
+  try {
+    await saveImportSite(
+      siteId,
+      tripId,
+      {
+        name: normalized.name,
+        latitude: normalized.latitude,
+        latitudeInputFormat: normalized.latitudeInputFormat,
+        longitude: normalized.longitude,
+        longitudeInputFormat: normalized.longitudeInputFormat,
+        stateId: normalized.stateId,
+        county: normalized.county,
+        ownershipType: normalized.ownershipType,
+        ownershipContactInfo: normalized.ownershipContactInfo,
+        makeOwnershipContactInfoPublic: normalized.makeOwnershipContactInfoPublic,
+        comments: normalized.comments,
+      },
+      new Date(),
+    );
+  } catch (err) {
+    if (err instanceof SiteAccessError) redirect(`/import/${tripId}/sites`);
+    throw err;
+  }
 
   // Save-first intents (UX audit 2026-07 P0): the page-level Add site/
   // Continue buttons submit the open site's form with a compound intent, so

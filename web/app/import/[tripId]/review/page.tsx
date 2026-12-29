@@ -18,6 +18,7 @@
 // while blocking errors exist (the server action re-validates regardless,
 // so this is a UX nicety, not the actual gate).
 import type { Metadata } from "next";
+import { canOpenTrip } from "../access";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
@@ -75,6 +76,8 @@ function MeasurementValue({ value, inputFormat }: { value: string; inputFormat: 
 
 export default async function ReviewStepPage({ params, searchParams }: ReviewStepPageProps) {
   const { tripId: tripIdParam } = await params;
+  // The layout shows the "Unauthorized" message.
+  if (!(await canOpenTrip(tripIdParam))) return null;
   const tripId = Number(tripIdParam);
   const sp = await searchParams;
   const errorBanner = firstParam(sp.error);

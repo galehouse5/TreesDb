@@ -443,6 +443,40 @@ describe("import-drafts.sql", () => {
       });
     });
 
+    describe("saveImportSite for a site outside the trip", () => {
+      it("rejects another user's site and changes nothing", async () => {
+        const victim = await newTrip("sites-victim@example.com");
+        const attacker = await newTrip("sites-attacker@example.com");
+        const victimSiteId = await insertImportSite(db, victim.tripId, "Victim Site");
+        const before = await db.query(`select * from import_trips where id = $1`, [attacker.tripId]);
+
+        await expect(
+          saveImportSite(
+            victimSiteId,
+            attacker.tripId,
+            {
+              name: "Overwritten",
+              latitude: 0,
+              latitudeInputFormat: 1,
+              longitude: 0,
+              longitudeInputFormat: 1,
+              stateId: null,
+              county: "X",
+              ownershipType: "X",
+              ownershipContactInfo: "",
+              makeOwnershipContactInfoPublic: true,
+              comments: "",
+            },
+            new Date(),
+            sql,
+          ),
+        ).rejects.toThrow("Site not found in this trip.");
+
+        expect((await listImportSites(victim.tripId, sql))[0]!.name).toBe("Victim Site");
+        expect((await db.query(`select * from import_trips where id = $1`, [attacker.tripId])).rows).toEqual(before.rows);
+      });
+    });
+
     describe("removeImportSite (Trip.RemoveSite, cascades to import_trees/import_trunks)", () => {
       async function insertTreeAndTrunk(siteId: number): Promise<{ treeId: number; trunkId: number }> {
         const treeRows = await db.query<{ id: number }>(

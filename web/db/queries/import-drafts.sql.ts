@@ -57,6 +57,14 @@ export class TripAccessError extends Error {
   }
 }
 
+/** The site isn't in the trip being edited: removed in another tab, or a crafted id. */
+export class SiteAccessError extends Error {
+  constructor() {
+    super("Site not found in this trip.");
+    this.name = "SiteAccessError";
+  }
+}
+
 /**
  * `UserRoles.cs:50,69` -- role Import AND creator-id equality, no admin
  * bypass (see file header). Throws `TripAccessError` rather than returning a
@@ -577,10 +585,12 @@ export interface ImportSiteFields {
  * `saveTripStep`'s split. */
 export async function updateImportSite(
   siteId: number,
+  tripId: number,
   fields: ImportSiteFields,
   sql: SqlTag = defaultSql(),
 ): Promise<void> {
-  await sql`
+  // Callers check the trip only, so a site id from another trip must not match.
+  const updated = await sql<{ id: number }>`
     update import_sites set
       name = ${fields.name},
       state_id = ${fields.stateId},
@@ -593,8 +603,10 @@ export async function updateImportSite(
       longitude = ${fields.longitude},
       longitude_input_format = ${fields.longitudeInputFormat},
       comments = ${fields.comments}
-    where id = ${siteId}
+    where id = ${siteId} and trip_id = ${tripId}
+    returning id
   `;
+  if (!updated[0]) throw new SiteAccessError();
 }
 
 /** `Site.SetTripDefaults()` (`Site.cs:22-26`): `Trip.DefaultState =
@@ -626,7 +638,7 @@ export async function saveImportSite(
   sql: SqlTag = defaultSql(),
 ): Promise<void> {
   await withTransaction(sql, async (trx) => {
-    await updateImportSite(siteId, fields, trx);
+    await updateImportSite(siteId, tripId, fields, trx);
     await setTripSiteDefaults(tripId, fields.stateId, fields.county, trx);
     await stampTripLastSaved(tripId, now, trx);
   });
