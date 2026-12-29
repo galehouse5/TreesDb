@@ -13,11 +13,12 @@ import { getExportTrees } from "@/db/queries/export-trees.sql";
 import { readUnitsPreference } from "@/lib/units/cookie";
 import { csvResponse, exportFilename, exportNotFound } from "../../_lib/csv-response";
 import { findStateCode } from "../../_lib/lookups";
+import { parseId } from "@/lib/request-params";
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const stateId = Number(id);
-  if (!Number.isInteger(stateId)) return exportNotFound();
+  const stateId = parseId(id);
+  if (stateId === null) return exportNotFound();
   const code = await findStateCode(stateId);
   if (code === null) return exportNotFound();
 

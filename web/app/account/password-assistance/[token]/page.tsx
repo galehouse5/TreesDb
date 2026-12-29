@@ -14,16 +14,13 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { checkPasswordAssistanceToken } from "@/lib/account-flows";
 import { completePasswordAssistanceAction } from "./actions";
+import { firstParam } from "@/lib/request-params";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Reset your password - TreesDb",
 };
-
-function firstParam(value: string | string[] | undefined): string | undefined {
-  return Array.isArray(value) ? value[0] : value;
-}
 
 interface CompletePasswordAssistancePageProps {
   params: Promise<{ token: string }>;

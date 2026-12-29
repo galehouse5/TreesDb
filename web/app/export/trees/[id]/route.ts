@@ -16,11 +16,12 @@ import { NextRequest } from "next/server";
 import { getExportTrees } from "@/db/queries/export-trees.sql";
 import { readUnitsPreference } from "@/lib/units/cookie";
 import { csvResponse, exportNotFound, treeExportFilename } from "../../_lib/csv-response";
+import { parseId } from "@/lib/request-params";
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const treeId = Number(id);
-  if (!Number.isInteger(treeId)) return exportNotFound();
+  const treeId = parseId(id);
+  if (treeId === null) return exportNotFound();
 
   const rows = await getExportTrees({ treeId });
   if (rows.length === 0) return exportNotFound();

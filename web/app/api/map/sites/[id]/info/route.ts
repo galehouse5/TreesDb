@@ -9,11 +9,12 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { siteMarkerInfo } from "@/db/queries/map.sql";
 import { readUnitsPreference } from "@/lib/units/cookie";
+import { parseId } from "@/lib/request-params";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id: idParam } = await params;
-  const id = Number(idParam);
-  if (!Number.isInteger(id) || id <= 0) {
+  const id = parseId(idParam);
+  if (id === null) {
     return NextResponse.json({ error: "invalid site id" }, { status: 400 });
   }
 

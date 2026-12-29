@@ -34,6 +34,7 @@ import { ImportTreeType } from "@/lib/import-trees";
 import { cn } from "@/lib/utils";
 import { loadReviewGraph, toFinishGraphInput } from "./load-graph";
 import { finishAction } from "./actions";
+import { firstParam } from "@/lib/request-params";
 
 export const metadata: Metadata = {
   title: "Import - Review - TreesDb",
@@ -43,10 +44,6 @@ export const metadata: Metadata = {
 interface ReviewStepPageProps {
   params: Promise<{ tripId: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
-}
-
-function firstParam(value: string | string[] | undefined): string | undefined {
-  return Array.isArray(value) ? value[0] : value;
 }
 
 function errorList(errors: FinishError[]): string[] {

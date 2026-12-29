@@ -48,6 +48,7 @@ import { speciesSlug } from "@/lib/slug";
 import { ExportDataLink, Portlet, ReportRow, ReportTable } from "@/components/details/report-table";
 import { BrowseGrid, type BrowseGridColumn, type BrowseGridRow } from "@/components/grids/browse-grid";
 import { codeOf, formatCoordinatesValue, formatDateMMDDYYYY, formatRuckerField, isValidAndSpecifiedFormat } from "@/components/details/legacy-format";
+import { firstParam, parseBoolParam, parseId, parseNumberParam } from "@/lib/request-params";
 
 // Design-audit item 7: `BrowseGridColumn` (components/grids/browse-grid.tsx,
 // not owned by this task) has no per-column className/align hook -- but
@@ -63,19 +64,6 @@ interface StateDetailsPageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-function firstParam(value: string | string[] | undefined): string | undefined {
-  return Array.isArray(value) ? value[0] : value;
-}
-
-/** `bool.TryParse` semantics (same convention as `app/sites/[id]/page.tsx`). */
-function parseBoolParam(value: string | undefined): boolean | undefined {
-  if (value === undefined) return undefined;
-  const lower = value.toLowerCase();
-  if (lower === "true") return true;
-  if (lower === "false") return false;
-  return undefined;
-}
-
 // Perf audit 2026-07: generateMetadata and the page body both need the
 // summary row -- React `cache()` dedupes them to one query per request
 // instead of two byte-identical ones.
@@ -83,8 +71,8 @@ const stateSummaryCached = cache(stateSummary);
 
 export async function generateMetadata({ params }: StateDetailsPageProps): Promise<Metadata> {
   const { id } = await params;
-  const stateId = Number(id);
-  if (!Number.isInteger(stateId)) return { title: "State - TreesDb" };
+  const stateId = parseId(id);
+  if (stateId === null) return { title: "State - TreesDb" };
   const data = await stateSummaryCached(stateId);
   if (!data) return { title: "State - TreesDb" };
   return { title: `${data.name} - TreesDb` };
@@ -92,8 +80,8 @@ export async function generateMetadata({ params }: StateDetailsPageProps): Promi
 
 export default async function StateDetailsPage({ params, searchParams }: StateDetailsPageProps) {
   const { id } = await params;
-  const stateId = Number(id);
-  if (!Number.isInteger(stateId) || stateId <= 0) notFound();
+  const stateId = parseId(id);
+  if (stateId === null) notFound();
 
   const cookieStore = await cookies();
   const units = readUnitsPreference(cookieStore);
@@ -105,12 +93,12 @@ export default async function StateDetailsPage({ params, searchParams }: StateDe
   const [data, speciesGrid, sitesGrid] = await Promise.all([
     stateSummaryCached(stateId),
     stateSpeciesGrid(stateId, {
-      page: numberOrUndefined(firstParam(sp.stateSpeciesPage)),
+      page: parseNumberParam(firstParam(sp.stateSpeciesPage)),
       sort: firstParam(sp.stateSpeciesSort),
       sortAscending: parseBoolParam(firstParam(sp.stateSpeciesSortAsc)),
     }),
     sitesForStateGrid(stateId, {
-      page: numberOrUndefined(firstParam(sp.sitesPage)),
+      page: parseNumberParam(firstParam(sp.sitesPage)),
       sort: firstParam(sp.sitesSort),
       sortAscending: parseBoolParam(firstParam(sp.sitesSortAsc)),
     }),
@@ -277,6 +265,3 @@ export default async function StateDetailsPage({ params, searchParams }: StateDe
   );
 }
 
-function numberOrUndefined(value: string | undefined): number | undefined {
-  return value !== undefined ? Number(value) : undefined;
-}

@@ -43,6 +43,7 @@ import {
   selectCoordinatesRow,
   tripReportUrlHref,
 } from "@/components/details/legacy-format";
+import { firstParam, parseBoolParam, parseId } from "@/lib/request-params";
 
 // Design-audit item 7: `BrowseGridColumn` (components/grids/browse-grid.tsx,
 // not owned by this task) has no per-column className/align hook -- but
@@ -58,27 +59,14 @@ interface SiteDetailsPageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-function firstParam(value: string | string[] | undefined): string | undefined {
-  return Array.isArray(value) ? value[0] : value;
-}
-
-/** `bool.TryParse` semantics (same convention as `app/locations/page.tsx`/`components/grids/browse-grid.tsx`): exact case-insensitive "true"/"false", else not-parsed. */
-function parseBoolParam(value: string | undefined): boolean | undefined {
-  if (value === undefined) return undefined;
-  const lower = value.toLowerCase();
-  if (lower === "true") return true;
-  if (lower === "false") return false;
-  return undefined;
-}
-
 // Perf audit 2026-07: generateMetadata and the page body both need the site
 // row -- React `cache()` dedupes them to one fetch per request.
 const siteDetailsCached = cache(siteDetails);
 
 export async function generateMetadata({ params }: SiteDetailsPageProps): Promise<Metadata> {
   const { id } = await params;
-  const siteId = Number(id);
-  if (!Number.isInteger(siteId)) return { title: "Site - TreesDb" };
+  const siteId = parseId(id);
+  if (siteId === null) return { title: "Site - TreesDb" };
   const data = await siteDetailsCached(siteId);
   if (!data) return { title: "Site - TreesDb" };
   return { title: `${data.name} - TreesDb` };
@@ -86,8 +74,8 @@ export async function generateMetadata({ params }: SiteDetailsPageProps): Promis
 
 export default async function SiteDetailsPage({ params, searchParams }: SiteDetailsPageProps) {
   const { id } = await params;
-  const siteId = Number(id);
-  if (!Number.isInteger(siteId) || siteId <= 0) notFound();
+  const siteId = parseId(id);
+  if (siteId === null) notFound();
 
   const cookieStore = await cookies();
   const units = readUnitsPreference(cookieStore);
@@ -244,7 +232,7 @@ export default async function SiteDetailsPage({ params, searchParams }: SiteDeta
             </ReportTable>
           </div>
           {coordinatesRow.coordinates && (
-            <ViewOnMapLink latitude={coordinatesRow.coordinates.latitude} longitude={coordinatesRow.coordinates.longitude} />
+            <ViewOnMapLink latitude={coordinatesRow.coordinates.latitude} longitude={coordinatesRow.coordinates.longitude} zoom={13} />
           )}
         </Portlet>
 

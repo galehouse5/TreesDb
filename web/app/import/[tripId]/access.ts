@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { asAppSession } from "@/auth.config";
 import { TripAccessError, assertTripEditable } from "@/db/queries/import-drafts.sql";
+import { parseId } from "@/lib/request-params";
 
 /**
  * Whether the signed-in user may open this trip. Redirects to login when
@@ -14,8 +15,8 @@ import { TripAccessError, assertTripEditable } from "@/db/queries/import-drafts.
  * the layout doesn't show it.
  */
 export const canOpenTrip = cache(async (tripIdParam: string): Promise<boolean> => {
-  const tripId = Number(tripIdParam);
-  if (!Number.isInteger(tripId) || tripId <= 0) notFound();
+  const tripId = parseId(tripIdParam);
+  if (tripId === null) notFound();
 
   const session = asAppSession(await auth());
   if (!session) {

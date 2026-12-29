@@ -45,6 +45,7 @@ import {
   formatVolumeField,
   selectCoordinatesRow,
 } from "@/components/details/legacy-format";
+import { parseId } from "@/lib/request-params";
 
 interface TreeDetailsPageProps {
   params: Promise<{ id: string }>;
@@ -56,8 +57,8 @@ const treeDetailsCached = cache(treeDetails);
 
 export async function generateMetadata({ params }: TreeDetailsPageProps): Promise<Metadata> {
   const { id } = await params;
-  const treeId = Number(id);
-  if (!Number.isInteger(treeId)) return { title: "Tree - TreesDb" };
+  const treeId = parseId(id);
+  if (treeId === null) return { title: "Tree - TreesDb" };
   const data = await treeDetailsCached(treeId);
   if (!data) return { title: "Tree - TreesDb" };
   return { title: `${data.scientificName} (${data.commonName}) - TreesDb` };
@@ -141,8 +142,8 @@ function treeCardTable(f: TreeCardFields, units: Units, speciesHref: string) {
 
 export default async function TreeDetailsPage({ params }: TreeDetailsPageProps) {
   const { id } = await params;
-  const treeId = Number(id);
-  if (!Number.isInteger(treeId) || treeId <= 0) notFound();
+  const treeId = parseId(id);
+  if (treeId === null) notFound();
 
   const data = await treeDetailsCached(treeId);
   if (!data) notFound();
@@ -236,7 +237,7 @@ export default async function TreeDetailsPage({ params }: TreeDetailsPageProps) 
             </ReportTable>
           </div>
           {coordinatesRow.coordinates && (
-            <ViewOnMapLink latitude={coordinatesRow.coordinates.latitude} longitude={coordinatesRow.coordinates.longitude} />
+            <ViewOnMapLink latitude={coordinatesRow.coordinates.latitude} longitude={coordinatesRow.coordinates.longitude} zoom={14} />
           )}
         </Portlet>
 

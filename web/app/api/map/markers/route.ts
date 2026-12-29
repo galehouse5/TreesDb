@@ -9,13 +9,8 @@
 // ts`'s "map-{state,site,tree}-marker-info" entries: `/api/map/{states,
 // sites,trees}/{id}/info`) and the final PascalCase envelope.
 //
-// Legacy output-caches this response (`[OutputCache(Duration = int.MaxValue,
-// VaryByCustom = "LastMetricsUpdateTimestamp")]`) -- there is no equivalent
-// "vary by a DB-derived cache-bust key" primitive available here without
-// extra plumbing outside this task's scope, so this route is left
-// uncached (dynamic) rather than serving a possibly-stale response;
-// revisit under a future caching task if AllMarkers latency becomes an
-// issue at production data volume.
+// The payload is 1.6 MB and the same for everyone, so the CDN keeps it for a
+// minute and refreshes it in the background after that.
 import { NextResponse } from "next/server";
 import { allMapMarkers, type MapMarkerRow } from "@/db/queries/map.sql";
 
@@ -30,17 +25,22 @@ function infoLoaderUrl(marker: MapMarkerRow): string {
   }
 }
 
+const CACHE_CONTROL = "public, max-age=0, s-maxage=60, stale-while-revalidate=300";
+
 export async function GET() {
   const markers = await allMapMarkers();
-  return NextResponse.json({
-    Markers: markers.map((m) => ({
-      Title: m.title,
-      MinZoom: m.minZoom,
-      MaxZoom: m.maxZoom,
-      Latitude: m.latitude,
-      Longitude: m.longitude,
-      InfoLoaderUrl: infoLoaderUrl(m),
-      IconUrl: m.iconUrl,
-    })),
-  });
+  return NextResponse.json(
+    {
+      Markers: markers.map((m) => ({
+        Title: m.title,
+        MinZoom: m.minZoom,
+        MaxZoom: m.maxZoom,
+        Latitude: m.latitude,
+        Longitude: m.longitude,
+        InfoLoaderUrl: infoLoaderUrl(m),
+        IconUrl: m.iconUrl,
+      })),
+    },
+    { headers: { "Cache-Control": CACHE_CONTROL } },
+  );
 }

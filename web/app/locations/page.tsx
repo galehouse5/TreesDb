@@ -25,24 +25,12 @@ import { readUnitsPreference } from "@/lib/units/cookie";
 import { formatRuckerIndex } from "@/lib/units/format";
 import { BrowseGrid, type BrowseGridColumn, type BrowseGridRow } from "@/components/grids/browse-grid";
 import { BrowseTabs } from "@/components/chrome/browse-tabs";
+import { firstParam, parseBoolParam } from "@/lib/request-params";
 
 export const metadata: Metadata = {
   title: "Locations - TreesDb",
   description: "Browse measured-tree sites by name, county, and state.",
 };
-
-function firstParam(value: string | string[] | undefined): string | undefined {
-  return Array.isArray(value) ? value[0] : value;
-}
-
-/** `bool.TryParse` semantics (DataTablesGridModel.SortAscending / BrowseController.cs `sortAsc` binder): exact case-insensitive "true"/"false", else not-parsed. */
-function parseBoolParam(value: string | undefined): boolean | undefined {
-  if (value === undefined) return undefined;
-  const lower = value.toLowerCase();
-  if (lower === "true") return true;
-  if (lower === "false") return false;
-  return undefined;
-}
 
 /** `Site.ComputedLastMeasurementDate`'s `[DisplayFormat(DataFormatString = "{0:MM/dd/yyyy}")]` (TMD.Model/Sites/Site.cs:34), applied to a raw `YYYY-MM-DD` string so no Date/timezone parsing is involved. Null -> "" (no `NullDisplayText` override in legacy -> the MVC default). */
 function formatLastMeasurementDate(value: string | null): string {

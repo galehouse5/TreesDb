@@ -271,10 +271,19 @@ export function ExportDataLink({ href }: { href: string }) {
  * placed OUTSIDE `#LocationSummary`'s `table.reports_table`, so it's
  * additive and carries no extraction risk.
  */
-export function ViewOnMapLink({ latitude, longitude }: { latitude: number; longitude: number }) {
+export function ViewOnMapLink({
+  latitude,
+  longitude,
+  zoom,
+}: {
+  latitude: number;
+  longitude: number;
+  /** Site pins show up to zoom 13, tree pins from 14. */
+  zoom: 13 | 14;
+}) {
   return (
     <Link
-      href={`/map?lat=${latitude}&lng=${longitude}&zoom=14`}
+      href={`/map?lat=${latitude}&lng=${longitude}&zoom=${zoom}`}
       className="mt-2 inline-flex items-center gap-1.5 text-sm text-link hover:underline"
     >
       <MapIcon aria-hidden="true" className="size-3.5" />

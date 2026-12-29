@@ -26,6 +26,7 @@ import { sameOriginPath } from "@/lib/same-origin-path";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { LoginForm, type LoginFormState } from "./login-form";
 import { isPreviewTestLoginEnabled } from "@/lib/preview-login";
+import { firstParam } from "@/lib/request-params";
 
 export const metadata: Metadata = {
   title: "Log in - TreesDb",
@@ -36,10 +37,6 @@ const DEFAULT_CALLBACK_URL = "/map";
 
 interface LoginPageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
-}
-
-function firstString(value: string | string[] | undefined): string | undefined {
-  return Array.isArray(value) ? value[0] : value;
 }
 
 /** Only allow same-app relative paths through as a redirect target (no open redirect). */
@@ -69,8 +66,8 @@ async function applyRememberMe(rememberMe: boolean): Promise<void> {
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const sp = await searchParams;
-  const callbackUrl = sanitizeCallbackUrl(firstString(sp.callbackUrl));
-  const code = firstString(sp.code);
+  const callbackUrl = sanitizeCallbackUrl(firstParam(sp.callbackUrl));
+  const code = firstParam(sp.code);
 
   // Server-side `signIn` THROWS on a failed credentials attempt (@auth/core
   // raw mode rethrows AuthError instead of redirecting with

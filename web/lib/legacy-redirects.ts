@@ -166,6 +166,21 @@ function passthroughQuery(path: string, search: string): string {
   return search ? `${path}${search}` : path;
 }
 
+// Legacy matched query keys in any case and linked them capitalised
+// (`?StateFilter=`, `?Sort=`); the new pages read them exactly as below.
+const GRID_PARAMS = new Map(
+  [
+    ...["page", "sort", "sortAsc", "stateFilter", "countyFilter", "siteFilter", "botanicalNameFilter", "commonNameFilter"],
+    ...["stateSpecies", "sites"].flatMap((grid) => [`${grid}Page`, `${grid}Sort`, `${grid}SortAsc`]),
+  ].map((name) => [name.toLowerCase(), name]),
+);
+
+function gridQuery(path: string, search: string): string {
+  const out = new URLSearchParams();
+  for (const [key, value] of new URLSearchParams(search)) out.append(GRID_PARAMS.get(key.toLowerCase()) ?? key, value);
+  return out.size > 0 ? `${path}?${out}` : path;
+}
+
 /**
  * Legacy's sign-in page took `?ReturnUrl=` (ASP.NET forms auth); the new one
  * takes `?callbackUrl=`, which the login page sanitizes itself
@@ -242,13 +257,13 @@ const SHAPES: Shape[] = [
   { id: "map-tree-marker-info", pattern: ci(entry("map-tree-marker-info").legacyPattern), status: 301, build: (p) => `/api/map/trees/${p.id}/info` },
 
   // --- Browse ----------------------------------------------------------
-  { id: "browse-locations", pattern: ci(entry("browse-locations").legacyPattern), status: 301, build: (_p, s) => passthroughQuery("/locations", s) },
-  { id: "browse-species-list", pattern: ci(entry("browse-species-list").legacyPattern), status: 301, build: (_p, s) => passthroughQuery("/species", s) },
+  { id: "browse-locations", pattern: ci(entry("browse-locations").legacyPattern), status: 301, build: (_p, s) => gridQuery("/locations", s) },
+  { id: "browse-species-list", pattern: ci(entry("browse-species-list").legacyPattern), status: 301, build: (_p, s) => gridQuery("/species", s) },
   // Promoted from normalize.ts's provisional guess -- see file header.
   { id: "browse-activity", pattern: ci(entry("browse-activity").legacyPattern), status: 301, build: (_p, s) => passthroughQuery("/activity", s) },
   { id: "tree-details", pattern: ci(entry("tree-details").legacyPattern), status: 301, build: (p, s) => passthroughQuery(`/trees/${p.id}`, s) },
-  { id: "site-details", pattern: ci(entry("site-details").legacyPattern), status: 301, build: (p, s) => passthroughQuery(`/sites/${p.id}`, s) },
-  { id: "state-details", pattern: ci(entry("state-details").legacyPattern), status: 301, build: (p, s) => passthroughQuery(`/states/${p.id}`, s) },
+  { id: "site-details", pattern: ci(entry("site-details").legacyPattern), status: 301, build: (p, s) => gridQuery(`/sites/${p.id}`, s) },
+  { id: "state-details", pattern: ci(entry("state-details").legacyPattern), status: 301, build: (p, s) => gridQuery(`/states/${p.id}`, s) },
   // Scoped forms matched FIRST (more specific prefixes: Sites/{id}/Species, States/{id}/Species) so the bare species-details pattern below can't shadow them -- all three are mutually exclusive by literal prefix anyway (Species/ vs Sites/.../Species/ vs States/.../Species/), order is for readability only.
   {
     id: "site-species-details",
@@ -319,7 +334,26 @@ const SHAPES: Shape[] = [
 
   // --- Main (legacy odds and ends, doc 07 §5.6) -----------------------------
   // Not in normalize.ts's table -- added here, see file header.
-  { id: "main", pattern: /^\/Main$/i, status: 301, build: (_p, s) => passthroughQuery("/map", s) },
+  // Legacy's default route is `{controller}/{action}` or `{controller}/{id}/{action}`,
+  // so "Index" and a stray id are valid in the places below.
+  { id: "main", pattern: /^\/(?:Main|Map)(?:\/Index)?$/i, status: 301, build: (_p, s) => passthroughQuery("/map", s) },
+  { id: "search-index", pattern: /^\/Search\/Index$/i, status: 301, build: (_p, s) => passthroughQuery("/search", s) },
+  { id: "browse-index", pattern: /^\/Browse(?:\/Index)?$/i, status: 301, build: () => "/locations" },
+  { id: "browse-activity-with-id", pattern: /^\/Browse\/\d+\/Activity$/i, status: 301, build: () => "/activity" },
+  { id: "import", pattern: /^\/Import(?:\/(?:Index|New|Trip))?$/i, status: 301, build: () => "/import" },
+  { id: "import-history", pattern: /^\/Import\/History$/i, status: 301, build: () => "/import/history" },
+  {
+    id: "import-step",
+    pattern: /^\/Import\/(?<id>\d+)\/(?<step>Trip|Sites|Trees|Review)$/i,
+    status: 301,
+    build: (p) => `/import/${p.id}/${p.step!.toLowerCase()}`,
+  },
+  {
+    id: "import-view",
+    pattern: /^\/Import\/(?<id>\d+)\/(?:ViewImport|View)$/i,
+    status: 301,
+    build: (p) => `/import/${p.id}/view`,
+  },
 ];
 
 const READ_METHODS = new Set(["GET", "HEAD"]);

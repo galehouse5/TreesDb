@@ -23,6 +23,8 @@ import { markerKindFromInfoLoaderUrl } from "./types";
 import { isWebGl2Supported, NO_WEBGL_MESSAGE } from "./webgl-support";
 import { BASEMAP_LAYER_IDS, BASEMAP_SOURCES, BASEMAPS, basemapLayers, type BasemapId, DEFAULT_BASEMAP, layerVisibility } from "./basemaps";
 
+type MarkerFeature = MarkerFeatureCollection["features"][number] & { id?: number };
+
 const MARKERS_SOURCE_ID = "markers";
 const MARKERS_LAYER_ID = "markers";
 const MARKER_RING_LAYER_ID = "marker-hover-ring";
@@ -36,6 +38,9 @@ const MARKER_RING_LAYER_ID = "marker-hover-ring";
 // map isn't blank while `/api/map/markers` is in flight.
 const INITIAL_CENTER: [number, number] = [-98.5, 39.8];
 const INITIAL_ZOOM = 3.3;
+
+const POPUP_OFFSET = 20;
+const POPUP_MARGIN = 8;
 
 // Task P1-16 ("View on map" deep link): `app/map/page.tsx` parses
 // `?lat=&lng=&zoom=` (site/tree detail Location panels' lighter equivalent
@@ -108,7 +113,10 @@ async function loadMarkerIcon(map: maplibregl.Map, url: string): Promise<void> {
 }
 
 export default function MapView({ initialView }: { initialView?: MapInitialView }) {
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const [markerState, setMarkerState] = useState<"loading" | "ready" | "failed">("loading");
+  const loadMarkersRef = useRef<() => void>(() => {});
   const popupRootRef = useRef<Root | null>(null);
   // Client-only component (loaded with ssr: false), so this can read the
   // DOM on first render.
@@ -145,23 +153,30 @@ export default function MapView({ initialView }: { initialView?: MapInitialView 
     // apply generically to every control group MapLibre renders (not scoped
     // to NavigationControl specifically), so this picks up the same
     // rounded-corner/shadow/40px styling automatically.
-    map.addControl(new maplibregl.FullscreenControl(), "top-right");
+    map.addControl(new maplibregl.FullscreenControl({ container: wrapperRef.current ?? undefined }), "top-right");
 
-    map.on("load", async () => {
-      let markers: MarkersResponse["Markers"] = [];
+    // The style is inline, so "style.load" fires at once. "load" would wait
+    // for every basemap tile, which can take many seconds on a slow link.
+    const styleReady = new Promise<void>((resolve) => map.once("style.load", () => resolve()));
+
+    async function loadMarkers() {
+      setMarkerState("loading");
+      let markers: MarkersResponse["Markers"];
       try {
         const res = await fetch("/api/map/markers");
         if (!res.ok) throw new Error(`GET /api/map/markers failed: ${res.status}`);
-        const body = (await res.json()) as MarkersResponse;
-        markers = body.Markers;
+        markers = ((await res.json()) as MarkersResponse).Markers;
+        await styleReady;
       } catch (err) {
         console.error("map-view: failed to load markers", err);
+        if (!unmounted) setMarkerState("failed");
         return;
       }
       if (unmounted) return;
 
       const iconUrls = Array.from(new Set(markers.map((m) => m.IconUrl)));
       await Promise.all(iconUrls.map((url) => loadMarkerIcon(map, url)));
+      if (unmounted) return;
 
       const featureCollection: MarkerFeatureCollection = {
         type: "FeatureCollection",
@@ -427,8 +442,7 @@ export default function MapView({ initialView }: { initialView?: MapInitialView 
         }
       }
 
-      map.on("click", MARKERS_LAYER_ID, (e) => {
-        const feature = firstInBand(e.features);
+      function openMarker(feature: maplibregl.MapGeoJSONFeature | MarkerFeature | undefined, byKeyboard: boolean) {
         if (!feature || feature.geometry.type !== "Point") return;
         const props = feature.properties as MarkerFeatureProperties;
         const kind = markerKindFromInfoLoaderUrl(props.infoLoaderUrl);
@@ -457,11 +471,28 @@ export default function MapView({ initialView }: { initialView?: MapInitialView 
         const popup = new maplibregl.Popup({
           closeButton: false,
           maxWidth: "min(320px, calc(100vw - 24px))",
-          offset: 20,
+          offset: POPUP_OFFSET,
           className: "treesdb-popup",
+          focusAfterOpen: false,
         });
         openPopup = popup;
         openPopupBand = { minZoom: props.minZoom, maxZoom: props.maxZoom };
+        // The popup grows when its details arrive, so it's fitted then: never
+        // taller than the map, and panned fully into view.
+        container.tabIndex = -1;
+        container.className = "outline-none";
+        const fit = () => {
+          if (openPopup !== popup) return;
+          const frame = map.getContainer().getBoundingClientRect();
+          container.style.setProperty("--popup-max-height", `${frame.height - 2 * POPUP_MARGIN - POPUP_OFFSET - 10}px`);
+          popup.setOffset(POPUP_OFFSET); // makes MapLibre re-pick the anchor for the new size
+          const box = container.getBoundingClientRect();
+          const past = (lowEdge: number, highEdge: number) => (lowEdge < 0 ? lowEdge : Math.max(highEdge, 0));
+          const dx = past(box.left - frame.left - POPUP_MARGIN, box.right - frame.right + POPUP_MARGIN);
+          const dy = past(box.top - frame.top - POPUP_MARGIN, box.bottom - frame.bottom + POPUP_MARGIN);
+          if (Math.abs(dx) >= 1 || Math.abs(dy) >= 1) map.panBy([dx, dy], { duration: 200 });
+        };
+        const sizeObserver = new ResizeObserver(fit);
         let rootUnmounted = false;
         popup
           .setLngLat(coordinates)
@@ -473,7 +504,9 @@ export default function MapView({ initialView }: { initialView?: MapInitialView 
             // (Unmounting synchronously inside MapLibre's close handling
             // can warn about unmounting during render; defer to a
             // microtask.)
+            sizeObserver.disconnect();
             if (popupRootRef.current === root) popupRootRef.current = null;
+            if (byKeyboard && document.activeElement === document.body) map.getCanvas().focus();
             if (openPopup === popup) {
               openPopup = null;
               openPopupBand = null;
@@ -492,6 +525,33 @@ export default function MapView({ initialView }: { initialView?: MapInitialView 
             onRequestClose={() => popup.remove()}
           />,
         );
+        sizeObserver.observe(container);
+        if (byKeyboard) container.focus({ preventScroll: true });
+      }
+
+      map.on("click", MARKERS_LAYER_ID, (e) => openMarker(firstInBand(e.features), false));
+
+      // Keyboard: arrows and +/- move the map (MapLibre's own keys), Enter
+      // opens the marker nearest the centre, Escape closes it.
+      const canvas = map.getCanvas();
+      canvas.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter") return;
+        // Read from the data, not from what's drawn, which lags behind a pan.
+        const zoom = map.getZoom();
+        const bounds = map.getBounds();
+        const centre = map.project(map.getCenter());
+        let nearest: MarkerFeature | undefined;
+        let nearestDistance = Infinity;
+        for (const f of featureCollection.features) {
+          const { minZoom, maxZoom } = f.properties;
+          if (zoom < minZoom - BAND_FADE || zoom > maxZoom + BAND_FADE || !bounds.contains(f.geometry.coordinates)) continue;
+          const distance = map.project(f.geometry.coordinates).dist(centre);
+          if (distance < nearestDistance) [nearest, nearestDistance] = [f, distance];
+        }
+        openMarker(nearest, true);
+      });
+      wrapperRef.current?.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") openPopup?.remove();
       });
 
       // A popup whose marker just left its zoom band would otherwise hang
@@ -501,7 +561,10 @@ export default function MapView({ initialView }: { initialView?: MapInitialView 
         const z = map.getZoom();
         if (z < openPopupBand.minZoom || z > openPopupBand.maxZoom) openPopup.remove();
       });
-    });
+      setMarkerState("ready");
+    }
+    loadMarkersRef.current = loadMarkers;
+    void loadMarkers();
 
     return () => {
       unmounted = true;
@@ -527,8 +590,8 @@ export default function MapView({ initialView }: { initialView?: MapInitialView 
         if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", layerVisibility(basemap, id));
       }
     };
-    if (map.isStyleLoaded()) apply();
-    else map.once("styledata", apply);
+    if (map.getLayer(BASEMAP_LAYER_IDS[0]!)) apply();
+    else map.once("style.load", apply);
   }, [basemap]);
 
   // The ref div must NOT carry `absolute inset-0` itself: maplibre-gl.css
@@ -558,12 +621,34 @@ export default function MapView({ initialView }: { initialView?: MapInitialView 
   }
 
   return (
-    <div className="absolute inset-0">
-      <div ref={containerRef} className="h-full w-full" role="application" aria-label="Map of measured tree sites" />
+    <div ref={wrapperRef} className="absolute inset-0">
+      <div
+        ref={containerRef}
+        className="h-full w-full"
+        role="application"
+        aria-label="Map of measured trees and sites. Arrow keys move, plus and minus zoom, Enter opens the marker nearest the centre."
+      />
+      {markerState !== "ready" && (
+        <div
+          role="status"
+          className="absolute left-1/2 top-3 flex -translate-x-1/2 items-center gap-3 whitespace-nowrap rounded-full border border-border bg-card/95 px-3.5 py-1.5 text-sm shadow-sm"
+        >
+          {markerState === "loading" ? (
+            "Loading trees and sites…"
+          ) : (
+            <>
+              The trees and sites didn&apos;t load.
+              <button type="button" onClick={() => loadMarkersRef.current()} className="font-medium text-link underline underline-offset-2">
+                Try again
+              </button>
+            </>
+          )}
+        </div>
+      )}
       <div
         role="group"
         aria-label="Map type"
-        className="absolute bottom-8 right-2 flex gap-0.5 rounded-full border border-border bg-card/95 p-0.5 shadow-sm"
+        className="absolute bottom-14 right-2 flex sm:bottom-8 gap-0.5 rounded-full border border-border bg-card/95 p-0.5 shadow-sm"
       >
         {BASEMAPS.map((b) => (
           <button
@@ -573,8 +658,8 @@ export default function MapView({ initialView }: { initialView?: MapInitialView 
             aria-pressed={basemap === b.id}
             className={
               basemap === b.id
-                ? "rounded-full bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground"
-                : "rounded-full px-2.5 py-1 text-xs font-medium text-foreground/80 hover:bg-muted"
+                ? "rounded-full bg-primary px-2.5 py-1 text-xs pointer-coarse:px-3 pointer-coarse:py-2 font-medium text-primary-foreground"
+                : "rounded-full px-2.5 py-1 text-xs pointer-coarse:px-3 pointer-coarse:py-2 font-medium text-foreground/80 hover:bg-muted"
             }
           >
             {b.label}

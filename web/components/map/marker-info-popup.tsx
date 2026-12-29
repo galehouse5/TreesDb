@@ -99,8 +99,8 @@ export function MarkerInfoPopup({ kind, infoLoaderUrl, title, onRequestClose }: 
         : null;
 
   return (
-    <div className={`${POPUP_FOOTPRINT} text-sm`}>
-      <div className="flex items-center gap-2 border-b border-border bg-secondary px-3 py-2">
+    <div className={`${POPUP_FOOTPRINT} flex max-h-(--popup-max-height) flex-col text-sm`}>
+      <div className="flex shrink-0 items-center gap-2 border-b border-border bg-secondary px-3 py-2">
         <span title={heading} className="min-w-0 flex-1 truncate font-semibold leading-snug text-primary">
           {heading}
         </span>
@@ -126,7 +126,7 @@ export function MarkerInfoPopup({ kind, infoLoaderUrl, title, onRequestClose }: 
           <XIcon className="size-4" aria-hidden />
         </button>
       </div>
-      <div className="space-y-2 p-3">
+      <div className="min-h-0 space-y-2 overflow-y-auto p-3">
         <dl className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1.5">
           {Object.entries(data.rows).map(([label, value]) => (
             <InfoRow key={label} label={label} value={value} />

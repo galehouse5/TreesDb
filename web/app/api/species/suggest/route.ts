@@ -28,11 +28,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { listAllKnownSpecies } from "./known-species.sql";
 import { rankKnownSpeciesBySimilarCommonName, rankKnownSpeciesBySimilarScientificName } from "./rank";
 
+const MAX_RESULTS = 50;
+
 /** `int results = 5` default parameter (TreesController.cs:8,20); a present-but-unparseable value binds to `default(int)` = 0 under ASP.NET MVC's model binder (best-effort match -- no corpus snapshot exercises this edge case). */
 function resolveResults(raw: string | null): number {
   if (raw === null) return 5;
   const n = Number(raw);
-  return Number.isFinite(n) ? Math.trunc(n) : 0;
+  return Number.isFinite(n) ? Math.min(Math.max(Math.trunc(n), 0), MAX_RESULTS) : 0;
 }
 
 export async function GET(request: NextRequest) {

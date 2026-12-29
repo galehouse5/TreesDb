@@ -48,6 +48,7 @@ import { createPhotoStoreProvider, getFallbackIconBytes } from "../../_lib/store
 import { findViewablePhoto } from "../../_lib/lookup";
 import { auth } from "@/auth";
 import { asAppSession } from "@/auth.config";
+import { parseId } from "@/lib/request-params";
 
 // `PhotoFormat` (TMD.Model/Photos/IPhoto.cs:6-12) -> Content-Type
 // (`Photo.ContentType`, Photo.cs:27-39) -> sharp output format.
@@ -59,6 +60,8 @@ const PHOTO_FORMAT: Record<number, { contentType: string; sharpFormat: PhotoOutp
 
 const LONG_CACHE_CONTROL = "public, max-age=31536000, immutable";
 const EDITOR_CACHE_CONTROL = "private, max-age=300";
+// The stand-in icon must not outlive the missing file it stands in for.
+const FALLBACK_CACHE_CONTROL = "public, max-age=300";
 
 export async function GET(
   _request: Request,
@@ -66,8 +69,8 @@ export async function GET(
 ) {
   const { id: idParam, size: sizeSegments } = await params;
 
-  const id = Number(idParam);
-  if (!Number.isInteger(id) || id <= 0) {
+  const id = parseId(idParam);
+  if (id === null) {
     return new NextResponse(null, { status: 404 });
   }
 
@@ -103,8 +106,10 @@ export async function GET(
 
   const store = createPhotoStoreProvider();
   let outputBytes = await store.fetchVariant(id, sizeName);
+  let isFallback = false;
   if (!outputBytes) {
     const original = await store.fetchOriginal(id);
+    isFallback = !original;
     const sourceBytes = original ?? (await getFallbackIconBytes());
     outputBytes = await normalizePhotoBuffer(sourceBytes, sizeName, formatInfo.sharpFormat);
     if (original) {
@@ -121,7 +126,7 @@ export async function GET(
     headers: {
       "Content-Type": formatInfo.contentType,
       "Content-Length": String(outputBytes.length),
-      "Cache-Control": photo.isPublic ? LONG_CACHE_CONTROL : EDITOR_CACHE_CONTROL,
+      "Cache-Control": !photo.isPublic ? EDITOR_CACHE_CONTROL : isFallback ? FALLBACK_CACHE_CONTROL : LONG_CACHE_CONTROL,
     },
   });
 }

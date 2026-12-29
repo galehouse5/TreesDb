@@ -31,11 +31,12 @@ import { TripAccessError, assertTripEditable, listImportSites } from "@/db/queri
 import { listAllSiteTreesForTrip } from "@/db/queries/import-trees.sql";
 import { importMarkerPhotoIcons } from "@/db/queries/import-markers.sql";
 import { buildImportSiteMarkers, buildImportTreeMarkers, type ImportMarkersData } from "@/lib/import-markers";
+import { parseId } from "@/lib/request-params";
 
 export async function GET(request: Request, { params }: { params: Promise<{ tripId: string }> }) {
   const { tripId: tripIdParam } = await params;
-  const tripId = Number(tripIdParam);
-  if (!Number.isInteger(tripId) || tripId <= 0) {
+  const tripId = parseId(tripIdParam);
+  if (tripId === null) {
     return NextResponse.json({ error: "invalid trip id" }, { status: 400 });
   }
 
@@ -69,7 +70,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ trip
 
   if (siteParam != null) {
     const siteId = Number(siteParam);
-    if (!Number.isInteger(siteId) || siteId <= 0) {
+    if (siteId === null) {
       return NextResponse.json({ error: "invalid site id" }, { status: 400 });
     }
     const result = buildImportSiteMarkers(data, siteId);
@@ -80,7 +81,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ trip
   }
 
   const treeId = Number(treeParam);
-  if (!Number.isInteger(treeId) || treeId <= 0) {
+  if (treeId === null) {
     return NextResponse.json({ error: "invalid tree id" }, { status: 400 });
   }
   const result = buildImportTreeMarkers(data, treeId);

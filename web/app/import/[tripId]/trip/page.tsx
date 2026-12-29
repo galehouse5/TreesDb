@@ -24,6 +24,7 @@ import { getTrip, type TripDraft } from "@/db/queries/import-drafts.sql";
 import { toFormalName, type TripStepFieldError, type TripStepFieldName, type TripStepInput } from "@/lib/import-wizard";
 import { cn } from "@/lib/utils";
 import { saveTripAction } from "./actions";
+import { firstParam } from "@/lib/request-params";
 
 export const metadata: Metadata = {
   title: "Import - Trip - TreesDb",
@@ -33,10 +34,6 @@ export const metadata: Metadata = {
 interface TripStepPageProps {
   params: Promise<{ tripId: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
-}
-
-function firstParam(value: string | string[] | undefined): string | undefined {
-  return Array.isArray(value) ? value[0] : value;
 }
 
 function errorFor(errors: TripStepFieldError[], field: TripStepFieldName): string | undefined {

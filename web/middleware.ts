@@ -147,19 +147,14 @@ async function keepSessionOnly(
 }
 
 export default function middleware(req: NextRequest, event: NextFetchEvent) {
-  if (req.nextUrl.pathname.startsWith("/import")) {
-    // `auth()`'s wrapper is itself a valid Next.js middleware function --
-    // it accepts the same `(req, event)` pair Next.js calls this file's
-    // default export with, and decorates `req` with `.auth` before invoking
-    // the callback above. Calling it directly here (rather than exporting
-    // it as the top-level default, as before) is the only change to this
-    // code path -- same wrapper, same callback, same behavior.
-    return keepSessionOnly(req, importAuthMiddleware(req, event));
-  }
-
   const redirect = legacyRedirect(req.method, req.nextUrl.pathname, req.nextUrl.search);
   if (redirect) {
     return NextResponse.redirect(new URL(redirect.location, req.nextUrl), redirect.status);
+  }
+
+  // `/Import/5/Trip` and the like were sent to their lower-case page above.
+  if (/^\/import(\/|$)/i.test(req.nextUrl.pathname)) {
+    return keepSessionOnly(req, importAuthMiddleware(req, event));
   }
 
   return NextResponse.next();
@@ -168,6 +163,7 @@ export default function middleware(req: NextRequest, event: NextFetchEvent) {
 export const config = {
   matcher: [
     "/import/:path*",
+    "/:legacy([Ii][Mm][Pp][Oo][Rr][Tt])/:rest*",
     "/:legacy([Bb][Rr][Oo][Ww][Ss][Ee])/:rest*",
     "/:legacy([Mm][Aa][Pp])/:rest*",
     "/:legacy([Ee][Xx][Pp][Oo][Rr][Tt])/:rest*",

@@ -50,6 +50,7 @@ import { formatDateMMDDYYYY, formatDistanceField, isSpecifiedFormat } from "@/co
 import { Portlet, ReportRow, ReportTable } from "@/components/details/report-table";
 import { readUnitsPreference } from "@/lib/units/cookie";
 import type { Units } from "@/lib/units/format";
+import { parseId } from "@/lib/request-params";
 
 export const metadata: Metadata = {
   title: "Import - View - TreesDb",
@@ -142,8 +143,8 @@ export default async function ImportViewPage({ params }: ViewPageProps) {
   const { tripId: tripIdParam } = await params;
   // The layout shows the "Unauthorized" message.
   if (!(await canOpenTrip(tripIdParam))) return null;
-  const tripId = Number(tripIdParam);
-  if (!Number.isInteger(tripId) || tripId <= 0) notFound();
+  const tripId = parseId(tripIdParam);
+  if (tripId === null) notFound();
 
   // The layout (app/import/[tripId]/layout.tsx) already ran
   // assertTripEditable for this request -- these fetches are just the data

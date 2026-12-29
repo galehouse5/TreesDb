@@ -7,15 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { passwordAssistanceAction } from "./actions";
+import { firstParam } from "@/lib/request-params";
 
 export const metadata: Metadata = {
   title: "Password assistance - TreesDb",
   description: "Request a link to reset your TreesDb password.",
 };
-
-function firstParam(value: string | string[] | undefined): string | undefined {
-  return Array.isArray(value) ? value[0] : value;
-}
 
 interface PasswordAssistancePageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;

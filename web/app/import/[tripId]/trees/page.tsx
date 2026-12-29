@@ -36,6 +36,7 @@ import { CoordinatesFormat } from "@/lib/units/parse-coordinates";
 import type { TreeRedisplayState } from "./actions";
 import { TreeForm } from "./tree-form";
 import { addTreeAction, continueAction, removeTreeAction } from "./actions";
+import { firstParam } from "@/lib/request-params";
 
 export const metadata: Metadata = {
   title: "Import - Trees - TreesDb",
@@ -45,10 +46,6 @@ export const metadata: Metadata = {
 interface TreesStepPageProps {
   params: Promise<{ tripId: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
-}
-
-function firstParam(value: string | string[] | undefined): string | undefined {
-  return Array.isArray(value) ? value[0] : value;
 }
 
 function treeSummaryLabel(tree: TreeRecord): string {

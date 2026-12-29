@@ -34,24 +34,12 @@ import { distanceSubunit, formatDistance } from "@/lib/units/format";
 import { speciesSlug } from "@/lib/slug";
 import { BrowseGrid, type BrowseGridColumn, type BrowseGridRow } from "@/components/grids/browse-grid";
 import { BrowseTabs } from "@/components/chrome/browse-tabs";
+import { firstParam, parseBoolParam } from "@/lib/request-params";
 
 export const metadata: Metadata = {
   title: "Species - TreesDb",
   description: "Browse measured tree species by botanical or common name.",
 };
-
-function firstParam(value: string | string[] | undefined): string | undefined {
-  return Array.isArray(value) ? value[0] : value;
-}
-
-/** `bool.TryParse` semantics, same as `app/locations/page.tsx`. */
-function parseBoolParam(value: string | undefined): boolean | undefined {
-  if (value === undefined) return undefined;
-  const lower = value.toLowerCase();
-  if (lower === "true") return true;
-  if (lower === "false") return false;
-  return undefined;
-}
 
 interface SpeciesPageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;

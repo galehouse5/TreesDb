@@ -64,27 +64,11 @@ import { type Units, distanceSubunit, formatDistance } from "@/lib/units/format"
 import { ExportDataLink, Portlet, ReportRow, ReportTable } from "@/components/details/report-table";
 import { BrowseGrid, type BrowseGridColumn, type BrowseGridRow } from "@/components/grids/browse-grid";
 import { formatStateWithCountry, isValidAndSpecifiedFormat } from "@/components/details/legacy-format";
+import { firstParam, parseBoolParam, parseId, parseNumberParam } from "@/lib/request-params";
 
 interface SpeciesDetailsPageProps {
   params: Promise<{ slug: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
-}
-
-function firstParam(value: string | string[] | undefined): string | undefined {
-  return Array.isArray(value) ? value[0] : value;
-}
-
-/** `bool.TryParse` semantics (same convention as the other detail pages). */
-function parseBoolParam(value: string | undefined): boolean | undefined {
-  if (value === undefined) return undefined;
-  const lower = value.toLowerCase();
-  if (lower === "true") return true;
-  if (lower === "false") return false;
-  return undefined;
-}
-
-function numberOrUndefined(value: string | undefined): number | undefined {
-  return value !== undefined ? Number(value) : undefined;
 }
 
 // PERF (design-audit item 1): `resolveSpeciesSlug` re-derives EVERY known
@@ -148,8 +132,8 @@ export default async function SpeciesDetailsPage({ params, searchParams }: Speci
 
   let siteId: number | undefined;
   if (siteParam !== undefined) {
-    siteId = Number(siteParam);
-    if (!Number.isInteger(siteId) || siteId <= 0) notFound();
+    siteId = parseId(siteParam) ?? undefined;
+    if (siteId === undefined) notFound();
   }
 
   // PERF (design-audit item 1b): the state scope is only known synchronously
@@ -160,8 +144,8 @@ export default async function SpeciesDetailsPage({ params, searchParams }: Speci
   // instead of waiting on it serially.
   let stateIdFromParam: number | undefined;
   if (siteId === undefined && stateParamRaw !== undefined) {
-    stateIdFromParam = Number(stateParamRaw);
-    if (!Number.isInteger(stateIdFromParam) || stateIdFromParam <= 0) notFound();
+    stateIdFromParam = parseId(stateParamRaw) ?? undefined;
+    if (stateIdFromParam === undefined) notFound();
   }
 
   const [global, recordedStatesAll, siteMaxima, siteIdentity, recordedTreesAll, stateMaximaUpfront, stateSumUpfront, recordedSitesAllUpfront] =
@@ -214,7 +198,7 @@ export default async function SpeciesDetailsPage({ params, searchParams }: Speci
     recordedStatesAll,
     RECORDED_STATES_SORT_KEYS,
     {
-      page: numberOrUndefined(firstParam(sp.stateSpeciesPage)),
+      page: parseNumberParam(firstParam(sp.stateSpeciesPage)),
       sort: firstParam(sp.stateSpeciesSort),
       sortAscending: parseBoolParam(firstParam(sp.stateSpeciesSortAsc)),
     },
@@ -227,7 +211,7 @@ export default async function SpeciesDetailsPage({ params, searchParams }: Speci
           recordedSitesAll!,
           RECORDED_SITES_SORT_KEYS,
           {
-            page: numberOrUndefined(firstParam(sp.siteSpeciesPage)),
+            page: parseNumberParam(firstParam(sp.siteSpeciesPage)),
             sort: firstParam(sp.siteSpeciesSort),
             sortAscending: parseBoolParam(firstParam(sp.siteSpeciesSortAsc)),
           },
@@ -244,7 +228,7 @@ export default async function SpeciesDetailsPage({ params, searchParams }: Speci
   const recordedTreesGrid =
     siteId !== undefined
       ? sortAndPage(recordedTreesAll!, RECORDED_TREES_SORT_KEYS, {
-          page: numberOrUndefined(firstParam(sp.treesPage)),
+          page: parseNumberParam(firstParam(sp.treesPage)),
           sort: firstParam(sp.treesSort),
           sortAscending: parseBoolParam(firstParam(sp.treesSortAsc)),
         })

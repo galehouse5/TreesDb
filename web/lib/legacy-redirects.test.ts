@@ -80,10 +80,6 @@ describe("legacyRedirect", () => {
       });
     });
 
-    it("bare /Browse -> null (legacy itself has no Index action -- confirmed via BrowseController.cs + Global.asax.cs)", () => {
-      expect(legacyRedirect("GET", "/Browse", "")).toBeNull();
-    });
-
     it("/Browse/Activity -> /activity", () => {
       expect(legacyRedirect("GET", "/Browse/Activity", "")).toEqual({ status: 301, location: "/activity" });
     });
@@ -99,10 +95,10 @@ describe("legacyRedirect", () => {
       expect(legacyRedirect("GET", "/Browse/Sites/45/Details", "")).toEqual({ status: 301, location: "/sites/45" });
     });
 
-    it("carries a fuzzed Sort query over unchanged (live alert 2026-12-06); the site page treats it as an unknown column", () => {
+    it("carries a fuzzed Sort value over unchanged (live alert 2026-12-06); the site page treats it as an unknown column", () => {
       expect(
         legacyRedirect("GET", "/Browse/Sites/39202/Details", "?Sort=BotanicalName..%2C%29%28.%22%2C%27.&SortAsc=True"),
-      ).toEqual({ status: 301, location: "/sites/39202?Sort=BotanicalName..%2C%29%28.%22%2C%27.&SortAsc=True" });
+      ).toEqual({ status: 301, location: "/sites/39202?sort=BotanicalName..%2C%29%28.%22%2C%27.&sortAsc=True" });
     });
 
     it("/Browse/States/{id}/Details -> /states/{id}", () => {
@@ -460,5 +456,29 @@ describe("canonical account paths keep their query", () => {
 
   it.each(["/\\evil.com", "/..//evil.com", "//evil.com"])("drops an off-site ReturnUrl (%s)", (url) => {
     expect(legacyRedirect("GET", "/Account/LogOn", `?ReturnUrl=${encodeURIComponent(url)}`)?.location).toBe("/account/login");
+  });
+
+  describe("legacy addresses in any case, and grid params as legacy linked them", () => {
+    it.each([
+      ["/Browse/Locations", "?StateFilter=Ohio&Sort=RHI5&SortAsc=False", "/locations?stateFilter=Ohio&sort=RHI5&sortAsc=False"],
+      ["/Browse/Species", "?BotanicalNameFilter=Quercus", "/species?botanicalNameFilter=Quercus"],
+      ["/Browse/States/32/Details", "?StateSpeciesPage=2", "/states/32?stateSpeciesPage=2"],
+      ["/Browse", "", "/locations"],
+      ["/Browse/5/Activity", "", "/activity"],
+      ["/Map/Index", "", "/map"],
+      ["/Main/Index", "", "/map"],
+      ["/Search/Index", "?term=oak", "/search?term=oak"],
+      ["/Import", "", "/import"],
+      ["/Import/Trip", "", "/import"],
+      ["/Import/History", "", "/import/history"],
+      ["/Import/12/Trees", "", "/import/12/trees"],
+      ["/Import/12/ViewImport", "", "/import/12/view"],
+    ])("%s%s -> %s", (path, query, location) => {
+      expect(legacyRedirect("GET", path, query)).toEqual({ status: 301, location });
+    });
+
+    it.each(["/import", "/import/12/trees", "/import/history", "/map"])("leaves the new address %s alone", (path) => {
+      expect(legacyRedirect("GET", path, "")).toBeNull();
+    });
   });
 });

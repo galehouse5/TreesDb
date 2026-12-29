@@ -11,11 +11,12 @@ import { getExportTrees } from "@/db/queries/export-trees.sql";
 import { readUnitsPreference } from "@/lib/units/cookie";
 import { csvResponse, exportFilename, exportNotFound } from "../../_lib/csv-response";
 import { siteExists } from "../../_lib/lookups";
+import { parseId } from "@/lib/request-params";
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const siteId = Number(id);
-  if (!Number.isInteger(siteId) || !(await siteExists(siteId))) return exportNotFound();
+  const siteId = parseId(id);
+  if (siteId === null || !(await siteExists(siteId))) return exportNotFound();
 
   const rows = await getExportTrees({ siteId });
   const units = readUnitsPreference(request.cookies);

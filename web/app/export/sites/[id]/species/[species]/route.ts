@@ -23,15 +23,16 @@ import { readUnitsPreference } from "@/lib/units/cookie";
 import { csvResponse, exportFilename, exportNotFound } from "../../../../_lib/csv-response";
 import { siteExists } from "../../../../_lib/lookups";
 import { parseSpeciesSegment } from "../../../../_lib/species-segment";
+import { parseId } from "@/lib/request-params";
 
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string; species: string }> },
 ) {
   const { id, species } = await params;
-  const siteId = Number(id);
+  const siteId = parseId(id);
   const parsed = parseSpeciesSegment(species);
-  if (!Number.isInteger(siteId) || !parsed || !(await siteExists(siteId))) return exportNotFound();
+  if (siteId === null || !parsed || !(await siteExists(siteId))) return exportNotFound();
 
   const rows = await getExportTrees({ siteId, botanicalName: parsed.botanicalName });
   const units = readUnitsPreference(request.cookies);

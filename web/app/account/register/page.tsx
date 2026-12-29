@@ -13,15 +13,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { registerAction } from "./actions";
+import { firstParam } from "@/lib/request-params";
 
 export const metadata: Metadata = {
   title: "Register - TreesDb",
   description: "Create a TreesDb account to submit tree measurements.",
 };
-
-function firstParam(value: string | string[] | undefined): string | undefined {
-  return Array.isArray(value) ? value[0] : value;
-}
 
 interface RegisterPageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;

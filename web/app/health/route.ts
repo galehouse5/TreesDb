@@ -24,12 +24,8 @@ export async function GET() {
     const roundTripMs = Math.round((performance.now() - start) * 100) / 100;
     return NextResponse.json({ status: "ok", roundTripMs });
   } catch (err) {
-    return NextResponse.json(
-      {
-        status: "error",
-        message: err instanceof Error ? err.message : String(err),
-      },
-      { status: 503 },
-    );
+    // The driver's message can name the host and user, so it stays in the log.
+    console.error("health: database check failed", err);
+    return NextResponse.json({ status: "error", message: "The database is not reachable." }, { status: 503 });
   }
 }

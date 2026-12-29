@@ -50,6 +50,7 @@ import {
   type SiteStepInput,
 } from "@/lib/import-sites";
 import { addSiteAction, continueSitesAction, removeSiteAction, saveSiteAction } from "./actions";
+import { firstParam } from "@/lib/request-params";
 
 export const metadata: Metadata = {
   title: "Import - Sites - TreesDb",
@@ -59,10 +60,6 @@ export const metadata: Metadata = {
 interface SitesStepPageProps {
   params: Promise<{ tripId: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
-}
-
-function firstParam(value: string | string[] | undefined): string | undefined {
-  return Array.isArray(value) ? value[0] : value;
 }
 
 function errorFor(errors: SiteStepFieldError[], field: SiteStepFieldName): string | undefined {

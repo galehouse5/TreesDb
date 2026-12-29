@@ -19,15 +19,16 @@ import { readUnitsPreference } from "@/lib/units/cookie";
 import { csvResponse, exportFilename, exportNotFound } from "../../../../_lib/csv-response";
 import { findStateCode } from "../../../../_lib/lookups";
 import { parseSpeciesSegment } from "../../../../_lib/species-segment";
+import { parseId } from "@/lib/request-params";
 
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string; species: string }> },
 ) {
   const { id, species } = await params;
-  const stateId = Number(id);
+  const stateId = parseId(id);
   const parsed = parseSpeciesSegment(species);
-  if (!Number.isInteger(stateId) || !parsed) return exportNotFound();
+  if (stateId === null || !parsed) return exportNotFound();
   const code = await findStateCode(stateId);
   if (code === null) return exportNotFound();
 

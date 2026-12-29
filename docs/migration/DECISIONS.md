@@ -426,3 +426,13 @@ made in this plan; the executor appends from D-016 onward.
   spelling. The draft keeps what was typed, as in D-016.
 - Names that share an address but differ otherwise ("Oak" and "Oak?") stay
   separate species. The address then opens the first one, a known limitation.
+
+## D-033: Old links keep working where legacy's own broke (2026-12-29)
+
+- `/Browse` (no such page in legacy) goes to `/locations`, and `/Import/...`
+  goes to the matching new import page. Grid params are matched in any case.
+- An export for a species whose common name holds parentheses, such as "Vitis
+  labrusca (Northern Fox Grape (Vine))", contains its trees. Legacy split the
+  name in the wrong place and served an empty file.
+- `/api/map/markers` may be cached for a minute, so a new tree can take that
+  long to appear on the map.
