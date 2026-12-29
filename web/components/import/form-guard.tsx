@@ -11,8 +11,9 @@
 //   first, as does closing or reloading the tab.
 // - So does the browser's Back button, where the browser lets a page do that
 //   (the Navigation API; elsewhere Back still leaves without asking).
-// - A second click while a save is running is ignored. This covers buttons
-//   outside the form (Add tree, Continue), which SubmitButton can't.
+// - A repeat click on the same button while its save is running is ignored.
+//   This covers buttons outside the form (Add tree, Continue), which
+//   SubmitButton can't. A different button (Save, then Continue) still counts.
 // - Fields that failed validation are scrolled to and focused, as legacy did
 //   (SmoothScrollInFocus). A form the user just opened is scrolled into view.
 import { useEffect, useRef } from "react";
@@ -45,10 +46,10 @@ export function FormGuard({ savedValues, unsaved, opened = false, errorKey }: Fo
   const dirtyRef = useRef(unsaved);
 
   const { pending } = useFormStatus();
-  const submittingRef = useRef(false);
+  const submittingRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!pending) submittingRef.current = false;
+    if (!pending) submittingRef.current = null;
   }, [pending]);
 
   useEffect(() => {
@@ -92,11 +93,12 @@ export function FormGuard({ savedValues, unsaved, opened = false, errorKey }: Fo
     };
 
     const onSubmit = (event: SubmitEvent) => {
-      if (submittingRef.current) {
+      const intent = event.submitter instanceof HTMLButtonElement ? event.submitter.value : "";
+      if (submittingRef.current === intent) {
         event.preventDefault();
         event.stopPropagation();
       }
-      submittingRef.current = true;
+      submittingRef.current = intent;
     };
 
     const navigation = (window as { navigation?: NavigationLike }).navigation;
