@@ -82,6 +82,17 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Browser smoke test
+        env:
+          AUTH_SECRET: ci-only-secret-not-used-anywhere-else
+          AUTH_TRUST_HOST: "true"
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f e2e/seed.sql
+          pnpm exec playwright install --with-deps chromium
+          pnpm start > /tmp/server.log 2>&1 &
+          timeout 60 bash -c 'until curl -sf -o /dev/null localhost:3000/account/login; do sleep 1; done' || { cat /tmp/server.log; exit 1; }
+          pnpm exec playwright test || { tail -50 /tmp/server.log; exit 1; }
+
   # dump-legacy.ps1 was written for Windows PowerShell 5.1; the "Sync live
   # data" workflow runs it on Linux under pwsh 7 with go-sqlcmd. This checks
   # that path without a database (see scripts/ci/check-dump-script.sh).
