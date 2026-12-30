@@ -6,6 +6,7 @@ import { ChevronDownIcon } from "lucide-react";
 import "./globals.css";
 import { Button } from "@/components/ui/button";
 import { readUnitsPreference, UNITS_NAMES, unitsToName } from "@/lib/units/cookie";
+import { isSessionTokenCookie } from "@/lib/session-persistence";
 import { SearchWidget } from "@/components/search/search-widget";
 import { NavLink } from "@/components/chrome/nav-link";
 import { SiteFooter } from "@/components/chrome/site-footer";
@@ -36,7 +37,6 @@ const NAV_ITEMS = [
   { href: "/map", label: "Map" },
   { href: "/locations", label: "Browse" },
   { href: "/import", label: "Import" },
-  { href: "/account", label: "Account" },
 ] as const;
 
 export default async function RootLayout({
@@ -45,6 +45,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const cookieStore = await cookies();
+  const hasSession = cookieStore.getAll().some((c) => isSessionTokenCookie(c.name) && c.value !== "");
   const currentUnits = unitsToName(readUnitsPreference(cookieStore));
 
   return (
@@ -85,6 +86,8 @@ export default async function RootLayout({
                   {item.label}
                 </NavLink>
               ))}
+              {/* A session cookie, checked for real by the pages that need it. */}
+              <NavLink href="/account">{hasSession ? "Account" : "Log in"}</NavLink>
             </nav>
             <SearchWidget />
           </div>

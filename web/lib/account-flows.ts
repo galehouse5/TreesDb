@@ -229,6 +229,8 @@ export async function verifyEmail(
 // `TMD/Controllers/AccountController.cs:166-188`)
 // ---------------------------------------------------------------------------
 
+const RESEND_INTERVAL_MS = 2 * 60 * 1000;
+
 export interface RequestPasswordAssistanceResult {
   /** Non-null only when an account with this email actually exists -- caller should still ALWAYS show the same "check your email" message either way (silent-success, see below). */
   sent: { userId: number; token: Buffer } | null;
@@ -249,6 +251,14 @@ export async function requestPasswordAssistance(
 ): Promise<RequestPasswordAssistanceResult> {
   const user = await findUserByEmail(email, sql);
   if (!user) return { sent: null };
+
+  // One email every couple of minutes, so this can't be used to flood someone's
+  // inbox. The link already sent still works. The visitor sees the same page
+  // either way, which doesn't reveal whether the account exists.
+  const issued = user.forgottenPasswordAssistanceTokenIssued;
+  if (issued && !user.forgottenPasswordAssistanceTokenUsed && now.getTime() - issued.getTime() < RESEND_INTERVAL_MS) {
+    return { sent: null };
+  }
 
   const token = generateToken();
   await issuePasswordAssistanceToken(user.id, token, now, sql);

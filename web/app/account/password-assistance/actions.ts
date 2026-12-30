@@ -6,6 +6,7 @@
 // §P2-05, `AccountController.PasswordAssistance` POST,
 // `TMD/Controllers/AccountController.cs:166-188`): the redirect target is
 // identical whether or not `email` belongs to a real account.
+import * as Sentry from "@sentry/nextjs";
 import { redirect } from "next/navigation";
 import { requestPasswordAssistance } from "@/lib/account-flows";
 import { encodeToken } from "@/lib/crypto/secure-token";
@@ -28,7 +29,12 @@ export async function passwordAssistanceAction(formData: FormData): Promise<void
   if (result.sent) {
     const tokenString = encodeToken(result.sent.token);
     const mail = passwordAssistanceEmail(tokenString);
-    await getMailTransport().sendMail({ to: email.trim().toLowerCase(), ...mail });
+    try {
+      await getMailTransport().sendMail({ to: email.trim().toLowerCase(), ...mail });
+    } catch (err) {
+      Sentry.captureException(err);
+      failWith("We couldn't send the email. Please try again in a few minutes.");
+    }
   }
 
   redirect("/account/password-assistance?sent=1");

@@ -60,7 +60,12 @@ export function asAppSession(session: Session | null | undefined): AppSession | 
 // specifier works fine. Same local-intersection-type workaround as above --
 // `token.userId`/`token.roles` are only read inside this file's own two
 // callbacks, so nothing outside this module needs the augmented type.
-type AppJWT = JWT & { userId?: number; roles?: string[] };
+type AppJWT = JWT & {
+  userId?: number;
+  roles?: string[];
+  /** See lib/session-check.ts. */
+  stamp?: string;
+};
 
 export const authConfig = {
   pages: {
@@ -77,7 +82,7 @@ export const authConfig = {
     maxAge: SESSION_MAX_AGE_SECONDS,
   },
   callbacks: {
-    jwt({ token, user }) {
+    jwt({ token, user }): AppJWT {
       // `user` is only present on the initial sign-in call (the object
       // `authorize()` returns in auth.ts) -- persist its id/roles onto the
       // long-lived JWT so subsequent requests don't need to hit the DB.

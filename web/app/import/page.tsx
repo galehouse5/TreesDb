@@ -143,6 +143,13 @@ export default async function ImportIndexPage() {
     redirect("/account/login?callbackUrl=/import");
   }
 
+  // The middleware checks the role in the session cookie; this one is current.
+  if (!session.roles.includes("import")) {
+    return (
+      <p className="mx-auto w-full max-w-2xl p-4 text-sm">This account doesn&apos;t have permission to import trips.</p>
+    );
+  }
+
   // listTripsForUser orders by id desc -- newest first in both sections.
   const trips = await listTripsForUser(session.userId);
   const now = new Date();

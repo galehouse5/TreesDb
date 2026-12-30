@@ -135,7 +135,7 @@ describe("account-edit", () => {
 
       const result = await changePassword(id, "Password1", "NewPassw0rd!", sql);
 
-      expect(result).toEqual({ success: true });
+      expect(result).toMatchObject({ success: true });
       const row = await rawUser(db, id);
       expect(row.password_algo).toBe("argon2id");
       expect(row.password_argon2).not.toBeNull();
@@ -153,7 +153,7 @@ describe("account-edit", () => {
 
       const result = await changePassword(id, "  CurrentPass1  ", "AnotherPass2!", sql);
 
-      expect(result).toEqual({ success: true });
+      expect(result).toMatchObject({ success: true });
       const row = await rawUser(db, id);
       expect(row.password_algo).toBe("argon2id");
       expect(await argon2Verify(row.password_argon2!, "AnotherPass2!")).toBe(true);

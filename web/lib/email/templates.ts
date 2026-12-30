@@ -31,7 +31,10 @@
 export function resolveSiteOrigin(): string {
   const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   if (explicit) return explicit.replace(/\/+$/, "");
-  const vercelUrl = process.env.VERCEL_URL?.trim();
+  // The deployment's own address (VERCEL_URL) changes with each deploy and may
+  // sit behind Vercel's login, so production links use the project's address.
+  const productionUrl = process.env.VERCEL_ENV === "production" ? process.env.VERCEL_PROJECT_PRODUCTION_URL : undefined;
+  const vercelUrl = (productionUrl || process.env.VERCEL_URL)?.trim();
   if (vercelUrl) return `https://${vercelUrl.replace(/\/+$/, "")}`;
   return "http://localhost:3000";
 }

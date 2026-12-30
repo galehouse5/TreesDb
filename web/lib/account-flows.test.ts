@@ -49,6 +49,19 @@ describe("account-flows", () => {
   });
 
   describe("legacyTitleCase (StringExtensions.cs:24-25 / User.cs:25-39 port)", () => {
+    it("sends one reset email every two minutes at most, and again once the link was used", async () => {
+      const email = "flooded@example.com";
+      await registerUser(email, "Password1", "A", "B", new Date(), sql);
+      const at = (seconds: number) => new Date(Date.UTC(2026, 0, 1, 0, 0, seconds));
+      const first = await requestPasswordAssistance(email, at(0), sql);
+      expect(first.sent).not.toBeNull();
+      expect((await requestPasswordAssistance(email, at(90), sql)).sent).toBeNull();
+      expect(await checkPasswordAssistanceToken(encodeToken(first.sent!.token), at(91), sql)).toBe(true);
+      await completePasswordAssistance(encodeToken(first.sent!.token), "Password2", at(95), sql);
+      expect((await requestPasswordAssistance(email, at(100), sql)).sent).not.toBeNull();
+      expect((await requestPasswordAssistance(email, at(300), sql)).sent).not.toBeNull();
+    });
+
     it("capitalizes the first letter of each word, lowercases the rest", () => {
       expect(legacyTitleCase("jamie fox")).toBe("Jamie Fox");
       expect(legacyTitleCase("jAMIE FOx")).toBe("Jamie Fox");

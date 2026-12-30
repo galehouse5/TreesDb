@@ -466,3 +466,21 @@ made in this plan; the executor appends from D-016 onward.
 - Next.js 16.2.10 to 16.4.6: on production builds of 16.2.10, removing a trip
   while others were listed often left the page unchanged with a spinner running,
   though the trip was gone (12 of 20 tries, against 0 of 20 on 16.4.6).
+
+## D-036: Sessions follow the account; email and header safeguards
+
+- Date / phase: 2026-12-29, after Phase 4.
+- Changing or resetting a password signs out every other device. Deleting an
+  account or removing a role takes effect at once (`lib/session-check.ts`).
+  Legacy sessions lasted out their 7 days. A newly granted role still needs a
+  new login, because the middleware reads roles from the cookie. Everyone signed
+  in before this change has to log in once more.
+- A password reset email is sent at most every two minutes per account.
+  Sign-ups have no limit beyond that of the email provider; a per-address limit
+  belongs in Vercel's firewall.
+- On Vercel, sign-up and password reset fail with a message when `RESEND_API_KEY`
+  or `EMAIL_FROM` is missing. Before, they claimed success and wrote the
+  confirmation link to the logs.
+- Security headers: no framing by other sites, no content-type guessing, limited
+  referrer, and geolocation only for this site. No full content security policy
+  yet.

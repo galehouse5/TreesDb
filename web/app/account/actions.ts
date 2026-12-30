@@ -12,8 +12,10 @@
 // lib/account-edit.ts's header on why first/last name aren't `[Required]`),
 // so its action only forwards to `updateProfile`.
 import { redirect } from "next/navigation";
-import { auth, signOut } from "@/auth";
+import { cookies } from "next/headers";
+import { auth, signIn, signOut } from "@/auth";
 import { asAppSession } from "@/auth.config";
+import { makeSessionCookiesSessionOnly, SESSION_ONLY_MARKER } from "@/lib/session-persistence";
 import { changePassword, updateProfile } from "@/lib/account-edit";
 
 async function requireUserId(): Promise<number> {
@@ -64,6 +66,12 @@ export async function changePasswordAction(formData: FormData): Promise<void> {
   if (!result.success) {
     failPassword(result.message);
   }
+
+  // Changing the password ends every session, this one included
+  // (lib/session-check.ts), so start a new one here.
+  await signIn("credentials", { email: result.email, password: newPassword, redirect: false });
+  const store = await cookies();
+  if (store.has(SESSION_ONLY_MARKER)) makeSessionCookiesSessionOnly(store);
 
   redirect("/account?passwordSaved=1");
 }

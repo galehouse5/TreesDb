@@ -26,6 +26,8 @@ export async function startTripAction(): Promise<void> {
     redirect("/account/login?callbackUrl=/import");
   }
 
+  if (!session.roles.includes("import")) redirect("/import");
+
   const tripId = await createTrip(session.userId, new Date());
   redirect(`/import/${tripId}/trip`);
 }

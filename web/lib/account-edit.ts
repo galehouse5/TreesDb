@@ -138,7 +138,7 @@ export async function updateProfile(
 export type ChangePasswordError = "not-found" | "invalid-current-password" | "invalid-new-password";
 
 export type ChangePasswordResult =
-  | { success: true }
+  | { success: true; email: string }
   | { success: false; error: ChangePasswordError; message: string };
 
 /**
@@ -190,5 +190,5 @@ export async function changePassword(
 
   const newHash = await argon2Hash(newPassword.trim());
   await upgradePasswordHash(userId, newHash, sql);
-  return { success: true };
+  return { success: true, email: user.email };
 }

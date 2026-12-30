@@ -81,6 +81,8 @@ export interface AuthUserRow {
   emailVerified: Date | null;
   recentlyFailedLoginAttempts: number;
   lastFailedLoginAttempt: Date | null;
+  forgottenPasswordAssistanceTokenIssued: Date | null;
+  forgottenPasswordAssistanceTokenUsed: Date | null;
 }
 
 interface RawAuthUserRow {
@@ -95,6 +97,8 @@ interface RawAuthUserRow {
   email_verified: Date | null;
   recently_failed_login_attempts: number;
   last_failed_login_attempt: Date | null;
+  forgotten_password_assistance_token_issued: Date | null;
+  forgotten_password_assistance_token_used: Date | null;
 }
 
 /**
@@ -113,7 +117,8 @@ export async function findUserByEmail(
     select
       id, email, firstname, lastname, roles,
       password_hash, password_algo, password_argon2,
-      email_verified, recently_failed_login_attempts, last_failed_login_attempt
+      email_verified, recently_failed_login_attempts, last_failed_login_attempt,
+      forgotten_password_assistance_token_issued, forgotten_password_assistance_token_used
     from users
     where lower(trim(email)) = ${normalized}
   `;
@@ -135,6 +140,8 @@ export async function findUserByEmail(
     emailVerified: r.email_verified,
     recentlyFailedLoginAttempts: r.recently_failed_login_attempts,
     lastFailedLoginAttempt: r.last_failed_login_attempt,
+    forgottenPasswordAssistanceTokenIssued: r.forgotten_password_assistance_token_issued,
+    forgottenPasswordAssistanceTokenUsed: r.forgotten_password_assistance_token_used,
   };
 }
 

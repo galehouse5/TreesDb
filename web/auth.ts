@@ -12,6 +12,7 @@ import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { authConfig } from "./auth.config";
 import { attemptLogin } from "./lib/auth-flow";
+import { currentAccountState, readAccountState } from "./lib/session-check";
 import { ensurePreviewTestUser, isPreviewTestLoginEnabled } from "./lib/preview-login";
 
 /**
@@ -34,6 +35,22 @@ class RateLimitedSignin extends CredentialsSignin {
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
+  callbacks: {
+    ...authConfig.callbacks,
+    // Returning null signs the browser out. Sessions from before stamps existed
+    // have none and are signed out once.
+    async jwt(params) {
+      const token = authConfig.callbacks.jwt(params);
+      const userId = token.userId ?? 0;
+      // At sign-in, read past any login-time password upgrade.
+      const account = params.user ? await readAccountState(userId) : await currentAccountState(userId);
+      if (!account) return null;
+      if (!params.user && token.stamp !== account.stamp) return null;
+      token.stamp = account.stamp;
+      token.roles = account.roles;
+      return token;
+    },
+  },
   providers: [
     Credentials({
       credentials: {

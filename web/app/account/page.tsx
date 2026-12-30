@@ -127,7 +127,7 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
           <form action={changePasswordAction} className="space-y-4">
             {passwordSaved ? (
               <p role="status" className="rounded-md bg-primary/10 px-3 py-2 text-sm text-primary">
-                Your password has been changed
+                Your password has been changed. Any other devices have been signed out.
               </p>
             ) : null}
             {passwordError ? (

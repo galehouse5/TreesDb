@@ -88,6 +88,12 @@ let cachedTransport: MailTransport | null = null;
 export function getMailTransport(): MailTransport {
   if (cachedTransport) return cachedTransport;
   const apiKey = process.env.RESEND_API_KEY;
+  // A deployment without email set up must say so: printing the message instead
+  // would tell people to check an inbox nothing is coming to, and put their
+  // confirmation links in the logs.
+  if (process.env.VERCEL && (!apiKey || !process.env.EMAIL_FROM?.trim())) {
+    throw new Error("Email is not set up: RESEND_API_KEY and EMAIL_FROM are both needed.");
+  }
   cachedTransport = apiKey ? new ResendTransport(apiKey) : new ConsoleTransport();
   return cachedTransport;
 }
