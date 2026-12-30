@@ -17,6 +17,11 @@
 
 import { f32add, f32div, f32mul, fround } from "./float32";
 import { roundTotalDegrees } from "../geo/coordinates";
+import { toLegacyCoordinates } from "./coordinate-text";
+
+/** One example per accepted style, for hints and error messages. */
+export const COORDINATE_EXAMPLES = "41.49932, -81.69437 or 41\u00B0 29.959' N, 81\u00B0 41.662' W";
+export const COORDINATES_FORMAT_ERROR = `These coordinates aren't in a format we can read. Try ${COORDINATE_EXAMPLES}.`;
 
 /** `TMD.Model/ValueObjects/Coordinates.cs:6-14`. Shared by Latitude/Longitude/Coordinates. */
 export enum CoordinatesFormat {
@@ -154,6 +159,19 @@ function combinedInputFormat(
 }
 
 /**
+ * Legacy's reading of `input`; only when that is Invalid, other common ways of
+ * writing coordinates (coordinate-text.ts), which legacy refused.
+ */
+export function parseCoordinates(input: string): ParsedCoordinates {
+  const parsed = parseLegacyCoordinates(input);
+  if (parsed.inputFormat !== CoordinatesFormat.Invalid) return parsed;
+  const rewritten = toLegacyCoordinates(input);
+  if (rewritten === null) return parsed;
+  const reparsed = parseLegacyCoordinates(rewritten);
+  return reparsed.inputFormat === CoordinatesFormat.Invalid ? parsed : reparsed;
+}
+
+/**
  * `Coordinates.Create(string)`, Coordinates.cs:122-144: splits on `,`
  * (`StringSplitOptions.RemoveEmptyEntries` -- drops zero-length pieces
  * only, e.g. from a leading/trailing/doubled comma; does NOT trim
@@ -168,7 +186,7 @@ function combinedInputFormat(
  * (and ground rules §3's carve-out for dead/broken paths), that case
  * instead returns Invalid here.
  */
-export function parseCoordinates(input: string): ParsedCoordinates {
+function parseLegacyCoordinates(input: string): ParsedCoordinates {
   if (isBlank(input)) {
     const latitude = parseLatitude("");
     const longitude = parseLongitude("");

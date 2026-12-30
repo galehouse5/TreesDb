@@ -152,6 +152,11 @@ function isStorableDate(text: string): boolean {
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(text);
 }
 
+/** Today's date where the day starts earliest (UTC+14), so no user's own today is refused. */
+function latestToday(now: Date): string {
+  return new Date(now.getTime() + 14 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
 /**
  * Applies every `Trip.cs` setter transform, THEN validates the result
  * against every Required-tagged attribute on `Trip`/`Name` reachable from
@@ -163,7 +168,7 @@ function isStorableDate(text: string): boolean {
  * does not short-circuit), same as legacy surfacing every field error at
  * once via ModelState.
  */
-export function buildTripStep(input: TripStepInput): {
+export function buildTripStep(input: TripStepInput, now: Date = new Date()): {
   normalized: NormalizedTripStep;
   errors: TripStepFieldError[];
 } {
@@ -182,6 +187,8 @@ export function buildTripStep(input: TripStepInput): {
   } else if (!isStorableDate(date)) {
     errors.push({ field: "date", message: "Trip date must be a real date with a four-digit year." });
     date = null;
+  } else if (date > latestToday(now)) {
+    errors.push({ field: "date", message: "Trip date can't be in the future." });
   }
 
   const measurerContactInfo = normalizeTrimOnly(input.measurerContactInfo);
@@ -202,6 +209,11 @@ export function buildTripStep(input: TripStepInput): {
     errors.push({ field: "website", message: "Trip website must not exceed 100 characters." }); // Trip.cs:36
   }
 
+  // Only the first two comma-separated parts of a name are kept, so
+  // "Doe, Jane and Smith, Bob" would lose Bob without a word.
+  const rawMeasurers = [input.firstMeasurer, input.secondMeasurer, input.thirdMeasurer];
+  const crowded = rawMeasurers.map((raw) => raw.split(",").length > 2);
+
   const measurers = deriveMeasurers(input.firstMeasurer, input.secondMeasurer, input.thirdMeasurer);
   const measurerFields: TripStepFieldName[] = ["firstMeasurer", "secondMeasurer", "thirdMeasurer"];
   if (measurers.length === 0) {
@@ -211,7 +223,9 @@ export function buildTripStep(input: TripStepInput): {
     errors.push({ field: "firstMeasurer", message: "Name must be specified." });
   } else {
     measurers.forEach((m, i) => {
-      if (!isValidName(m)) {
+      if (crowded[i]) {
+        errors.push({ field: measurerFields[i]!, message: "Enter one person per box, as Lastname, Firstname." });
+      } else if (!isValidName(m)) {
         errors.push({
           field: measurerFields[i]!,
           message: "Name must be in Lastname, Firstname format.", // ImportMapping.cs:33-35

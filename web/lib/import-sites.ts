@@ -44,7 +44,11 @@
 import { legacyTitleCase } from "./account-flows";
 import { normalizeTrimOnly } from "./import-wizard";
 import { coordinatesToEditableText } from "./units/editable-text";
-import { CoordinatesFormat, parseCoordinates } from "./units/parse-coordinates";
+import {
+  CoordinatesFormat,
+  COORDINATES_FORMAT_ERROR,
+  parseCoordinates,
+} from "./units/parse-coordinates";
 
 // ---------------------------------------------------------------------------
 // Scalar field normalization (Site.cs property setters)
@@ -170,17 +174,16 @@ export function buildSiteStep(input: SiteStepInput): {
 
   const parsedCoordinates = parseCoordinates(input.coordinates);
   const coordinateErrors: string[] = [];
-  if (parsedCoordinates.latitude.inputFormat === CoordinatesFormat.Invalid) {
-    // Latitude.cs:19
-    coordinateErrors.push("Latitude must be in dd_mm_ss.s, dd_mm.mmm, or dd.ddddd format.");
-  } else if (parsedCoordinates.latitude.totalDegrees < -90 || parsedCoordinates.latitude.totalDegrees > 90) {
+  const { Invalid } = CoordinatesFormat;
+  if (parsedCoordinates.latitude.inputFormat === Invalid || parsedCoordinates.longitude.inputFormat === Invalid) {
+    // One message for both halves (Latitude.cs:19 and Longitude.cs:19 had one each).
+    coordinateErrors.push(COORDINATES_FORMAT_ERROR);
+  }
+  if (parsedCoordinates.latitude.totalDegrees < -90 || parsedCoordinates.latitude.totalDegrees > 90) {
     // Latitude.cs:16 (Within2(-90,90) inclusive)
     coordinateErrors.push("Latitude must be in the range of -90 to +90 degrees.");
   }
-  if (parsedCoordinates.longitude.inputFormat === CoordinatesFormat.Invalid) {
-    // Longitude.cs:19
-    coordinateErrors.push("Longitude must be in ddd_mm_ss.s, ddd_mm.mmm, or ddd.ddddd format.");
-  } else if (parsedCoordinates.longitude.totalDegrees < -180 || parsedCoordinates.longitude.totalDegrees > 180) {
+  if (parsedCoordinates.longitude.totalDegrees < -180 || parsedCoordinates.longitude.totalDegrees > 180) {
     // Longitude.cs:16 (Within2(-180,180) inclusive)
     coordinateErrors.push("Longitude must be in the range of -180 to +180 degrees.");
   }
@@ -318,13 +321,25 @@ function containsCoordinates(bounds: StateBounds, latitude: number, longitude: n
  */
 export function validateSiteOptional(normalized: NormalizedSiteStep, bounds: StateBounds): SiteStepFieldError[] {
   if (normalized.isSpecified && !containsCoordinates(bounds, normalized.latitude, normalized.longitude)) {
+    // "-81.69, 41.49", or a western longitude typed without its minus sign.
+    const swapped = containsCoordinates(bounds, normalized.longitude, normalized.latitude);
+    const unsigned = containsCoordinates(bounds, normalized.latitude, -normalized.longitude);
     return [
       {
         field: "coordinates",
-        message:
+        message: swapped
+          ? "(Optional) Latitude and longitude look swapped.  Latitude goes first."
+          : unsigned
+            ? "(Optional) Longitude looks like it's missing its minus sign.  Western longitudes are negative."
+            :
           "(Optional) Coordinates appear to fall outside the state's boundaries.  You might want to double check them.",
       },
     ];
   }
   return [];
+}
+
+/** A state's area as "west,south,east,north", for the coordinate picker's starting view. */
+export function stateBoundsText(state: StateBounds): string {
+  return [state.swLongitude, state.swLatitude, state.neLongitude, state.neLatitude].join(",");
 }

@@ -73,7 +73,12 @@ import {
   type ParsedDistance,
   type ParsedElevation,
 } from "./units/parse";
-import { CoordinatesFormat, parseCoordinates, type ParsedCoordinates } from "./units/parse-coordinates";
+import {
+  CoordinatesFormat,
+  COORDINATES_FORMAT_ERROR,
+  parseCoordinates,
+  type ParsedCoordinates,
+} from "./units/parse-coordinates";
 import { planarDistanceMinutes } from "./geo/coordinates";
 import { legacyTitleCase } from "./account-flows";
 
@@ -344,12 +349,14 @@ export interface TreeOptionalContext {
 // Limits legacy didn't have. Anything larger is a typo, and the largest values
 // don't fit the database or overflow the volume and points calculations.
 const MAX_DISTANCE_FEET = 10_000;
+/** Above anything on record (and above every tree in the database): worth a second look, not an error. */
+const LIKELY_MAX_FEET = { height: 390, girth: 120, crownSpread: 250 } as const;
 const MAX_AGE = 1_000_000;
 const MAX_TRUNKS = 10_000;
 
 function distanceError(distance: ParsedDistance): string | null {
   if (distance.inputFormat === DistanceFormat.Invalid) {
-    return "Distance must be in fff.f', fff' ii'', mmm.mm m, or yyy.yy yd format."; // Distance.cs:30
+    return "This isn't in a format we can read. Try 98.5', 98' 6\", 30.02 m or 32.8 yd."; // Distance.cs:30
   }
   if (distance.feet > MAX_DISTANCE_FEET) return "Distance must not exceed 10,000 feet.";
   return null;
@@ -401,14 +408,21 @@ export function buildTreeStep(
   const crownSpread = parseDistance(input.crownSpread);
   for (const [field, distance] of [["height", height], ["girth", girth], ["crownSpread", crownSpread]] as const) {
     const message = distanceError(distance);
-    if (message) requiredErrors.push({ field, message });
+    if (message) {
+      requiredErrors.push({ field, message });
+    } else if (distance.feet > LIKELY_MAX_FEET[field]) {
+      optionalErrors.push({
+        field,
+        message: `(Optional) This is ${Math.round(distance.feet).toLocaleString("en-US")} feet, more than any tree on record.  You might want to double check the number and its unit.`,
+      });
+    }
   }
 
   const elevation = parseElevation(input.elevation);
   if (elevation.inputFormat === ElevationFormat.Invalid) {
     requiredErrors.push({
       field: "elevation",
-      message: "Elevation must be in fffff ft or mmmmm m format.", // Elevation.cs:27
+      message: "Elevation isn't in a format we can read. Try 1200 ft or 366 m.", // Elevation.cs:27
     });
   } else if (elevation.inputFormat !== ElevationFormat.Unspecified && (elevation.feet < 0 || elevation.feet > 17000)) {
     requiredErrors.push({
@@ -419,18 +433,8 @@ export function buildTreeStep(
 
   const coordinates = parseCoordinates(input.coordinates);
   if (coordinates.inputFormat === CoordinatesFormat.Invalid) {
-    if (coordinates.latitude.inputFormat === CoordinatesFormat.Invalid) {
-      requiredErrors.push({
-        field: "coordinates",
-        message: "Latitude must be in dd_mm_ss.s, dd_mm.mmm, or dd.ddddd format.", // Latitude.cs:19
-      });
-    }
-    if (coordinates.longitude.inputFormat === CoordinatesFormat.Invalid) {
-      requiredErrors.push({
-        field: "coordinates",
-        message: "Longitude must be in ddd_mm_ss.s, ddd_mm.mmm, or ddd.ddddd format.", // Longitude.cs:19
-      });
-    }
+    // One message for both halves (Latitude.cs:19 and Longitude.cs:19 had one each).
+    requiredErrors.push({ field: "coordinates", message: COORDINATES_FORMAT_ERROR });
   }
   if (coordinates.latitude.inputFormat !== CoordinatesFormat.Invalid && Math.abs(coordinates.latitude.totalDegrees) > 90) {
     requiredErrors.push({ field: "coordinates", message: "Latitude must be in the range of -90 to +90 degrees." });

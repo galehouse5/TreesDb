@@ -16,6 +16,9 @@
 //   SubmitButton can't. A different button (Save, then Continue) still counts.
 // - Fields that failed validation are scrolled to and focused, as legacy did
 //   (SmoothScrollInFocus). A form the user just opened is scrolled into view.
+// - With a mouse or trackpad, a form that was just opened or is still blank
+//   gets the cursor in its first field. Not on touch, where that would throw
+//   the keyboard over the page.
 import { useEffect, useRef } from "react";
 import { useFormStatus } from "react-dom";
 
@@ -124,7 +127,6 @@ export function FormGuard({ savedValues, unsaved, opened = false, errorKey }: Fo
   }, []);
 
   useEffect(() => {
-    if (!errorKey && !opened) return;
     // After the router's own scroll-to-top for the navigation that got here.
     const frame = requestAnimationFrame(() => {
       const form = submitRef.current?.form;
@@ -133,8 +135,12 @@ export function FormGuard({ savedValues, unsaved, opened = false, errorKey }: Fo
       if (invalid) {
         invalid.focus({ preventScroll: true });
         invalid.scrollIntoView({ block: "center" });
-      } else {
-        form.scrollIntoView({ block: "start" });
+        return;
+      }
+      if (opened) form.scrollIntoView({ block: "start" });
+      const field = form.querySelector<HTMLInputElement>("input:not([type=hidden], [type=radio], [type=checkbox])");
+      if (field && (opened || field.value === "") && matchMedia("(pointer: fine)").matches) {
+        field.focus({ preventScroll: true });
       }
     });
     return () => cancelAnimationFrame(frame);

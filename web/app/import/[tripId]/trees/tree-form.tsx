@@ -30,6 +30,7 @@ import {
   type TrunkFieldError,
   type TrunkInput,
 } from "@/lib/import-trees";
+import { COORDINATE_EXAMPLES } from "@/lib/units/parse-coordinates";
 import type { TreeRedisplayState } from "./actions";
 import { ConfirmSubmitButton } from "@/components/import/confirm-submit-button";
 import { FormGuard } from "@/components/import/form-guard";
@@ -112,6 +113,8 @@ interface TreeFormProps {
    * starting viewport (legacy tier 2) so each tree doesn't start from a
    * continental-US view. */
   siteView?: { lat: number; lng: number } | null;
+  /** The site's state, "west,south,east,north": where the picker starts when the site has no coordinates. */
+  stateBounds?: string;
   /** Rendered in the card below the form (the tree's photo gallery, P3-08). */
   children?: ReactNode;
 }
@@ -125,6 +128,7 @@ export function TreeForm({
   opened,
   errorKey,
   siteView,
+  stateBounds,
   children,
 }: TreeFormProps) {
   const isRedisplayForThisTree = redisplay !== null;
@@ -185,6 +189,75 @@ export function TreeForm({
           scientificNameError={fieldError(requiredErrors, "scientificName")}
         />
 
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="space-y-1">
+            <label htmlFor={`height-${tree.id}`} className="text-sm font-medium">
+              Height <span className="text-muted-foreground">(e.g. 100&apos;, 12&apos; 6&apos;&apos;, 30.48 m)</span>
+            </label>
+            <Input id={`height-${tree.id}`} name="height" defaultValue={input.height} aria-invalid={!!(fieldError(requiredErrors, "height") ?? fieldError(optionalErrors, "height"))} />
+            <ErrorText message={fieldError(requiredErrors, "height") ?? fieldError(optionalErrors, "height")} />
+          </div>
+          <div className="space-y-1">
+            <label htmlFor={`heightMeasurementMethod-${tree.id}`} className="text-sm font-medium">
+              Height measurement method
+            </label>
+            <select
+              id={`heightMeasurementMethod-${tree.id}`}
+              name="heightMeasurementMethod"
+              defaultValue={input.heightMeasurementMethod}
+              className={selectClassName}
+            >
+              {HEIGHT_MEASUREMENT_METHOD_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="space-y-1">
+            <label htmlFor={`girth-${tree.id}`} className="text-sm font-medium">
+              {isMulti ? "Combined girth" : "Girth"}{" "}
+              <span className="text-muted-foreground">(e.g. 8&apos; 6&apos;&apos;, 2.59 m)</span>
+            </label>
+            <Input id={`girth-${tree.id}`} name="girth" defaultValue={input.girth} aria-invalid={!!(fieldError(requiredErrors, "girth") ?? fieldError(optionalErrors, "girth"))} />
+            <ErrorText message={fieldError(requiredErrors, "girth") ?? fieldError(optionalErrors, "girth")} />
+          </div>
+          {isMulti ? (
+            <div className="space-y-1">
+              <label htmlFor={`combinedGirthNumberOfTrunks-${tree.id}`} className="text-sm font-medium">
+                Number of trunks in combined girth
+              </label>
+              <Input
+                id={`combinedGirthNumberOfTrunks-${tree.id}`}
+                name="combinedGirthNumberOfTrunks"
+                defaultValue={input.combinedGirthNumberOfTrunks}
+                aria-invalid={!!fieldError(requiredErrors, "combinedGirthNumberOfTrunks")}
+              />
+              <ErrorText message={fieldError(requiredErrors, "combinedGirthNumberOfTrunks")} />
+            </div>
+          ) : null}
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="space-y-1">
+            <label htmlFor={`crownSpread-${tree.id}`} className="text-sm font-medium">
+              Crown spread <span className="text-muted-foreground">(e.g. 60&apos;, 18.3 m)</span>
+            </label>
+            <Input id={`crownSpread-${tree.id}`} name="crownSpread" defaultValue={input.crownSpread} aria-invalid={!!(fieldError(requiredErrors, "crownSpread") ?? fieldError(optionalErrors, "crownSpread"))} />
+            <ErrorText message={fieldError(requiredErrors, "crownSpread") ?? fieldError(optionalErrors, "crownSpread")} />
+          </div>
+          <div className="space-y-1">
+            <label htmlFor={`elevation-${tree.id}`} className="text-sm font-medium">
+              Elevation <span className="text-muted-foreground">(e.g. 1200 ft, 366 m)</span>
+            </label>
+            <Input id={`elevation-${tree.id}`} name="elevation" defaultValue={input.elevation} aria-invalid={!!fieldError(requiredErrors, "elevation")} />
+            <ErrorText message={fieldError(requiredErrors, "elevation")} />
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="space-y-1">
             <label htmlFor={`status-${tree.id}`} className="text-sm font-medium">
@@ -232,75 +305,6 @@ export function TreeForm({
           <ErrorText message={fieldError(requiredErrors, "age")} />
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="space-y-1">
-            <label htmlFor={`height-${tree.id}`} className="text-sm font-medium">
-              Height <span className="text-muted-foreground">(e.g. 100&apos;, 12&apos; 6&apos;&apos;, 30.48 m)</span>
-            </label>
-            <Input id={`height-${tree.id}`} name="height" defaultValue={input.height} aria-invalid={!!fieldError(requiredErrors, "height")} />
-            <ErrorText message={fieldError(requiredErrors, "height")} />
-          </div>
-          <div className="space-y-1">
-            <label htmlFor={`heightMeasurementMethod-${tree.id}`} className="text-sm font-medium">
-              Height measurement method
-            </label>
-            <select
-              id={`heightMeasurementMethod-${tree.id}`}
-              name="heightMeasurementMethod"
-              defaultValue={input.heightMeasurementMethod}
-              className={selectClassName}
-            >
-              {HEIGHT_MEASUREMENT_METHOD_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="space-y-1">
-            <label htmlFor={`girth-${tree.id}`} className="text-sm font-medium">
-              {isMulti ? "Combined girth" : "Girth"}{" "}
-              <span className="text-muted-foreground">(e.g. 8&apos; 6&apos;&apos;, 2.59 m)</span>
-            </label>
-            <Input id={`girth-${tree.id}`} name="girth" defaultValue={input.girth} aria-invalid={!!fieldError(requiredErrors, "girth")} />
-            <ErrorText message={fieldError(requiredErrors, "girth")} />
-          </div>
-          {isMulti ? (
-            <div className="space-y-1">
-              <label htmlFor={`combinedGirthNumberOfTrunks-${tree.id}`} className="text-sm font-medium">
-                Number of trunks in combined girth
-              </label>
-              <Input
-                id={`combinedGirthNumberOfTrunks-${tree.id}`}
-                name="combinedGirthNumberOfTrunks"
-                defaultValue={input.combinedGirthNumberOfTrunks}
-                aria-invalid={!!fieldError(requiredErrors, "combinedGirthNumberOfTrunks")}
-              />
-              <ErrorText message={fieldError(requiredErrors, "combinedGirthNumberOfTrunks")} />
-            </div>
-          ) : null}
-        </div>
-
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="space-y-1">
-            <label htmlFor={`crownSpread-${tree.id}`} className="text-sm font-medium">
-              Crown spread
-            </label>
-            <Input id={`crownSpread-${tree.id}`} name="crownSpread" defaultValue={input.crownSpread} aria-invalid={!!fieldError(requiredErrors, "crownSpread")} />
-            <ErrorText message={fieldError(requiredErrors, "crownSpread")} />
-          </div>
-          <div className="space-y-1">
-            <label htmlFor={`elevation-${tree.id}`} className="text-sm font-medium">
-              Elevation
-            </label>
-            <Input id={`elevation-${tree.id}`} name="elevation" defaultValue={input.elevation} aria-invalid={!!fieldError(requiredErrors, "elevation")} />
-            <ErrorText message={fieldError(requiredErrors, "elevation")} />
-          </div>
-        </div>
-
         {isMulti ? (
           <div className="space-y-1">
             <label htmlFor={`formType-${tree.id}`} className="text-sm font-medium">
@@ -334,11 +338,8 @@ export function TreeForm({
           <label htmlFor={`coordinates-${tree.id}`} className="text-sm font-medium">
             Coordinates
           </label>
-          {/* Same three accepted formats as the Sites step's hint -- the old
-              hint advertised only decimal degrees, which the picker never
-              even wrote (UX audit 2026-07). */}
           <p className="text-xs text-muted-foreground">
-            E.g. 41 29.959, -81 41.662 or 41.49932, -81.69437 or 41 29 57, -81 41 39.
+            E.g. {COORDINATE_EXAMPLES}. A Google Maps link works too.
           </p>
           <div className="flex gap-2">
             <Input
@@ -347,7 +348,7 @@ export function TreeForm({
               defaultValue={input.coordinates}
               aria-invalid={!!fieldError(requiredErrors, "coordinates") || !!fieldError(optionalErrors, "coordinates")}
             />
-            <CoordinatePicker targetInputId={`coordinates-${tree.id}`} initialView={siteView} />
+            <CoordinatePicker targetInputId={`coordinates-${tree.id}`} initialView={siteView} initialBounds={stateBounds} />
           </div>
           <ErrorText message={fieldError(requiredErrors, "coordinates")} />
           <ErrorText message={fieldError(optionalErrors, "coordinates")} />

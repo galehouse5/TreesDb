@@ -17,13 +17,14 @@
 // and non-blocking Optional-tier warnings, and disables the Finish button
 // while blocking errors exist (the server action re-validates regardless,
 // so this is a UX nicety, not the actual gate).
+import { previewMerges } from "@/lib/merge/engine";
 import type { Metadata } from "next";
 import { canOpenTrip } from "../access";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { ClipboardCheckIcon } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { concatenateNames, formatDateMMDDYYYY, formatDistanceField, isSpecifiedFormat } from "@/components/details/legacy-format";
 import { DataBadge, SECTION_HEADER_CLASS, SECTION_TITLE_CLASS } from "@/components/import/wizard-ui";
@@ -71,6 +72,24 @@ function MeasurementValue({ value, inputFormat }: { value: string; inputFormat: 
   return <DataBadge>{value}</DataBadge>;
 }
 
+/** Whether Finish adds to a page that already exists, so a near-miss is caught before it is public. */
+function MatchLine({ href, publicId, kind }: { href: string; publicId: number | undefined; kind: "site" | "tree" }) {
+  return (
+    <p className="mt-1 text-sm">
+      {publicId ? (
+        <>
+          Adds to{" "}
+          <Link href={`${href}/${publicId}`} target="_blank" className="text-link hover:underline">
+            an existing {kind}
+          </Link>
+        </>
+      ) : (
+        <span className="text-muted-foreground">New {kind}</span>
+      )}
+    </p>
+  );
+}
+
 export default async function ReviewStepPage({ params, searchParams }: ReviewStepPageProps) {
   const { tripId: tripIdParam } = await params;
   // The layout shows the "Unauthorized" message.
@@ -87,6 +106,13 @@ export default async function ReviewStepPage({ params, searchParams }: ReviewSte
   const validation = validateTripForFinish(toFinishGraphInput(graph));
   const requiredMessages = errorList(validation.requiredErrors);
   const optionalMessages = errorList(validation.optionalErrors);
+
+  // What each entry will be added to. Skipped while something is missing (nothing
+  // to match on) and for a finished trip, which would match its own rows.
+  const matches =
+    validation.requiredErrors.length === 0 && !graph.trip.isImported
+      ? await previewMerges(tripId).catch(() => null) // Finish reports the reason
+      : null;
 
   const cookieStore = await cookies();
   const units = readUnitsPreference(cookieStore);
@@ -156,7 +182,7 @@ export default async function ReviewStepPage({ params, searchParams }: ReviewSte
 
       {requiredMessages.length > 0 ? (
         <Card className="border border-destructive/40">
-          <CardHeader className="border-b border-destructive/30 bg-destructive/5">
+          <CardHeader className="border-b border-destructive/30 bg-destructive/5 py-3">
             <CardTitle className="text-base text-destructive">Fix these before finishing</CardTitle>
           </CardHeader>
           <CardContent className="pt-4">
@@ -173,13 +199,13 @@ export default async function ReviewStepPage({ params, searchParams }: ReviewSte
 
       {optionalMessages.length > 0 ? (
         <Card className="border border-amber-500/40">
-          <CardHeader className="border-b border-amber-500/30 bg-amber-50 dark:bg-amber-950/20">
+          <CardHeader className="border-b border-amber-500/30 bg-amber-50 py-3 dark:bg-amber-950/20">
             <CardTitle className="text-base text-amber-700 dark:text-amber-400">
               Double check these - they won&apos;t block Finish
             </CardTitle>
           </CardHeader>
           <CardContent className="pt-4">
-            <ul className="space-y-1 text-xs text-amber-700 dark:text-amber-400">
+            <ul className="space-y-1 text-sm text-amber-700 dark:text-amber-400">
               {optionalMessages.map((message, i) => (
                 <li key={i}>{message}</li>
               ))}
@@ -198,6 +224,7 @@ export default async function ReviewStepPage({ params, searchParams }: ReviewSte
                 {[site.county, state?.name].filter(Boolean).join(", ")}
                 {site.ownershipType ? ` · ${site.ownershipType}` : ""}
               </CardDescription>
+              {matches ? <MatchLine href="/sites" publicId={matches.sites.get(site.id)} kind="site" /> : null}
             </CardHeader>
             <CardContent className="space-y-3 pt-4">
               {trees.length === 0 ? <p className="text-sm text-muted-foreground">No trees recorded yet.</p> : null}
@@ -205,6 +232,7 @@ export default async function ReviewStepPage({ params, searchParams }: ReviewSte
                 <div key={tree.id} className="rounded-lg border bg-card p-3 shadow-sm">
                   <h4 className="font-medium">{tree.scientificName.trim() !== "" ? tree.scientificName : "(Unidentified)"}</h4>
                   <p className="mt-0.5 text-sm text-muted-foreground">{tree.commonName || "(no common name)"}</p>
+                  {matches ? <MatchLine href="/trees" publicId={matches.trees.get(tree.id)} kind="tree" /> : null}
                   <dl className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm">
                     <div className="flex items-center gap-1.5">
                       <dt className="text-muted-foreground">Height</dt>
@@ -250,7 +278,7 @@ export default async function ReviewStepPage({ params, searchParams }: ReviewSte
       })}
 
       <Card>
-        <CardContent className="flex items-center justify-between gap-3 pt-6">
+        <CardContent className="flex items-center justify-between gap-3">
           <Link href={`/import/${tripId}/trees`} className={cn(buttonVariants({ variant: "outline" }))}>
             Back
           </Link>

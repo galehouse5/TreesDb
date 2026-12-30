@@ -316,6 +316,28 @@ interface SiteCandidateRow {
   calculated_longitude_input_format: number;
 }
 
+function siteCandidate(graph: SiteGraph): SiteMergeCandidate {
+  if (!graph.headline) throw new Error("siteCandidate: headline must be filled in first");
+  return {
+    name: graph.name,
+    stateId: graph.stateId,
+    county: graph.county,
+    calculatedCoordinates: graph.headline.calculatedCoordinates,
+  };
+}
+
+function treeCandidate(tree: TreeGraph): TreeMergeCandidate {
+  const measurement = tree.measurements[0]!;
+  return {
+    commonName: measurement.commonName,
+    scientificName: measurement.scientificName,
+    // Tree.ShouldMerge (Tree.cs:118) checks Coordinates, NOT
+    // CalculatedCoordinates -- the tree's own headline coordinates,
+    // already the CalculateCoordinates() cascade result.
+    coordinates: tree.headline!.coordinates,
+  };
+}
+
 /**
  * `SiteRepository.Merge` (SiteRepository.cs:25-38): candidates ordered by
  * ascending `id` (D-015), first `shouldMergeSite` match wins (a plain
@@ -800,15 +822,7 @@ async function mergeIntoExistingSite(
 
   for (const tree of graph.trees) {
     const measurement = tree.measurements[0]!;
-    const incomingTreeCandidate: TreeMergeCandidate = {
-      commonName: measurement.commonName,
-      scientificName: measurement.scientificName,
-      // Tree.ShouldMerge (Tree.cs:118) checks Coordinates, NOT
-      // CalculatedCoordinates -- the tree's own headline coordinates,
-      // already the CalculateCoordinates() cascade result.
-      coordinates: tree.headline!.coordinates,
-    };
-    const matchedTreeId = await findMergeCandidateTreeId(sql, siteId, incomingTreeCandidate);
+    const matchedTreeId = await findMergeCandidateTreeId(sql, siteId, treeCandidate(tree));
     if (matchedTreeId == null) {
       await insertNewTree(sql, tripId, siteId, tree, result);
     } else {
@@ -827,16 +841,7 @@ async function processSiteGraph(
   graph: SiteGraph,
   result: FinishTripResult,
 ): Promise<void> {
-  const h = graph.headline;
-  if (!h) throw new Error("processSiteGraph: headline must be filled in before persisting");
-
-  const incoming: SiteMergeCandidate = {
-    name: graph.name,
-    stateId: graph.stateId,
-    county: graph.county,
-    calculatedCoordinates: h.calculatedCoordinates,
-  };
-  const matchedSiteId = await findMergeCandidateSiteId(sql, incoming);
+  const matchedSiteId = await findMergeCandidateSiteId(sql, siteCandidate(graph));
 
   if (matchedSiteId == null) {
     await insertNewSite(sql, tripId, graph, result);
@@ -845,17 +850,8 @@ async function processSiteGraph(
   }
 }
 
-/**
- * The shared merge core (doc 01 §10 steps 1-4), reused by both `finishTrip`
- * (fresh import) and `reimportTrip` (reimport.ts, delete-then-import) --
- * mirrors `ImportRepository.InternalImport` (ImportRepository.cs:36-43).
- * For each of the trip's sites: build the full domain graph (graph.ts),
- * fill in headline/derived-number fields (headline.ts), find (or fail to
- * find) a merge candidate (predicates.ts), and either insert or merge.
- * Does NOT stamp `import_trips.imported` or run `recomputeStaleMetrics` --
- * callers do that once, after this returns, inside the same transaction.
- */
-export async function runImport(sql: SqlTag, tripId: number): Promise<FinishTripResult> {
+/** The trip's sites and trees as they would be stored, headline and derived numbers filled in. */
+async function buildTripGraphs(sql: SqlTag, tripId: number): Promise<SiteGraph[]> {
   const trip = await loadTripRow(sql, tripId);
   const context = await buildTripContext(sql, trip);
   const siteRows = await loadImportSites(sql, tripId);
@@ -884,22 +880,58 @@ export async function runImport(sql: SqlTag, tripId: number): Promise<FinishTrip
     treeCoordinates: (treeInputsBySite.get(s.id) ?? []).map((t) => t.coordinates),
   }));
 
-  const result = emptyResult();
-  for (const siteInput of siteInputs) {
-    const treeInputs = treeInputsBySite.get(siteInput.id) ?? [];
-    const graph = buildSiteGraph(siteInput, treeInputs, context, allSitesCoords);
-
+  return siteInputs.map((siteInput) => {
+    const graph = buildSiteGraph(siteInput, treeInputsBySite.get(siteInput.id) ?? [], context, allSitesCoords);
     for (const tree of graph.trees) {
       const { derivedNumbers, headline } = applyTreeHeadline(tree.measurements);
       tree.measurements[0]!.derivedNumbers = derivedNumbers[0]!;
       tree.headline = headline;
     }
     graph.headline = applySiteHeadline(graph.visits);
+    return graph;
+  });
+}
 
-    await processSiteGraph(sql, tripId, graph, result);
-  }
-
+/**
+ * The shared merge core (doc 01 §10 steps 1-4), reused by both `finishTrip`
+ * (fresh import) and `reimportTrip` (reimport.ts, delete-then-import) --
+ * mirrors `ImportRepository.InternalImport` (ImportRepository.cs:36-43).
+ * For each of the trip's sites: build the full domain graph (graph.ts),
+ * fill in headline/derived-number fields (headline.ts), find (or fail to
+ * find) a merge candidate (predicates.ts), and either insert or merge.
+ * Does NOT stamp `import_trips.imported` or run `recomputeStaleMetrics` --
+ * callers do that once, after this returns, inside the same transaction.
+ */
+export async function runImport(sql: SqlTag, tripId: number): Promise<FinishTripResult> {
+  const result = emptyResult();
+  for (const graph of await buildTripGraphs(sql, tripId)) await processSiteGraph(sql, tripId, graph, result);
   return result;
+}
+
+/** Existing sites and trees a trip would add to, by `import_sites` / `import_trees` id. Absent means new. */
+export interface MergePreview {
+  sites: Map<number, number>;
+  trees: Map<number, number>;
+}
+
+/**
+ * What Finish would match, found with the same rules, without writing
+ * anything. For a trip that passes validation and isn't imported yet (its own
+ * published rows would match). Two new entries in the same trip can still
+ * join each other; this only looks at what is already in the database.
+ */
+export async function previewMerges(tripId: number, sql: SqlTag = defaultSql()): Promise<MergePreview> {
+  const preview: MergePreview = { sites: new Map(), trees: new Map() };
+  for (const graph of await buildTripGraphs(sql, tripId)) {
+    const siteId = await findMergeCandidateSiteId(sql, siteCandidate(graph));
+    if (siteId === null) continue;
+    preview.sites.set(graph.sourceImportSiteId, siteId);
+    for (const tree of graph.trees) {
+      const treeId = await findMergeCandidateTreeId(sql, siteId, treeCandidate(tree));
+      if (treeId !== null) preview.trees.set(tree.sourceImportTreeId, treeId);
+    }
+  }
+  return preview;
 }
 
 /**

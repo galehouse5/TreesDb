@@ -127,12 +127,9 @@ describe("import-sites", () => {
       const { errors } = buildSiteStep(baseInput({ coordinates: "not a coordinate, also not one" }));
       expect(errors).toContainEqual({
         field: "coordinates",
-        message: "Latitude must be in dd_mm_ss.s, dd_mm.mmm, or dd.ddddd format.",
+        message: expect.stringContaining("41.49932, -81.69437"),
       });
-      expect(errors).toContainEqual({
-        field: "coordinates",
-        message: "Longitude must be in ddd_mm_ss.s, ddd_mm.mmm, or ddd.ddddd format.",
-      });
+      expect(errors.filter((e) => e.field === "coordinates")).toHaveLength(1);
     });
 
     it("rejects an out-of-range latitude", () => {

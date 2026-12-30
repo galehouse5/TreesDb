@@ -356,6 +356,19 @@ export function validateTripForFinish(graph: FinishGraphInput): FinishValidation
         });
       }
 
+      const measured = [tree.step.height, tree.step.girth, tree.step.crownSpread].some((text) => text.trim() !== "");
+      if (!measured && tree.trunks.length === 0) {
+        optionalErrors.push({
+          level: "tree",
+          siteId: site.id,
+          siteName: site.name,
+          treeId: tree.id,
+          treeLabel: tree.label,
+          field: "height",
+          message: "This tree has no height, girth or crown spread.",
+        });
+      }
+
       if (tree.step.treeType === ImportTreeType.MultiTrunk) {
         for (const trunk of tree.trunks) {
           const { errors: trunkErrors } = buildTrunkInput(trunk.step);

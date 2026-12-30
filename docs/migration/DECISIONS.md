@@ -447,3 +447,22 @@ made in this plan; the executor appends from D-016 onward.
 - Search ignores spaces around the term, which phone keyboards add.
 - The map opens on the contiguous US instead of the whole world, and keeps its
   position in the address bar.
+
+## D-035: Import wizard accepts and checks more than legacy
+
+- Date / phase: 2026-12-29, after Phase 4.
+- Coordinates: legacy's own rules are tried first and are unchanged. Only text
+  they reject is then read as phones, GPS units and map sites print it
+  (`lib/units/coordinate-text.ts`). Text that could mean two places stays an
+  error. Measurements also accept curly quotes and capital letters.
+- New errors: a trip date in the future, and two people in one measurer box
+  (legacy kept the first and dropped the second without saying so).
+- New warnings, which never block: sizes above any tree on record, a tree with
+  no measurements, and latitude and longitude that look swapped or are missing
+  a minus sign.
+- Review says whether each site and tree is new or adds to an existing page,
+  using the import's own matching rules. Finish opens the finished trip, with
+  links to its public pages, instead of the import list.
+- Next.js 16.2.10 to 16.4.6: on production builds of 16.2.10, removing a trip
+  while others were listed often left the page unchanged with a spinner running,
+  though the trip was gone (12 of 20 tries, against 0 of 20 on 16.4.6).

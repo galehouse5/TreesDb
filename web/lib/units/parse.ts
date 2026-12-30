@@ -24,6 +24,7 @@
 // for such strings `float.Parse` is simply "nearest float32 to this
 // decimal", reproduced as `fround(Number(str))`.
 
+import { straightenQuotes } from "./coordinate-text";
 import { f32add, f32div, f32mul, fround } from "./float32";
 
 /** `TMD.Model/ValueObjects/Distance.cs:7-18`. */
@@ -144,11 +145,17 @@ const DISTANCE_DECIMAL_YARDS = /^\s*(?<yards>[0-9]+(?:\.[0-9]+)?)\s*(ys?|yds?|ya
 const DISTANCE_DECIMAL_CENTIMETERS =
   /^\s*(?<centimeters>[0-9]+(?:\.[0-9]+)?)\s*(cms?|centimeters?)\s*$/;
 
+/** Phones type curly quotes and capitalise units; legacy's patterns accept neither. */
+function plainUnits(input: string): string {
+  return straightenQuotes(input).toLowerCase();
+}
+
 /** `Distance.Create(string)`, Distance.cs:130-182. */
-export function parseDistance(input: string): ParsedDistance {
-  if (isBlank(input)) {
+export function parseDistance(rawInput: string): ParsedDistance {
+  if (isBlank(rawInput)) {
     return { feet: 0, inputFormat: DistanceFormat.Unspecified };
   }
+  const input = plainUnits(rawInput);
   let m: RegExpMatchArray | null;
   if ((m = input.match(DISTANCE_FEET_DECIMAL_INCHES))) {
     const feet = parseUnsignedDecimal(m.groups!.feet);
@@ -195,10 +202,11 @@ const ELEVATION_DECIMAL_METERS = /^\s*(?<meters>[0-9]+(?:\.[0-9]+)?)\s*(ms?|mete
 const ELEVATION_DECIMAL_YARDS = /^\s*(?<yards>[0-9]+(?:\.[0-9]+)?)\s*(ys?|yds?|yards?)\s*$/;
 
 /** `Elevation.Create(string)`, Elevation.cs:127-163. */
-export function parseElevation(input: string): ParsedElevation {
-  if (isBlank(input)) {
+export function parseElevation(rawInput: string): ParsedElevation {
+  if (isBlank(rawInput)) {
     return { feet: 0, inputFormat: ElevationFormat.Unspecified };
   }
+  const input = plainUnits(rawInput).replace(/^(\s*\d{1,3}),(\d{3})(?!\d)/, "$1$2"); // "1,200 ft"
   let m: RegExpMatchArray | null;
   if ((m = input.match(ELEVATION_DECIMAL_FEET))) {
     return { feet: parseUnsignedDecimal(m.groups!.feet), inputFormat: ElevationFormat.DecimalFeet };

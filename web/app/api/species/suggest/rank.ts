@@ -237,7 +237,12 @@ function rankAndFilter(
     // TreeRepository.cs:60/80: `where tree.Rank >= tree.Tree.CommonName.Length`
     // -- each candidate's OWN CommonName length, both search modes.
     .filter((r) => r.rank >= r.candidate.commonName.length);
-  ranked.sort((a, b) => b.rank - a.rank || a.index - b.index);
+  // Legacy ordered by rank alone, which could put the species typed in full
+  // below its longer-named relatives.
+  const typed = term.trim().toLowerCase();
+  const isExact = (c: KnownSpeciesCandidate) =>
+    Number(c.commonName.toLowerCase() === typed || c.scientificName.toLowerCase() === typed);
+  ranked.sort((a, b) => isExact(b.candidate) - isExact(a.candidate) || b.rank - a.rank || a.index - b.index);
   return ranked.slice(0, results).map((r) => r.candidate);
 }
 

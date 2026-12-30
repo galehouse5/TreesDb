@@ -41,8 +41,9 @@
 import type { Metadata } from "next";
 import { canOpenTrip } from "../access";
 import { cookies } from "next/headers";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getTrip, listImportSites, listStates, type ImportSite } from "@/db/queries/import-drafts.sql";
+import { getTrip, listImportSites, listPublishedForTrip, listStates, type ImportSite } from "@/db/queries/import-drafts.sql";
 import { listAllSiteTreesForTrip, type TreeRecord } from "@/db/queries/import-trees.sql";
 import { listImportPhotosForTrip, type ImportPhoto } from "@/db/queries/import-photos.sql";
 import { toFormalName } from "@/lib/import-wizard";
@@ -50,7 +51,10 @@ import { formatDateMMDDYYYY, formatDistanceField, isSpecifiedFormat } from "@/co
 import { Portlet, ReportRow, ReportTable } from "@/components/details/report-table";
 import { readUnitsPreference } from "@/lib/units/cookie";
 import type { Units } from "@/lib/units/format";
-import { parseId } from "@/lib/request-params";
+import { firstParam, parseId } from "@/lib/request-params";
+import { matchPublished } from "@/lib/published-links";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Import - View - TreesDb",
@@ -59,6 +63,7 @@ export const metadata: Metadata = {
 
 interface ViewPageProps {
   params: Promise<{ tripId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 /** Legacy `DisplayTemplates/PhotoGalleryModel.cshtml`: the thumbnails, shown only when there are any. */
@@ -83,13 +88,25 @@ function PhotoStrip({ photos }: { photos: ImportPhoto[] }) {
   );
 }
 
-function TreeCard({ tree, units, photos }: { tree: TreeRecord; units: Units; photos: ImportPhoto[] }) {
+/** To the public page this entry was published to. */
+function PublicLink({ href, children }: { href: string; children: string }) {
+  return (
+    <Link href={href} className="text-sm text-link hover:underline">
+      {children}
+    </Link>
+  );
+}
+
+function TreeCard({ tree, units, photos, publicId }: { tree: TreeRecord; units: Units; photos: ImportPhoto[]; publicId?: number }) {
   const heightSpecified = isSpecifiedFormat(tree.heightInputFormat);
   const girthSpecified = isSpecifiedFormat(tree.girthInputFormat);
   const crownSpreadSpecified = isSpecifiedFormat(tree.crownSpreadInputFormat);
 
   return (
-    <Portlet heading={tree.scientificName || "(Unidentified)"}>
+    <Portlet
+      heading={tree.scientificName || "(Unidentified)"}
+      tabNav={publicId ? <PublicLink href={`/trees/${publicId}`}>View this tree</PublicLink> : undefined}
+    >
       <ReportTable>
         <ReportRow label="Common name">{tree.commonName}</ReportRow>
         {heightSpecified ? (
@@ -113,15 +130,21 @@ function SiteCard({
   stateLabel,
   units,
   photos,
+  published,
 }: {
   site: ImportSite;
   trees: TreeRecord[];
   stateLabel: string;
   units: Units;
   photos: ImportPhoto[];
+  published: ReturnType<typeof matchPublished>;
 }) {
+  const publicSiteId = published.sites.get(site.id);
   return (
-    <Portlet heading={site.name || "(unnamed site)"}>
+    <Portlet
+      heading={site.name || "(unnamed site)"}
+      tabNav={publicSiteId ? <PublicLink href={`/sites/${publicSiteId}`}>View this site</PublicLink> : undefined}
+    >
       <div className="space-y-4">
         <ReportTable>
           <ReportRow label="State">{stateLabel}</ReportRow>
@@ -131,7 +154,13 @@ function SiteCard({
         <PhotoStrip photos={photos.filter((p) => p.importSiteId === site.id)} />
         <div className="space-y-3">
           {trees.map((tree) => (
-            <TreeCard key={tree.id} tree={tree} units={units} photos={photos.filter((p) => p.importTreeId === tree.id)} />
+            <TreeCard
+              key={tree.id}
+              tree={tree}
+              units={units}
+              photos={photos.filter((p) => p.importTreeId === tree.id)}
+              publicId={published.trees.get(tree.id)}
+            />
           ))}
         </div>
       </div>
@@ -139,7 +168,7 @@ function SiteCard({
   );
 }
 
-export default async function ImportViewPage({ params }: ViewPageProps) {
+export default async function ImportViewPage({ params, searchParams }: ViewPageProps) {
   const { tripId: tripIdParam } = await params;
   // The layout shows the "Unauthorized" message.
   if (!(await canOpenTrip(tripIdParam))) return null;
@@ -159,6 +188,12 @@ export default async function ImportViewPage({ params }: ViewPageProps) {
   ]);
   if (!trip) notFound();
 
+  const justFinished = trip.isImported && firstParam((await searchParams).finished) === "1";
+  const { visits, measurements } = trip.isImported
+    ? await listPublishedForTrip(tripId)
+    : { visits: [], measurements: [] };
+  const published = matchPublished(sites, visits, sites.flatMap((site) => treesBySite[site.id] ?? []), measurements);
+
   const units = readUnitsPreference(await cookies());
   const stateById = new Map(states.map((s) => [s.id, s]));
 
@@ -174,6 +209,12 @@ export default async function ImportViewPage({ params }: ViewPageProps) {
     // card-header-strip idiom (docs/design/BRAND.md) ONLY within this page's
     // own subtree, leaving Portlet's other callers untouched.
     <div className="mx-auto w-full max-w-2xl flex-1 space-y-4 p-4 [&_.portlet-header]:border-primary/20 [&_.portlet-header]:bg-primary/5 [&_.portlet-header_h4]:text-primary">
+      {justFinished ? (
+        <p role="status" className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm">
+          <strong className="font-medium text-primary">Trip imported.</strong> Its sites and trees are now public. If you
+          spot a mistake, use Revise below.
+        </p>
+      ) : null}
       <Portlet heading={trip.name || "(untitled trip)"}>
         <ReportTable>
           <ReportRow label="Date">{trip.date ? formatDateMMDDYYYY(trip.date) : ""}</ReportRow>
@@ -195,9 +236,18 @@ export default async function ImportViewPage({ params }: ViewPageProps) {
             stateLabel={stateLabel}
             units={units}
             photos={photos}
+            published={published}
           />
         );
       })}
+      <div className="flex flex-wrap justify-between gap-3">
+        <Link href="/import" className={cn(buttonVariants({ variant: "outline" }))}>
+          All imports
+        </Link>
+        <Link href={`/import/${tripId}/trip`} className={cn(buttonVariants({ variant: "outline" }))}>
+          {trip.isImported ? "Revise" : "Continue"}
+        </Link>
+      </div>
     </div>
   );
 }

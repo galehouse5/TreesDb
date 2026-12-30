@@ -31,7 +31,7 @@ import { auth } from "@/auth";
 import { asAppSession } from "@/auth.config";
 import { listTripsForUser, type TripSummary } from "@/db/queries/import-drafts.sql";
 import { describeTripStarted } from "@/lib/import-history";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatDateMMDDYYYY } from "@/components/details/legacy-format";
@@ -108,7 +108,7 @@ function TripTable({ trips, now }: { trips: TripSummary[]; now: Date }) {
                     </>
                   ) : (
                     <Link
-                      href={`/import/${trip.id}/trip`}
+                      href={`/import/${trip.id}`}
                       className={cn(buttonVariants({ variant: "default", size: "sm" }))}
                     >
                       Continue

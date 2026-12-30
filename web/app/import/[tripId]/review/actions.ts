@@ -91,10 +91,7 @@ export async function finishAction(formData: FormData): Promise<void> {
     redirect(`/import/${tripId}/review?error=${encodeURIComponent(message)}`);
   }
 
-  // ImportController.cs:387 `RedirectToAction(MVC.Import.History())`.
-  // History's tables now live on the import index (app/import/page.tsx --
-  // /import/history is just a permanent redirect there), so land the user
-  // on /import directly, where the freshly finished trip tops the
-  // "Finished imports" table.
-  redirect(`/import`);
+  // Legacy went to History (ImportController.cs:387). This goes to the finished
+  // trip instead, which says it worked and links to the public pages.
+  redirect(`/import/${tripId}/view?finished=1`);
 }

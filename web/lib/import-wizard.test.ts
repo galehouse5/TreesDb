@@ -221,6 +221,18 @@ describe("values the database can't store are errors, not failures", () => {
     expect(buildTripStep(valid).errors).toEqual([]);
   });
 
+  it("rejects a date in the future, but not today anywhere", () => {
+    const now = new Date("2026-06-15T12:00:00Z");
+    const messages = (date: string) => buildTripStep({ ...valid, date }, now).errors.map((e) => e.field);
+    expect(messages("2026-06-16")).toEqual([]);
+    expect(messages("2026-06-17")).toEqual(["date"]);
+  });
+
+  it("rejects two people in one box instead of dropping the second", () => {
+    const { errors } = buildTripStep({ ...valid, firstMeasurer: "Doe, Jane and Smith, Bob" });
+    expect(errors).toEqual([{ field: "firstMeasurer", message: expect.stringContaining("one person per box") }]);
+  });
+
   it("limits each measurer name to 50 characters", () => {
     const at = (n: number) => buildTripStep({ ...valid, secondMeasurer: `${"a".repeat(n)}, Jane` }).errors.map((e) => e.field);
     expect(at(50)).toEqual([]);

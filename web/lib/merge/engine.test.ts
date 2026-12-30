@@ -8,7 +8,7 @@
 import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { speciesHash } from "../species-hash";
-import { finishTrip } from "./engine";
+import { finishTrip, previewMerges } from "./engine";
 import { createTestDb, insertCountry, insertState, pgliteSqlTag } from "../../db/queries/test-helpers";
 import type { SqlTag } from "../../db/queries/sql-tag";
 import { CoordinatesFormat } from "./types";
@@ -288,6 +288,8 @@ describe("finishTrip", () => {
       height: 82, // grew since the last visit
     });
 
+    const preview = await previewMerges(trip2, sql);
+
     const result = await finishTrip(trip2, sql);
     expect(result).toEqual({
       sitesInserted: 0,
@@ -307,6 +309,10 @@ describe("finishTrip", () => {
     `;
     // Headline height comes from the LAST (trip2's) measurement.
     expect(tree!.height).toBeCloseTo(82, 3);
+
+    // Review's preview named the rows Finish then used.
+    expect([...preview.sites]).toEqual([[site2, site!.id]]);
+    expect([...preview.trees.values()]).toEqual([tree!.id]);
 
     const measurementCount = await sql<{ n: number }>`
       select count(*)::int as n from tree_measurements where tree_id = ${tree!.id}

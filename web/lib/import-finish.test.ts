@@ -86,7 +86,7 @@ function baseTreeStepInput(overrides: Partial<TreeStepInput> = {}): TreeStepInpu
     age: "",
     height: "80'",
     heightMeasurementMethod: TreeHeightMeasurementMethod.NotSpecified,
-    girth: "200'",
+    girth: "20'",
     combinedGirthNumberOfTrunks: "",
     crownSpread: "60'",
     elevation: "",
@@ -366,7 +366,7 @@ describe("treeRecordToStepInput", () => {
       height: 80,
       heightInputFormat: DistanceFormat.Default,
       heightMeasurementMethod: TreeHeightMeasurementMethod.NotSpecified,
-      girth: 200,
+      girth: 20,
       girthInputFormat: DistanceFormat.Default,
       combinedGirthNumberOfTrunks: null,
       crownSpread: 60,
@@ -383,7 +383,7 @@ describe("treeRecordToStepInput", () => {
     });
     expect(step.age).toBe("42");
     expect(step.height).toBe("80'");
-    expect(step.girth).toBe("200'");
+    expect(step.girth).toBe("20'");
     expect(step.crownSpread).toBe("60'");
     expect(step.elevation).toBe("500 ft");
     expect(step.coordinates).toBe("40.00000, -083.00000");
@@ -556,7 +556,7 @@ async function insertImportTree(
       overrides.commonName ?? "White Oak",
       overrides.scientificName ?? "Quercus alba",
       overrides.height ?? 80,
-      overrides.girth ?? 200,
+      overrides.girth ?? 20,
       overrides.crownSpread ?? 60,
     ],
   );
@@ -699,7 +699,7 @@ describe("finish-time integration (real PGlite schema)", () => {
     expect(treesAfter).toHaveLength(1);
     expect(treesAfter[0]!.common_name).toBe("White Oak");
     expect(treesAfter[0]!.height).toBeCloseTo(80, 3);
-    expect(treesAfter[0]!.girth).toBeCloseTo(200, 3);
+    expect(treesAfter[0]!.girth).toBeCloseTo(20, 3);
 
     const measurementsAfter = await sql<{ id: number }>`
       select id from tree_measurements where tree_id = ${treesAfter[0]!.id}

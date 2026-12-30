@@ -45,7 +45,7 @@ import { useEffect, useRef, useState } from "react";
 import { XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatLatitude, formatLongitude, type CoordinateFormat } from "@/lib/geo/coordinates";
-import { CoordinatesFormat, parseCoordinates } from "@/lib/units/parse-coordinates";
+import { COORDINATES_FORMAT_ERROR, CoordinatesFormat, parseCoordinates } from "@/lib/units/parse-coordinates";
 import type { Map as MapLibreMap, Marker as MapLibreMarker } from "maplibre-gl";
 
 // Same continental-US-ish placeholder viewport as map-view.tsx.
@@ -65,6 +65,10 @@ export interface CoordinatePickerProps {
   /** Fallback starting viewport when the target field is empty -- e.g. the
    * parent site's coordinates on the Trees step (legacy tier 2). */
   initialView?: { lat: number; lng: number; zoom?: number } | null;
+  /** Next fallback: show this area, "west,south,east,north". */
+  initialBounds?: string;
+  /** Or the area of the option chosen in this select (its `data-bounds`). */
+  boundsSelectId?: string;
 }
 
 /**
@@ -74,6 +78,14 @@ export interface CoordinatePickerProps {
  * a keystroke -- a plain `input.value = x` assignment does NOT notify React
  * because React patches the native value setter to track its own state.
  */
+/** "west,south,east,north" (stateBoundsText). Alaska crosses the date line, so its east runs past 180. */
+function parseBounds(text: string | undefined): [number, number, number, number] | null {
+  const parts = (text ?? "").split(",").map(Number);
+  if (parts.length !== 4 || parts.some((n) => !Number.isFinite(n))) return null;
+  const [west, south, east, north] = parts;
+  return [west, south, east < west ? east + 360 : east, north];
+}
+
 function writeInputValue(input: HTMLInputElement, value: string): void {
   const nativeSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value")?.set;
   if (nativeSetter) {
@@ -110,13 +122,13 @@ function outputFormatFor(text: string): CoordinateFormat {
   }
 }
 
-export function CoordinatePicker({ targetInputId, label = "Pick on map", initialView }: CoordinatePickerProps) {
+export function CoordinatePicker({ targetInputId, label = "Pick on map", initialView, initialBounds, boundsSelectId }: CoordinatePickerProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const markerRef = useRef<MapLibreMarker | null>(null);
   /** Viewport + pre-placed pin computed by open() for the NEXT map init. */
-  const seedRef = useRef<{ center: [number, number]; zoom: number; pin: { lat: number; lng: number } | null }>({
+  const seedRef = useRef<{ center: [number, number]; zoom: number; pin: { lat: number; lng: number } | null; bounds?: [number, number, number, number] | null }>({
     center: INITIAL_CENTER,
     zoom: INITIAL_ZOOM,
     pin: null,
@@ -215,8 +227,9 @@ export function CoordinatePicker({ targetInputId, label = "Pick on map", initial
             },
           ],
         },
-        center: seed.center,
-        zoom: seed.zoom,
+        ...(seed.bounds
+          ? { bounds: seed.bounds, fitBoundsOptions: { padding: 16 } }
+          : { center: seed.center, zoom: seed.zoom }),
         minZoom: 0,
         maxZoom: 19,
       });
@@ -318,7 +331,10 @@ export function CoordinatePicker({ targetInputId, label = "Pick on map", initial
       setPicked(null);
       setCoordText("");
     } else {
-      seedRef.current = { center: INITIAL_CENTER, zoom: INITIAL_ZOOM, pin: null };
+      const select = boundsSelectId ? document.getElementById(boundsSelectId) : null;
+      const chosen = select instanceof HTMLSelectElement ? select.selectedOptions[0]?.dataset.bounds : undefined;
+      const bounds = parseBounds(chosen ?? initialBounds);
+      seedRef.current = { center: INITIAL_CENTER, zoom: INITIAL_ZOOM, pin: null, bounds };
       setPicked(null);
       setCoordText("");
     }
@@ -338,7 +354,7 @@ export function CoordinatePicker({ targetInputId, label = "Pick on map", initial
     if (picked && coordText === format(picked)) return; // unchanged echo
     const typed = parseBothAxes(coordText);
     if (!typed) {
-      setTypedError("Use dd mm ss.s, dd mm.mmm, or dd.ddddd - e.g. 41 29.959, -81 41.662");
+      setTypedError(COORDINATES_FORMAT_ERROR);
       return;
     }
     setTypedError(null);
@@ -417,7 +433,7 @@ export function CoordinatePicker({ targetInputId, label = "Pick on map", initial
               relative` (.maplibregl-map) onto its container, which turns
               inset offsets into a zero-height box. */}
           <div ref={containerRef} className="h-full w-full" aria-label="Coordinate picker map" />
-          <div className="pointer-events-none absolute inset-x-0 top-2 flex justify-center px-2">
+          <div className="pointer-events-none absolute inset-x-0 top-12 flex justify-center px-2 sm:top-2">
             <p className="rounded-full bg-card/90 px-3 py-1 text-center text-xs text-foreground shadow-sm">
               {lowZoom && picked === null
                 ? "Zoom in before picking - at this zoom a single click spans a wide area."

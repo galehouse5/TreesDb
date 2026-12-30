@@ -22,7 +22,8 @@ import { SECTION_HEADER_CLASS, SECTION_TITLE_CLASS } from "@/components/import/w
 import { PhotoGallery } from "@/components/import/photo-gallery";
 import { cn } from "@/lib/utils";
 import { listImportPhotosForTrip } from "@/db/queries/import-photos.sql";
-import { listImportSites } from "@/db/queries/import-drafts.sql";
+import { listImportSites, listStates } from "@/db/queries/import-drafts.sql";
+import { stateBoundsText } from "@/lib/import-sites";
 import {
   initializeTreesForTrip,
   listAllSiteTreesForTrip,
@@ -92,6 +93,7 @@ export default async function TreesStepPage({ params, searchParams }: TreesStepP
   await initializeTreesForTrip(tripId, new Date());
 
   const sites = await listImportSites(tripId);
+  const states = await listStates();
   const treesBySite = await listAllSiteTreesForTrip(tripId);
   const photos = await listImportPhotosForTrip(tripId);
   const photosForTree = (treeId: number) => photos.filter((p) => p.importTreeId === treeId);
@@ -127,6 +129,10 @@ export default async function TreesStepPage({ params, searchParams }: TreesStepP
 
   return (
     <div className="space-y-4">
+      {/* Enter presses a form's first submit button in page order, and other
+          trees' Remove buttons join this form from above it. This one comes
+          first, so Enter is a plain save. */}
+      {openFormId ? <button type="submit" form={openFormId} hidden tabIndex={-1} aria-hidden="true" /> : null}
       <Card className="overflow-hidden py-0 gap-0">
         <CardHeader className="bg-primary/5 py-4">
           <CardTitle className="flex items-center gap-2 text-primary">
@@ -140,6 +146,7 @@ export default async function TreesStepPage({ params, searchParams }: TreesStepP
       {sites.map((site) => {
         const trees = treesBySite[site.id] ?? [];
         const siteView = siteViewFor(site);
+        const siteState = states.find((s) => s.id === site.stateId);
         return (
           <Card key={site.id}>
             <CardHeader className={SECTION_HEADER_CLASS}>
@@ -158,6 +165,7 @@ export default async function TreesStepPage({ params, searchParams }: TreesStepP
                     opened={editIdRaw !== undefined}
                     errorKey={redisplay ? firstParam(sp.state) : undefined}
                     siteView={siteView}
+                    stateBounds={siteState ? stateBoundsText(siteState) : undefined}
                   >
                     <PhotoGallery
                       tripId={tripId}

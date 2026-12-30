@@ -27,6 +27,7 @@
  *     is therefore exactly "has Import role AND is the trip's creator",
  *     with no admin bypass, reproduced verbatim in `assertTripEditable`.
  */
+import type { PublishedMeasurement, PublishedVisit } from "@/lib/published-links";
 import type { SqlTag } from "./sql-tag";
 import { defaultSql, withTransaction } from "./sql-tag";
 import { CoordinatesFormat } from "../../lib/units/parse-coordinates";
@@ -841,4 +842,26 @@ export async function removeTrip(
     await syncSpecies(trx); // D-019
     return orphanedPhotoIds;
   });
+}
+
+/** What a finished trip published, in the order it was written (lib/published-links.ts). */
+export async function listPublishedForTrip(
+  tripId: number,
+  sql: SqlTag = defaultSql(),
+): Promise<{ visits: PublishedVisit[]; measurements: PublishedMeasurement[] }> {
+  const visits = await sql<{ site_id: number; name: string; state_id: number }>`
+    select site_id, name, state_id from site_visits where importing_trip_id = ${tripId} order by id asc
+  `;
+  const measurements = await sql<{ tree_id: number; height: number; girth: number; crown_spread: number }>`
+    select tree_id, height, girth, crown_spread from tree_measurements where importing_trip_id = ${tripId} order by id asc
+  `;
+  return {
+    visits: visits.map((v) => ({ siteId: v.site_id, name: v.name, stateId: v.state_id })),
+    measurements: measurements.map((m) => ({
+      treeId: m.tree_id,
+      height: m.height,
+      girth: m.girth,
+      crownSpread: m.crown_spread,
+    })),
+  };
 }

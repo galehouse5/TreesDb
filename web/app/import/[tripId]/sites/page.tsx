@@ -42,13 +42,14 @@ import {
   type ImportSite,
   type ImportStateOption,
 } from "@/db/queries/import-drafts.sql";
-import {
+import { stateBoundsText,
   buildSiteStep,
   siteToStepInput,
   type SiteStepFieldError,
   type SiteStepFieldName,
   type SiteStepInput,
 } from "@/lib/import-sites";
+import { COORDINATE_EXAMPLES } from "@/lib/units/parse-coordinates";
 import { addSiteAction, continueSitesAction, removeSiteAction, saveSiteAction } from "./actions";
 import { firstParam } from "@/lib/request-params";
 
@@ -342,8 +343,7 @@ function SiteEditCard({
               Coordinates
             </label>
             <p className="text-xs text-muted-foreground">
-              Optional - calculated from tree locations if left blank. E.g. 41 29.959, -81 41.662 or 41.49932,
-              -81.69437 or 41 29 57, -81 41 39.
+              Optional - calculated from tree locations if left blank. E.g. {COORDINATE_EXAMPLES}. A Google Maps link works too.
             </p>
             <div className="flex gap-2">
               <Input
@@ -352,7 +352,7 @@ function SiteEditCard({
                 defaultValue={values.coordinates}
                 aria-invalid={!!errorFor(errors, "coordinates")}
               />
-              <CoordinatePicker targetInputId={coordinatesInputId} />
+              <CoordinatePicker targetInputId={coordinatesInputId} boundsSelectId={`stateId-${site.id}`} />
             </div>
             {errors
               .filter((e) => e.field === "coordinates")
@@ -377,7 +377,7 @@ function SiteEditCard({
               >
                 <option value="">None selected</option>
                 {states.map((s) => (
-                  <option key={s.id} value={s.id}>
+                  <option key={s.id} value={s.id} data-bounds={stateBoundsText(s)}>
                     {stateLabel(s)}
                   </option>
                 ))}
