@@ -433,8 +433,8 @@ export function CoordinatePicker({ targetInputId, label = "Pick on map", initial
               relative` (.maplibregl-map) onto its container, which turns
               inset offsets into a zero-height box. */}
           <div ref={containerRef} className="h-full w-full" aria-label="Coordinate picker map" />
-          <div className="pointer-events-none absolute inset-x-0 top-12 flex justify-center px-2 sm:top-2">
-            <p className="rounded-full bg-card/90 px-3 py-1 text-center text-xs text-foreground shadow-sm">
+          <div className="pointer-events-none absolute top-12 right-14 left-2 flex sm:inset-x-0 sm:top-2 sm:justify-center sm:px-2">
+            <p className="rounded-2xl bg-card/90 px-3 py-1 sm:text-center text-xs text-foreground shadow-sm">
               {lowZoom && picked === null
                 ? "Zoom in before picking - at this zoom a single click spans a wide area."
                 : "Click the map or drag the pin to set the location."}
@@ -447,7 +447,7 @@ export function CoordinatePicker({ targetInputId, label = "Pick on map", initial
         </div>
         <div className="shrink-0 border-t border-border bg-card p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex min-w-0 flex-1 items-center gap-2">
+            <div className="flex w-full min-w-0 sm:w-auto sm:flex-1 items-center gap-2">
               <label htmlFor={`${targetInputId}-picker-text`} className="shrink-0 text-sm text-muted-foreground">
                 Coordinates
               </label>
@@ -466,7 +466,7 @@ export function CoordinatePicker({ targetInputId, label = "Pick on map", initial
                 }}
                 aria-invalid={typedError ? true : undefined}
                 aria-describedby={typedError ? `${targetInputId}-picker-error` : undefined}
-                className="h-8 w-full min-w-0 max-w-64 rounded-md border border-input bg-transparent px-2 text-sm tabular-nums focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+                className="h-8 w-full min-w-0 sm:max-w-64 rounded-md border border-input bg-transparent px-2 text-sm tabular-nums focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
               />
             </div>
             <Button type="button" size="sm" disabled={!picked} onClick={useLocation}>
