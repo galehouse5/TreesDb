@@ -43,21 +43,31 @@ export async function createTestDb(): Promise<PGlite> {
   return db;
 }
 
-export function pgliteSqlTag(db: PGlite): SqlTag {
-  const tag = (async <T,>(
-    strings: TemplateStringsArray,
-    ...values: unknown[]
-  ): Promise<T[]> => {
+type Queryable = Pick<PGlite, "query">;
+
+function queryTag(db: Queryable, rewrite: (text: string) => string = (text) => text): SqlTag {
+  return (async <T,>(strings: TemplateStringsArray, ...values: unknown[]): Promise<T[]> => {
     let text = strings[0] ?? "";
     for (let i = 0; i < values.length; i++) {
       text += `$${i + 1}` + (strings[i + 1] ?? "");
     }
-    const result = await db.query<T>(text, values as unknown[]);
+    const result = await db.query<T>(rewrite(text), values as unknown[]);
     return result.rows;
   }) as SqlTag;
-  // No `.begin` -- withTransaction() falls back to running work untransacted
-  // against this shim, which is fine for PGlite's single-instance tests.
+}
+
+/**
+ * `begin` runs a real transaction, as in production: an error rolls the work
+ * back, and a query sent to `db` instead of the transaction waits forever.
+ */
+function databaseTag(db: PGlite, rewrite?: (text: string) => string): SqlTag {
+  const tag = queryTag(db, rewrite);
+  tag.begin = <T,>(work: (trx: SqlTag) => Promise<T>) => db.transaction((tx) => work(queryTag(tx as unknown as Queryable, rewrite))) as Promise<T>;
   return tag;
+}
+
+export function pgliteSqlTag(db: PGlite): SqlTag {
+  return databaseTag(db);
 }
 
 /**
@@ -88,19 +98,7 @@ export function pgliteSqlTag(db: PGlite): SqlTag {
  * production data, which is the authoritative check for that case anyway.
  */
 export function pgliteSqlTagAsciiOnly(db: PGlite): SqlTag {
-  const tag = (async <T,>(
-    strings: TemplateStringsArray,
-    ...values: unknown[]
-  ): Promise<T[]> => {
-    let text = strings[0] ?? "";
-    for (let i = 0; i < values.length; i++) {
-      text += `$${i + 1}` + (strings[i + 1] ?? "");
-    }
-    text = text.replace(/convert_to\(([^,]+),\s*'(?:LATIN1|WIN1252)'\)/g, "$1");
-    const result = await db.query<T>(text, values as unknown[]);
-    return result.rows;
-  }) as SqlTag;
-  return tag;
+  return databaseTag(db, (text) => text.replace(/convert_to\(([^,]+),\s*'(?:LATIN1|WIN1252)'\)/g, "$1"));
 }
 
 // ---------------------------------------------------------------------------

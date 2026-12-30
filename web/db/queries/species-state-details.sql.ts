@@ -129,6 +129,14 @@ export async function resolveSpeciesSlug(slug: string, sql: SqlTag = defaultSql(
   return match ? { scientificName: match.scientific_name, commonName: match.common_name } : null;
 }
 
+/** Today's slug for a species' retired name (D-019), or null if `slug` isn't one. */
+export async function renamedSpeciesSlug(slug: string, sql: SqlTag = defaultSql()): Promise<string | null> {
+  const retired = await sql<{ scientific_name: string; common_name: string; slug: string }>`
+    select y.scientific_name, y.common_name, s.slug from species_synonyms y join species s on s.id = y.species_id
+  `;
+  return retired.find((r) => speciesSlug(r.scientific_name, r.common_name) === slug)?.slug ?? null;
+}
+
 // ---------------------------------------------------------------------------
 // Header maxima (global / state-scoped / site-scoped)
 // ---------------------------------------------------------------------------

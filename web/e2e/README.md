@@ -1,3 +1,11 @@
+# Browser tests
+
+- `smoke.e2e.ts` imports a small trip, checks the public pages and export, and
+  removes it. CI runs it on every push, on a production build with an almost
+  empty database (`seed.sql`).
+- `walkthrough.e2e.ts` and `legacy-error-trees.e2e.ts` need the migrated data.
+  They skip themselves where it's missing, including in CI.
+
 # P3-10 Playwright wizard walkthrough
 
 Doc 05 §P3-10 / doc 07 §8 last paragraph: a scripted browser run that enters a

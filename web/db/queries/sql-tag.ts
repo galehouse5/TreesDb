@@ -27,7 +27,7 @@ export type SqlTag = (<T = unknown>(
   strings: TemplateStringsArray,
   ...values: unknown[]
 ) => Promise<T[]>) & {
-  /** Present on the real postgres.js client; absent on the PGlite test shim. */
+  /** Starts a transaction. Absent inside one. */
   begin?: <T>(cb: (trx: SqlTag) => Promise<T>) => Promise<T>;
 };
 
@@ -36,12 +36,7 @@ export function defaultSql(): SqlTag {
   return getSql() as unknown as SqlTag;
 }
 
-/**
- * Runs `work` inside a transaction when `sql` is the real postgres.js client
- * (which has `.begin`), or plain (untransacted) against the PGlite test shim
- * otherwise -- PGlite is a single embedded instance with no concurrent
- * writers in tests, so atomicity is not observable there regardless.
- */
+/** Runs `work` in a transaction, or in the current one when `sql` is already a transaction. */
 export async function withTransaction<T>(
   sql: SqlTag,
   work: (trx: SqlTag) => Promise<T>,

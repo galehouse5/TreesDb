@@ -47,9 +47,3 @@ export async function stateExists(id: number, sql: SqlTag = defaultSql()): Promi
   `;
   return rows.length > 0;
 }
-
-/** Positive int32 ids only, matching the pages' own guard. */
-export function parseDetailId(raw: string): number | null {
-  const id = Number(raw);
-  return Number.isInteger(id) && id > 0 && id <= 2147483647 ? id : null;
-}

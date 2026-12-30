@@ -100,6 +100,32 @@ runners. The table dumps stay on the runner and are deleted at the end.
   serves stragglers on cached DNS, read-only).
 - HSTS + HTTP→HTTPS on Vercel (default).
 
+## Backups and rollback
+
+Before the switch:
+
+1. Create a Neon branch of the production database named `before-cutover`. It is
+   a full copy to go back to. Neon's point-in-time restore also covers recent
+   changes, but only for the plan's history window: check its length first.
+2. Take a dump that doesn't depend on Neon, and store it somewhere private (it
+   holds emails and password hashes):
+   `pg_dump "$DATABASE_URL_UNPOOLED" --format=custom --no-owner --file=treesdb.dump`
+3. Restore that dump into an empty local database and compare row counts. A
+   backup counts only once it has been restored.
+4. Photos aren't in the database. Keep the legacy photo container until P4-05.
+
+If something goes wrong:
+
+| Problem | What to do | What is lost |
+|---|---|---|
+| A bad release | Vercel: promote the previous production deployment | Nothing. If the release came with a migration, first check that the older code works with the new schema |
+| Damaged or deleted data | Restore a Neon branch from just before the damage, check it, then point the app at it | Changes made since that moment |
+| The new site isn't usable | Point DNS back to the legacy App Service and turn its imports back on | Trips imported into the new app since the switch: nothing copies them back, so export them first and re-enter them |
+
+The last row gets more expensive with every new trip, so decide on it within the
+first days. While legacy is still the live site, a delta sync can also refill the
+new database from it (P4-02).
+
 ## P4-04 Post-cutover
 
 - Production smoke: parity `exports` + `markers` categories against

@@ -4,11 +4,12 @@
 // (see db/queries/exists.sql.ts).
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { parseDetailId, treeExists } from "@/db/queries/exists.sql";
+import { treeExists } from "@/db/queries/exists.sql";
+import { parseId } from "@/lib/request-params";
 
 export default async function TreeLayout({ children, params }: { children: ReactNode; params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const treeId = parseDetailId(id);
+  const treeId = parseId(id);
   if (treeId === null || !(await treeExists(treeId))) notFound();
   return children;
 }

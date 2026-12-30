@@ -1,6 +1,6 @@
 import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { parseDetailId, siteExists, stateExists, treeExists } from "./exists.sql";
+import { siteExists, stateExists, treeExists } from "./exists.sql";
 import type { SqlTag } from "./sql-tag";
 import { createTestDb, insertCountry, insertSite, insertState, insertTree, pgliteSqlTag } from "./test-helpers";
 
@@ -34,14 +34,5 @@ describe("detail-page existence checks", () => {
     expect(await treeExists(treeId + 1000, sql)).toBe(false);
     expect(await siteExists(siteId + 1000, sql)).toBe(false);
     expect(await stateExists(stateId + 1000, sql)).toBe(false);
-  });
-
-  it("accepts only positive int32 ids", () => {
-    expect(parseDetailId("42")).toBe(42);
-    expect(parseDetailId("0")).toBeNull();
-    expect(parseDetailId("-1")).toBeNull();
-    expect(parseDetailId("1.5")).toBeNull();
-    expect(parseDetailId("abc")).toBeNull();
-    expect(parseDetailId("99999999999")).toBeNull();
   });
 });

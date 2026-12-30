@@ -4,11 +4,12 @@
 // (see db/queries/exists.sql.ts).
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { parseDetailId, stateExists } from "@/db/queries/exists.sql";
+import { stateExists } from "@/db/queries/exists.sql";
+import { parseId } from "@/lib/request-params";
 
 export default async function StateLayout({ children, params }: { children: ReactNode; params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const stateId = parseDetailId(id);
+  const stateId = parseId(id);
   if (stateId === null || !(await stateExists(stateId))) notFound();
   return children;
 }

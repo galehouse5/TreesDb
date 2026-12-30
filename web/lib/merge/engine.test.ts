@@ -178,6 +178,28 @@ describe("finishTrip", () => {
     return insertState(db, countryId);
   }
 
+  it("leaves nothing behind when it fails partway", async () => {
+    const stateId = await freshState();
+    const tripId = await insertImportTrip(db, { date: "2020-06-15" });
+    await insertImportTripMeasurer(db, tripId, "Alice", "Anderson");
+    const importSiteId = await insertImportSite(db, tripId, stateId, { latitude: 40, longitude: -83 });
+    await insertImportTree(db, importSiteId, { commonName: "White Oak", scientificName: "Quercus alba", height: 80 });
+    const failing: SqlTag = Object.assign(((...args: Parameters<SqlTag>) => sql(...args)) as SqlTag, {
+      begin: <T,>(work: (trx: SqlTag) => Promise<T>) =>
+        sql.begin!((trx) =>
+          work(((strings, ...values) => {
+            if (strings[0]!.includes("update import_trips set imported")) throw new Error("connection lost");
+            return trx(strings, ...values);
+          }) as SqlTag),
+        ),
+    });
+
+    await expect(finishTrip(tripId, failing)).rejects.toThrow("connection lost");
+    expect(await sql`select id from sites where state_id = ${stateId}`).toEqual([]);
+
+    expect((await finishTrip(tripId, sql)).sitesInserted).toBe(1);
+  });
+
   it("fresh import inserts a new site, tree, and measurement with computed headline + species hash", async () => {
     const stateId = await freshState();
     const tripId = await insertImportTrip(db, { date: "2020-06-15" });

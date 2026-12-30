@@ -484,3 +484,15 @@ made in this plan; the executor appends from D-016 onward.
 - Security headers: no framing by other sites, no content-type guessing, limited
   referrer, and geolocation only for this site. No full content security policy
   yet.
+
+## D-037: Links to renamed species, tests with real transactions, CI browser test
+
+- Date / phase: 2026-12-29, after Phase 4.
+- A species page under a retired name (`species_synonyms`, D-019) redirects to
+  the current name. Links that were limited to one site or state open the whole
+  species page.
+- Database tests run `withTransaction` as a real transaction, so they can check
+  that a failed import leaves nothing behind.
+- CI imports, finds and removes a trip in a browser, on a production build with
+  an almost empty database (`web/e2e/smoke.e2e.ts`).
+- Backup and rollback steps are in `06-phase4-cutover.md`.

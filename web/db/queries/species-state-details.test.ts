@@ -8,6 +8,7 @@ import {
   recordedTreesForSpeciesInSite,
   RECORDED_SITES_SORT_KEYS,
   RECORDED_STATES_SORT_KEYS,
+  renamedSpeciesSlug,
   resolveSpeciesSlug,
   siteSpeciesMaxima,
   sitesForState,
@@ -52,6 +53,13 @@ describe("species-state-details.sql", () => {
 
   afterAll(async () => {
     await db.close();
+  });
+
+  it("renamedSpeciesSlug finds the current page for a retired name", async () => {
+    await sql`insert into species (scientific_name, common_name, slug) values ('Carya tomentosa', 'Mockernut Hickory', 'carya-tomentosa--mockernut-hickory')`;
+    await sql`insert into species_synonyms (scientific_name, common_name, species_id) select 'Carya alba', 'Mockernut Hickory', id from species where slug = 'carya-tomentosa--mockernut-hickory'`;
+    expect(await renamedSpeciesSlug("carya-alba--mockernut-hickory", sql)).toBe("carya-tomentosa--mockernut-hickory");
+    expect(await renamedSpeciesSlug("no-such-species--nope", sql)).toBeNull();
   });
 
   describe("resolveSpeciesSlug", () => {

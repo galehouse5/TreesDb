@@ -30,6 +30,8 @@ test.describe("import wizard walkthrough (oracle trip 906)", () => {
     const sql = openTestSql();
     let plan: OracleTripPlan;
     try {
+      const oracle = await sql`select 1 from import_trips where id = ${ORACLE_TRIP_ID}`;
+      test.skip(oracle.length === 0, `trip ${ORACLE_TRIP_ID} is not in this database`);
       plan = await loadOracleTrip(sql, ORACLE_TRIP_ID);
 
       // Sanity on the oracle plan itself -- fail fast with a clear message
