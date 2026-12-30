@@ -1,6 +1,6 @@
 import { ResponseCookies } from "next/dist/compiled/@edge-runtime/cookies";
 import { describe, expect, it } from "vitest";
-import { isSessionTokenCookie, makeSessionCookiesSessionOnly } from "./session-persistence";
+import { makeSetCookieHeadersSessionOnly, isSessionTokenCookie, makeSessionCookiesSessionOnly } from "./session-persistence";
 
 function store(): ResponseCookies {
   return new ResponseCookies(new Headers());
@@ -41,5 +41,26 @@ describe("session persistence", () => {
     s.set({ name: "authjs.session-token", value: "", expires: new Date(0) });
     s.set({ name: "__Secure-authjs.session-token", value: "jwt", maxAge: 0 });
     expect(makeSessionCookiesSessionOnly(s)).toBe(0);
+  });
+});
+
+describe("makeSetCookieHeadersSessionOnly", () => {
+  it("drops the expiry of session tokens only", () => {
+    const headers = new Headers();
+    headers.append("set-cookie", "authjs.session-token=abc; Path=/; Expires=Fri, 01 Jan 2027 00:00:00 GMT; HttpOnly");
+    headers.append("set-cookie", "__Secure-authjs.session-token.1=def; Max-Age=600; Secure");
+    headers.append("set-cookie", "units=feet; Max-Age=600");
+    makeSetCookieHeadersSessionOnly(headers);
+    expect(headers.getSetCookie()).toEqual([
+      "authjs.session-token=abc; Path=/; HttpOnly",
+      "__Secure-authjs.session-token.1=def; Secure",
+      "units=feet; Max-Age=600",
+    ]);
+  });
+
+  it("leaves a sign-out alone", () => {
+    const headers = new Headers({ "set-cookie": "authjs.session-token=; Max-Age=0; Path=/" });
+    makeSetCookieHeadersSessionOnly(headers);
+    expect(headers.getSetCookie()).toEqual(["authjs.session-token=; Max-Age=0; Path=/"]);
   });
 });

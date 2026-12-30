@@ -64,3 +64,22 @@ export function makeSessionCookiesSessionOnly(store: CookieStoreLike): number {
   }
   return changed;
 }
+
+/**
+ * The same for a response's own Set-Cookie headers, whichever kind of response
+ * it is. Leaves cookies that are being deleted (empty value) alone.
+ */
+export function makeSetCookieHeadersSessionOnly(headers: Headers): void {
+  const cookies = headers.getSetCookie();
+  if (!cookies.some((cookie) => isSessionTokenCookie(cookie.split("=", 1)[0]))) return;
+  headers.delete("set-cookie");
+  for (const cookie of cookies) {
+    const [pair, ...attributes] = cookie.split(";");
+    const [name, value] = pair.split("=", 2);
+    const kept =
+      isSessionTokenCookie(name) && value !== ""
+        ? attributes.filter((a) => !/^\s*(expires|max-age)\s*=/i.test(a))
+        : attributes;
+    headers.append("set-cookie", [pair, ...kept].join(";"));
+  }
+}

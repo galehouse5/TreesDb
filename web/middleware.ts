@@ -96,7 +96,7 @@ import NextAuth from "next-auth";
 import { NextResponse, type NextFetchEvent, type NextMiddleware, type NextRequest } from "next/server";
 import { authConfig, asAppSession } from "./auth.config";
 import { legacyRedirect } from "./lib/legacy-redirects";
-import { makeSessionCookiesSessionOnly, SESSION_ONLY_MARKER } from "./lib/session-persistence";
+import { makeSetCookieHeadersSessionOnly, SESSION_ONLY_MARKER } from "./lib/session-persistence";
 
 const { auth } = NextAuth(authConfig);
 
@@ -140,9 +140,9 @@ async function keepSessionOnly(
   pending: ReturnType<NextMiddleware>,
 ): Promise<Awaited<ReturnType<NextMiddleware>>> {
   const res = await pending;
-  if (res instanceof NextResponse && req.cookies.has(SESSION_ONLY_MARKER)) {
-    makeSessionCookiesSessionOnly(res.cookies);
-  }
+  // Not `instanceof NextResponse`: on production builds Auth.js returns a plain
+  // Response, and the cookie went out with its 7-day expiry.
+  if (res && req.cookies.has(SESSION_ONLY_MARKER)) makeSetCookieHeadersSessionOnly(res.headers);
   return res;
 }
 
