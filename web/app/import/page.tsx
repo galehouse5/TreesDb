@@ -89,8 +89,9 @@ function TripTable({ trips, now }: { trips: TripSummary[]; now: Date }) {
                   <span className="text-sm text-muted-foreground">&mdash;</span>
                 )}
               </TableCell>
-              <TableCell>
-                <div className="flex flex-wrap justify-end gap-2">
+              {/* These links are full-size buttons, so without the extra tap area TableCell adds. */}
+              <TableCell className="[&_a]:my-0 [&_a]:py-0">
+                <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:justify-end [&_button]:w-full">
                   {trip.isImported ? (
                     <>
                       <Link
@@ -158,6 +159,7 @@ export default async function ImportIndexPage() {
 
   return (
     <div className="mx-auto w-full max-w-4xl flex-1 space-y-6 p-4">
+      <h1 className="text-xl font-semibold">Import</h1>
       {/* Active work first: unfinished drafts (whose Continue button is the
           likeliest action on this page), then the start card -- demoted to
           outline when drafts exist, same emphasis rule as the pre-
@@ -171,7 +173,7 @@ export default async function ImportIndexPage() {
 
       <Card>
         <CardHeader className="border-b bg-primary/5 py-3">
-          <CardTitle className="flex items-center gap-2 text-primary">
+          <CardTitle as="h2" className="flex items-center gap-2 text-primary">
             <CarIcon className="size-4 text-primary/70" aria-hidden />
             Start a new trip
           </CardTitle>

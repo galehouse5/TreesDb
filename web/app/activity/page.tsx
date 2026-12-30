@@ -97,8 +97,8 @@ export default async function ActivityPage() {
               <TableRow className="border-none hover:bg-transparent">
                 <TableHead className="rounded-tl-md bg-primary text-primary-foreground">Date</TableHead>
                 <TableHead className="bg-primary text-primary-foreground">Site</TableHead>
-                <TableHead className="bg-primary text-primary-foreground">County</TableHead>
-                <TableHead className="bg-primary text-primary-foreground">State</TableHead>
+                <TableHead className="hidden bg-primary text-primary-foreground sm:table-cell">County</TableHead>
+                <TableHead className="hidden bg-primary text-primary-foreground sm:table-cell">State</TableHead>
                 <TableHead className="rounded-tr-md bg-primary text-primary-foreground">Measurers</TableHead>
               </TableRow>
             </TableHeader>
@@ -108,13 +108,17 @@ export default async function ActivityPage() {
                   <TableCell>
                     <DateBadge>{formatMDY(trip.visited)}</DateBadge>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="whitespace-normal">
                     <Link href={`/sites/${trip.siteId}`} className="text-link hover:underline">
                       {trip.siteName}
                     </Link>
+                    {/* On phones, in place of the County and State columns. */}
+                    <span className="block text-xs text-muted-foreground sm:hidden">
+                      {[trip.county, trip.stateName].filter(Boolean).join(", ")}
+                    </span>
                   </TableCell>
-                  <TableCell>{trip.county}</TableCell>
-                  <TableCell>
+                  <TableCell className="hidden sm:table-cell">{trip.county}</TableCell>
+                  <TableCell className="hidden sm:table-cell">
                     <Link href={`/states/${trip.stateId}`} className="text-link hover:underline">
                       {trip.stateName}
                     </Link>

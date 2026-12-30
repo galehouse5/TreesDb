@@ -135,7 +135,7 @@ export default async function TreesStepPage({ params, searchParams }: TreesStepP
       {openFormId ? <button type="submit" form={openFormId} hidden tabIndex={-1} aria-hidden="true" /> : null}
       <Card className="overflow-hidden py-0 gap-0">
         <CardHeader className="bg-primary/5 py-4">
-          <CardTitle className="flex items-center gap-2 text-primary">
+          <CardTitle as="h1" className="flex items-center gap-2 text-primary">
             <TreePineIcon className="size-4 text-primary/70" aria-hidden />
             Enter trees
           </CardTitle>
@@ -150,7 +150,7 @@ export default async function TreesStepPage({ params, searchParams }: TreesStepP
         return (
           <Card key={site.id}>
             <CardHeader className={SECTION_HEADER_CLASS}>
-              <CardTitle className={SECTION_TITLE_CLASS}>{site.name || "(unnamed site)"}</CardTitle>
+              <CardTitle as="h2" className={SECTION_TITLE_CLASS}>{site.name || "(unnamed site)"}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4 pt-4">
               {trees.map((tree) =>
@@ -178,7 +178,7 @@ export default async function TreesStepPage({ params, searchParams }: TreesStepP
                 ) : (
                   <div key={tree.id} className="rounded-lg border bg-card p-3 shadow-sm">
                     <div className="flex items-center justify-between gap-2">
-                      <h4 className="font-medium">{treeSummaryLabel(tree)}</h4>
+                      <h3 className="font-medium">{treeSummaryLabel(tree)}</h3>
                       <Link
                         href={`/import/${tripId}/trees?edit=${tree.id}`}
                         data-save-intent={`saveAndEdit:${tree.id}`}

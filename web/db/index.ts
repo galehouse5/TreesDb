@@ -18,7 +18,14 @@ export function getSql(): ReturnType<typeof postgres> {
     throw new Error("DATABASE_URL is not set (see web/.env.example)");
   }
   if (!_sql) {
-    _sql = postgres(url, { max: 1, prepare: false });
+    _sql = postgres(url, {
+      // One server handles several requests at once, and pages run their queries
+      // in parallel. With a single connection they all wait in line.
+      max: 5,
+      idle_timeout: 20,
+      connect_timeout: 10,
+      prepare: false, // Neon's pooled address doesn't keep prepared statements
+    });
   }
   return _sql;
 }

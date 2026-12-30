@@ -54,10 +54,10 @@ function trunkFieldError(
   return errors?.find((e) => e.field === field)?.message;
 }
 
-function ErrorText({ message }: { message: string | undefined }) {
+function ErrorText({ id, message }: { id?: string; message: string | undefined }) {
   if (!message) return null;
   return (
-    <p role="alert" className="text-xs text-destructive">
+    <p id={id} role="alert" className="text-xs text-destructive">
       {message}
     </p>
   );
@@ -194,8 +194,8 @@ export function TreeForm({
             <label htmlFor={`height-${tree.id}`} className="text-sm font-medium">
               Height <span className="text-muted-foreground">(e.g. 100&apos;, 12&apos; 6&apos;&apos;, 30.48 m)</span>
             </label>
-            <Input id={`height-${tree.id}`} name="height" defaultValue={input.height} aria-invalid={!!(fieldError(requiredErrors, "height") ?? fieldError(optionalErrors, "height"))} />
-            <ErrorText message={fieldError(requiredErrors, "height") ?? fieldError(optionalErrors, "height")} />
+            <Input id={`height-${tree.id}`} name="height" defaultValue={input.height} aria-invalid={!!(fieldError(requiredErrors, "height") ?? fieldError(optionalErrors, "height"))} aria-describedby="height-error" />
+            <ErrorText id="height-error" message={fieldError(requiredErrors, "height") ?? fieldError(optionalErrors, "height")} />
           </div>
           <div className="space-y-1">
             <label htmlFor={`heightMeasurementMethod-${tree.id}`} className="text-sm font-medium">
@@ -222,8 +222,8 @@ export function TreeForm({
               {isMulti ? "Combined girth" : "Girth"}{" "}
               <span className="text-muted-foreground">(e.g. 8&apos; 6&apos;&apos;, 2.59 m)</span>
             </label>
-            <Input id={`girth-${tree.id}`} name="girth" defaultValue={input.girth} aria-invalid={!!(fieldError(requiredErrors, "girth") ?? fieldError(optionalErrors, "girth"))} />
-            <ErrorText message={fieldError(requiredErrors, "girth") ?? fieldError(optionalErrors, "girth")} />
+            <Input id={`girth-${tree.id}`} name="girth" defaultValue={input.girth} aria-invalid={!!(fieldError(requiredErrors, "girth") ?? fieldError(optionalErrors, "girth"))} aria-describedby="girth-error" />
+            <ErrorText id="girth-error" message={fieldError(requiredErrors, "girth") ?? fieldError(optionalErrors, "girth")} />
           </div>
           {isMulti ? (
             <div className="space-y-1">
@@ -235,8 +235,9 @@ export function TreeForm({
                 name="combinedGirthNumberOfTrunks"
                 defaultValue={input.combinedGirthNumberOfTrunks}
                 aria-invalid={!!fieldError(requiredErrors, "combinedGirthNumberOfTrunks")}
+                aria-describedby="combinedGirthNumberOfTrunks-error"
               />
-              <ErrorText message={fieldError(requiredErrors, "combinedGirthNumberOfTrunks")} />
+              <ErrorText id="combinedGirthNumberOfTrunks-error" message={fieldError(requiredErrors, "combinedGirthNumberOfTrunks")} />
             </div>
           ) : null}
         </div>
@@ -246,15 +247,15 @@ export function TreeForm({
             <label htmlFor={`crownSpread-${tree.id}`} className="text-sm font-medium">
               Crown spread <span className="text-muted-foreground">(e.g. 60&apos;, 18.3 m)</span>
             </label>
-            <Input id={`crownSpread-${tree.id}`} name="crownSpread" defaultValue={input.crownSpread} aria-invalid={!!(fieldError(requiredErrors, "crownSpread") ?? fieldError(optionalErrors, "crownSpread"))} />
-            <ErrorText message={fieldError(requiredErrors, "crownSpread") ?? fieldError(optionalErrors, "crownSpread")} />
+            <Input id={`crownSpread-${tree.id}`} name="crownSpread" defaultValue={input.crownSpread} aria-invalid={!!(fieldError(requiredErrors, "crownSpread") ?? fieldError(optionalErrors, "crownSpread"))} aria-describedby="crownSpread-error" />
+            <ErrorText id="crownSpread-error" message={fieldError(requiredErrors, "crownSpread") ?? fieldError(optionalErrors, "crownSpread")} />
           </div>
           <div className="space-y-1">
             <label htmlFor={`elevation-${tree.id}`} className="text-sm font-medium">
               Elevation <span className="text-muted-foreground">(e.g. 1200 ft, 366 m)</span>
             </label>
-            <Input id={`elevation-${tree.id}`} name="elevation" defaultValue={input.elevation} aria-invalid={!!fieldError(requiredErrors, "elevation")} />
-            <ErrorText message={fieldError(requiredErrors, "elevation")} />
+            <Input id={`elevation-${tree.id}`} name="elevation" defaultValue={input.elevation} aria-invalid={!!fieldError(requiredErrors, "elevation")} aria-describedby="elevation-error" />
+            <ErrorText id="elevation-error" message={fieldError(requiredErrors, "elevation")} />
           </div>
         </div>
 
@@ -301,8 +302,8 @@ export function TreeForm({
           <label htmlFor={`age-${tree.id}`} className="text-sm font-medium">
             Age (years)
           </label>
-          <Input id={`age-${tree.id}`} name="age" defaultValue={input.age} aria-invalid={!!fieldError(requiredErrors, "age")} />
-          <ErrorText message={fieldError(requiredErrors, "age")} />
+          <Input id={`age-${tree.id}`} name="age" defaultValue={input.age} aria-invalid={!!fieldError(requiredErrors, "age")} aria-describedby="age-error" />
+          <ErrorText id="age-error" message={fieldError(requiredErrors, "age")} />
         </div>
 
         {isMulti ? (
@@ -317,7 +318,7 @@ export function TreeForm({
                 </option>
               ))}
             </select>
-            <ErrorText message={fieldError(requiredErrors, "formType")} />
+            <ErrorText id="formType-error" message={fieldError(requiredErrors, "formType")} />
           </div>
         ) : null}
 
@@ -347,11 +348,12 @@ export function TreeForm({
               name="coordinates"
               defaultValue={input.coordinates}
               aria-invalid={!!fieldError(requiredErrors, "coordinates") || !!fieldError(optionalErrors, "coordinates")}
+              aria-describedby="coordinates-error coordinates-warning"
             />
             <CoordinatePicker targetInputId={`coordinates-${tree.id}`} initialView={siteView} initialBounds={stateBounds} />
           </div>
-          <ErrorText message={fieldError(requiredErrors, "coordinates")} />
-          <ErrorText message={fieldError(optionalErrors, "coordinates")} />
+          <ErrorText id="coordinates-error" message={fieldError(requiredErrors, "coordinates")} />
+          <ErrorText id="coordinates-warning" message={fieldError(optionalErrors, "coordinates")} />
         </div>
 
         <div className="space-y-1">
@@ -364,8 +366,9 @@ export function TreeForm({
             defaultValue={input.generalComments}
             rows={3}
             aria-invalid={!!fieldError(requiredErrors, "generalComments")}
+            aria-describedby="generalComments-error"
           />
-          <ErrorText message={fieldError(requiredErrors, "generalComments")} />
+          <ErrorText id="generalComments-error" message={fieldError(requiredErrors, "generalComments")} />
         </div>
 
         {isMulti ? (
@@ -389,8 +392,9 @@ export function TreeForm({
                       name={`trunk_${trunk.id}_girth`}
                       defaultValue={trunkInput.girth}
                       aria-invalid={!!trunkFieldError(errors, "girth")}
+                      aria-describedby={`trunk_${trunk.id}_girth-error`}
                     />
-                    <ErrorText message={trunkFieldError(errors, "girth")} />
+                    <ErrorText id={`trunk_${trunk.id}_girth-error`} message={trunkFieldError(errors, "girth")} />
                   </div>
                   <div className="space-y-1">
                     <label htmlFor={`trunk_${trunk.id}_girthMeasurementHeight`} className="text-xs font-medium">
@@ -401,8 +405,9 @@ export function TreeForm({
                       name={`trunk_${trunk.id}_girthMeasurementHeight`}
                       defaultValue={trunkInput.girthMeasurementHeight}
                       aria-invalid={!!trunkFieldError(errors, "girthMeasurementHeight")}
+                      aria-describedby={`trunk_${trunk.id}_girthMeasurementHeight-error`}
                     />
-                    <ErrorText message={trunkFieldError(errors, "girthMeasurementHeight")} />
+                    <ErrorText id={`trunk_${trunk.id}_girthMeasurementHeight-error`} message={trunkFieldError(errors, "girthMeasurementHeight")} />
                   </div>
                   <div className="space-y-1">
                     <label htmlFor={`trunk_${trunk.id}_height`} className="text-xs font-medium">
@@ -413,8 +418,9 @@ export function TreeForm({
                       name={`trunk_${trunk.id}_height`}
                       defaultValue={trunkInput.height}
                       aria-invalid={!!trunkFieldError(errors, "height")}
+                      aria-describedby={`trunk_${trunk.id}_height-error`}
                     />
-                    <ErrorText message={trunkFieldError(errors, "height")} />
+                    <ErrorText id={`trunk_${trunk.id}_height-error`} message={trunkFieldError(errors, "height")} />
                   </div>
                   <div className="space-y-1">
                     <label htmlFor={`trunk_${trunk.id}_trunkComments`} className="text-xs font-medium">
@@ -425,8 +431,9 @@ export function TreeForm({
                       name={`trunk_${trunk.id}_trunkComments`}
                       defaultValue={trunkInput.trunkComments}
                       aria-invalid={!!trunkFieldError(errors, "trunkComments")}
+                      aria-describedby={`trunk_${trunk.id}_trunkComments-error`}
                     />
-                    <ErrorText message={trunkFieldError(errors, "trunkComments")} />
+                    <ErrorText id={`trunk_${trunk.id}_trunkComments-error`} message={trunkFieldError(errors, "trunkComments")} />
                   </div>
                   {/* Ordinal label (raw DB ids leaked before), confirm like
                       every other destructive control, and save-first: this

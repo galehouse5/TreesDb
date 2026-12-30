@@ -16,7 +16,6 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
         <h1 style={{ fontSize: "1.5rem" }}>Something went wrong</h1>
         <p>TreesDb couldn&apos;t load this page. Please try again in a moment.</p>
         {/* A full page load: the app's own navigation may be what failed. */}
-        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
         <a href="/map">Back to the map</a>
       </body>
     </html>

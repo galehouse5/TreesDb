@@ -41,7 +41,7 @@ export default async function CompletePasswordAssistancePage({
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center p-4">
         <Card>
           <CardHeader className="rounded-t-xl border-b bg-primary/5">
-            <CardTitle className="font-semibold text-primary">Password reset</CardTitle>
+            <CardTitle as="h1" className="font-semibold text-primary">Password reset</CardTitle>
             <CardDescription>Your password has been changed. You can now log in with your new password.</CardDescription>
           </CardHeader>
           <CardContent>
@@ -61,7 +61,7 @@ export default async function CompletePasswordAssistancePage({
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center p-4">
         <Card>
           <CardHeader className="rounded-t-xl border-b bg-primary/5">
-            <CardTitle className="font-semibold text-primary">Reset link invalid</CardTitle>
+            <CardTitle as="h1" className="font-semibold text-primary">Reset link invalid</CardTitle>
             <CardDescription>
               This password reset link is invalid, expired (links are valid for 1 hour), or has already been used.
             </CardDescription>
@@ -82,7 +82,7 @@ export default async function CompletePasswordAssistancePage({
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center p-4">
       <Card>
         <CardHeader className="rounded-t-xl border-b bg-primary/5">
-          <CardTitle className="font-semibold text-primary">Reset your password</CardTitle>
+          <CardTitle as="h1" className="font-semibold text-primary">Reset your password</CardTitle>
           <CardDescription>Choose a new password for your TreesDb account.</CardDescription>
         </CardHeader>
         <CardContent>

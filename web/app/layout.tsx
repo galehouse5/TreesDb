@@ -7,6 +7,7 @@ import "./globals.css";
 import { Button } from "@/components/ui/button";
 import { readUnitsPreference, UNITS_NAMES, unitsToName } from "@/lib/units/cookie";
 import { isSessionTokenCookie } from "@/lib/session-persistence";
+import { resolveSiteOrigin } from "@/lib/email/templates";
 import { SearchWidget } from "@/components/search/search-widget";
 import { NavLink } from "@/components/chrome/nav-link";
 import { SiteFooter } from "@/components/chrome/site-footer";
@@ -27,6 +28,10 @@ export const metadata: Metadata = {
   title: "TreesDb - a registry of measured trees",
   description:
     "A public registry of measured trees: browse sites, species, and champions, or view them on a map.",
+  metadataBase: new URL(resolveSiteOrigin()),
+  // Each page's own address without its sort, page and filter parameters.
+  alternates: { canonical: "./" },
+  openGraph: { siteName: "TreesDb", type: "website" },
 };
 
 // P1-01 nav: Map / Browse / Import / Account (docs/migration/03-phase1-readonly.md).

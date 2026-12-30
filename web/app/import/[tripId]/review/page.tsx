@@ -121,7 +121,7 @@ export default async function ReviewStepPage({ params, searchParams }: ReviewSte
     <div className="space-y-4">
       <Card>
         <CardHeader className={SECTION_HEADER_CLASS}>
-          <CardTitle className={cn("flex items-center gap-2", SECTION_TITLE_CLASS)}>
+          <CardTitle as="h1" className={cn("flex items-center gap-2", SECTION_TITLE_CLASS)}>
             <ClipboardCheckIcon className="size-4 text-primary/70" aria-hidden />
             {graph.trip.name || "(untitled trip)"}
           </CardTitle>
@@ -183,7 +183,7 @@ export default async function ReviewStepPage({ params, searchParams }: ReviewSte
       {requiredMessages.length > 0 ? (
         <Card className="border border-destructive/40">
           <CardHeader className="border-b border-destructive/30 bg-destructive/5 py-3">
-            <CardTitle className="text-base text-destructive">Fix these before finishing</CardTitle>
+            <CardTitle as="h2" className="text-base text-destructive">Fix these before finishing</CardTitle>
           </CardHeader>
           <CardContent className="pt-4">
             <ul className="space-y-1 text-sm text-destructive">
@@ -200,7 +200,7 @@ export default async function ReviewStepPage({ params, searchParams }: ReviewSte
       {optionalMessages.length > 0 ? (
         <Card className="border border-amber-500/40">
           <CardHeader className="border-b border-amber-500/30 bg-amber-50 py-3 dark:bg-amber-950/20">
-            <CardTitle className="text-base text-amber-700 dark:text-amber-400">
+            <CardTitle as="h2" className="text-base text-amber-700 dark:text-amber-400">
               Double check these - they won&apos;t block Finish
             </CardTitle>
           </CardHeader>
@@ -219,7 +219,7 @@ export default async function ReviewStepPage({ params, searchParams }: ReviewSte
         return (
           <Card key={site.id}>
             <CardHeader className={SECTION_HEADER_CLASS}>
-              <CardTitle className={cn("text-base", SECTION_TITLE_CLASS)}>{site.name || "(unnamed site)"}</CardTitle>
+              <CardTitle as="h2" className={cn("text-base", SECTION_TITLE_CLASS)}>{site.name || "(unnamed site)"}</CardTitle>
               <CardDescription>
                 {[site.county, state?.name].filter(Boolean).join(", ")}
                 {site.ownershipType ? ` · ${site.ownershipType}` : ""}
@@ -230,7 +230,7 @@ export default async function ReviewStepPage({ params, searchParams }: ReviewSte
               {trees.length === 0 ? <p className="text-sm text-muted-foreground">No trees recorded yet.</p> : null}
               {trees.map(({ tree, trunks }) => (
                 <div key={tree.id} className="rounded-lg border bg-card p-3 shadow-sm">
-                  <h4 className="font-medium">{tree.scientificName.trim() !== "" ? tree.scientificName : "(Unidentified)"}</h4>
+                  <h3 className="font-medium">{tree.scientificName.trim() !== "" ? tree.scientificName : "(Unidentified)"}</h3>
                   <p className="mt-0.5 text-sm text-muted-foreground">{tree.commonName || "(no common name)"}</p>
                   {matches ? <MatchLine href="/trees" publicId={matches.trees.get(tree.id)} kind="tree" /> : null}
                   <dl className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm">

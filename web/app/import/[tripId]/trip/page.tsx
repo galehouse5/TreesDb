@@ -80,7 +80,7 @@ export default async function TripStepPage({ params, searchParams }: TripStepPag
   return (
     <Card>
       <CardHeader className={SECTION_HEADER_CLASS}>
-        <CardTitle className={cn("flex items-center gap-2", SECTION_TITLE_CLASS)}>
+        <CardTitle as="h1" className={cn("flex items-center gap-2", SECTION_TITLE_CLASS)}>
           <CarIcon className="size-4 text-primary/70" aria-hidden />
           Enter trip
         </CardTitle>
@@ -100,9 +100,15 @@ export default async function TripStepPage({ params, searchParams }: TripStepPag
               <label htmlFor="name" className="text-sm font-medium">
                 Trip name
               </label>
-              <Input id="name" name="name" defaultValue={values.name} aria-invalid={!!errorFor(errors, "name")} />
+              <Input
+                id="name"
+                name="name"
+                defaultValue={values.name}
+                aria-invalid={!!errorFor(errors, "name")}
+                aria-describedby={errorFor(errors, "name") ? "name-error" : undefined}
+              />
               {errorFor(errors, "name") ? (
-                <p role="alert" className="text-xs text-destructive">
+                <p id="name-error" role="alert" className="text-xs text-destructive">
                   {errorFor(errors, "name")}
                 </p>
               ) : null}
@@ -118,9 +124,10 @@ export default async function TripStepPage({ params, searchParams }: TripStepPag
                 type="date"
                 defaultValue={values.date}
                 aria-invalid={!!errorFor(errors, "date")}
+                aria-describedby={errorFor(errors, "date") ? "date-error" : undefined}
               />
               {errorFor(errors, "date") ? (
-                <p role="alert" className="text-xs text-destructive">
+                <p id="date-error" role="alert" className="text-xs text-destructive">
                   {errorFor(errors, "date")}
                 </p>
               ) : null}
@@ -136,10 +143,11 @@ export default async function TripStepPage({ params, searchParams }: TripStepPag
               name="measurerContactInfo"
               defaultValue={values.measurerContactInfo}
               aria-invalid={!!errorFor(errors, "measurerContactInfo")}
+              aria-describedby={errorFor(errors, "measurerContactInfo") ? "measurerContactInfo-error" : undefined}
               rows={3}
             />
             {errorFor(errors, "measurerContactInfo") ? (
-              <p role="alert" className="text-xs text-destructive">
+              <p id="measurerContactInfo-error" role="alert" className="text-xs text-destructive">
                 {errorFor(errors, "measurerContactInfo")}
               </p>
             ) : null}
@@ -169,9 +177,10 @@ export default async function TripStepPage({ params, searchParams }: TripStepPag
                 placeholder="Lastname, Firstname"
                 defaultValue={values.firstMeasurer}
                 aria-invalid={!!errorFor(errors, "firstMeasurer")}
+                aria-describedby={errorFor(errors, "firstMeasurer") ? "firstMeasurer-error" : undefined}
               />
               {errorFor(errors, "firstMeasurer") ? (
-                <p role="alert" className="text-xs text-destructive">
+                <p id="firstMeasurer-error" role="alert" className="text-xs text-destructive">
                   {errorFor(errors, "firstMeasurer")}
                 </p>
               ) : null}
@@ -187,9 +196,10 @@ export default async function TripStepPage({ params, searchParams }: TripStepPag
                 placeholder="Lastname, Firstname"
                 defaultValue={values.secondMeasurer}
                 aria-invalid={!!errorFor(errors, "secondMeasurer")}
+                aria-describedby={errorFor(errors, "secondMeasurer") ? "secondMeasurer-error" : undefined}
               />
               {errorFor(errors, "secondMeasurer") ? (
-                <p role="alert" className="text-xs text-destructive">
+                <p id="secondMeasurer-error" role="alert" className="text-xs text-destructive">
                   {errorFor(errors, "secondMeasurer")}
                 </p>
               ) : null}
@@ -205,9 +215,10 @@ export default async function TripStepPage({ params, searchParams }: TripStepPag
                 placeholder="Lastname, Firstname"
                 defaultValue={values.thirdMeasurer}
                 aria-invalid={!!errorFor(errors, "thirdMeasurer")}
+                aria-describedby={errorFor(errors, "thirdMeasurer") ? "thirdMeasurer-error" : undefined}
               />
               {errorFor(errors, "thirdMeasurer") ? (
-                <p role="alert" className="text-xs text-destructive">
+                <p id="thirdMeasurer-error" role="alert" className="text-xs text-destructive">
                   {errorFor(errors, "thirdMeasurer")}
                 </p>
               ) : null}
@@ -228,9 +239,10 @@ export default async function TripStepPage({ params, searchParams }: TripStepPag
               inputMode="url"
               defaultValue={values.website}
               aria-invalid={!!errorFor(errors, "website")}
+              aria-describedby={errorFor(errors, "website") ? "website-error" : undefined}
             />
             {errorFor(errors, "website") ? (
-              <p role="alert" className="text-xs text-destructive">
+              <p id="website-error" role="alert" className="text-xs text-destructive">
                 {errorFor(errors, "website")}
               </p>
             ) : null}

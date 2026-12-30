@@ -73,6 +73,7 @@ function MapViewWithInitialView() {
 export default function MapPage() {
   return (
     <div className="relative min-h-[70vh] flex-1">
+      <h1 className="sr-only">Map of measured trees</h1>
       <Suspense
         fallback={
           <div className="absolute inset-0 flex items-center justify-center bg-muted/40">

@@ -121,7 +121,7 @@ export default async function SitesStepPage({ params, searchParams }: SitesStepP
     <div className="space-y-4">
       <Card className="overflow-hidden py-0 gap-0">
         <CardHeader className="bg-primary/5 py-4">
-          <CardTitle className="flex items-center gap-2 text-primary">
+          <CardTitle as="h1" className="flex items-center gap-2 text-primary">
             <MapPinIcon className="size-4 text-primary/70" aria-hidden />
             Enter sites
           </CardTitle>
@@ -304,7 +304,7 @@ function SiteEditCard({
   return (
     <Card>
       <CardHeader className={SECTION_HEADER_CLASS}>
-        <CardTitle className={cn("text-base", SECTION_TITLE_CLASS)}>{site.name || "New site"}</CardTitle>
+        <CardTitle as="h2" className={cn("text-base", SECTION_TITLE_CLASS)}>{site.name || "New site"}</CardTitle>
       </CardHeader>
       <CardContent className="pt-4">
         {/* The id lets page-level Add site/Continue join this form via the
@@ -330,9 +330,10 @@ function SiteEditCard({
               name="name"
               defaultValue={values.name}
               aria-invalid={!!errorFor(errors, "name")}
+              aria-describedby={errorFor(errors, "name") ? "name-error" : undefined}
             />
             {errorFor(errors, "name") ? (
-              <p role="alert" className="text-xs text-destructive">
+              <p id="name-error" role="alert" className="text-xs text-destructive">
                 {errorFor(errors, "name")}
               </p>
             ) : null}
@@ -351,13 +352,14 @@ function SiteEditCard({
                 name="coordinates"
                 defaultValue={values.coordinates}
                 aria-invalid={!!errorFor(errors, "coordinates")}
+                aria-describedby={errorFor(errors, "coordinates") ? "coordinates-error" : undefined}
               />
               <CoordinatePicker targetInputId={coordinatesInputId} boundsSelectId={`stateId-${site.id}`} />
             </div>
             {errors
               .filter((e) => e.field === "coordinates")
               .map((e, i) => (
-                <p key={i} role="alert" className="text-xs text-destructive">
+                <p key={i} id={i === 0 ? "coordinates-error" : undefined} role="alert" className="text-xs text-destructive">
                   {e.message}
                 </p>
               ))}
@@ -373,6 +375,7 @@ function SiteEditCard({
                 name="stateId"
                 defaultValue={values.stateId ?? ""}
                 aria-invalid={!!errorFor(errors, "stateId")}
+                aria-describedby={errorFor(errors, "stateId") ? "stateId-error" : undefined}
                 className={NATIVE_SELECT_CLASS_NAME}
               >
                 <option value="">None selected</option>
@@ -383,7 +386,7 @@ function SiteEditCard({
                 ))}
               </select>
               {errorFor(errors, "stateId") ? (
-                <p role="alert" className="text-xs text-destructive">
+                <p id="stateId-error" role="alert" className="text-xs text-destructive">
                   {errorFor(errors, "stateId")}
                 </p>
               ) : null}
@@ -398,9 +401,10 @@ function SiteEditCard({
                 name="county"
                 defaultValue={values.county}
                 aria-invalid={!!errorFor(errors, "county")}
+                aria-describedby={errorFor(errors, "county") ? "county-error" : undefined}
               />
               {errorFor(errors, "county") ? (
-                <p role="alert" className="text-xs text-destructive">
+                <p id="county-error" role="alert" className="text-xs text-destructive">
                   {errorFor(errors, "county")}
                 </p>
               ) : null}
@@ -416,9 +420,10 @@ function SiteEditCard({
               name="ownershipType"
               defaultValue={values.ownershipType}
               aria-invalid={!!errorFor(errors, "ownershipType")}
+              aria-describedby={errorFor(errors, "ownershipType") ? "ownershipType-error" : undefined}
             />
             {errorFor(errors, "ownershipType") ? (
-              <p role="alert" className="text-xs text-destructive">
+              <p id="ownershipType-error" role="alert" className="text-xs text-destructive">
                 {errorFor(errors, "ownershipType")}
               </p>
             ) : null}
@@ -433,10 +438,11 @@ function SiteEditCard({
               name="ownershipContactInfo"
               defaultValue={values.ownershipContactInfo}
               aria-invalid={!!errorFor(errors, "ownershipContactInfo")}
+              aria-describedby={errorFor(errors, "ownershipContactInfo") ? "ownershipContactInfo-error" : undefined}
               rows={2}
             />
             {errorFor(errors, "ownershipContactInfo") ? (
-              <p role="alert" className="text-xs text-destructive">
+              <p id="ownershipContactInfo-error" role="alert" className="text-xs text-destructive">
                 {errorFor(errors, "ownershipContactInfo")}
               </p>
             ) : null}
@@ -464,10 +470,11 @@ function SiteEditCard({
               name="comments"
               defaultValue={values.comments}
               aria-invalid={!!errorFor(errors, "comments")}
+              aria-describedby={errorFor(errors, "comments") ? "comments-error" : undefined}
               rows={3}
             />
             {errorFor(errors, "comments") ? (
-              <p role="alert" className="text-xs text-destructive">
+              <p id="comments-error" role="alert" className="text-xs text-destructive">
                 {errorFor(errors, "comments")}
               </p>
             ) : null}
