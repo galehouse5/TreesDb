@@ -59,6 +59,22 @@ function asciiSafeFilename(filename: string): string {
   return filename.replace(/[^\x20-\x7E]/g, "_");
 }
 
+const CHUNK_BYTES = 256 * 1024;
+
+/**
+ * `bytes` as a stream. Vercel refuses a response over 4.5 MB unless it is
+ * streamed, and the unfiltered exports are about 9 MB.
+ */
+function inChunks(bytes: Uint8Array): ReadableStream<Uint8Array> {
+  let sent = 0;
+  return new ReadableStream({
+    pull(controller) {
+      if (sent < bytes.length) controller.enqueue(bytes.subarray(sent, (sent += CHUNK_BYTES)));
+      if (sent >= bytes.length) controller.close();
+    },
+  });
+}
+
 /**
  * `CsvFileResult` (CsvFileResult.cs:9-28): `Content-Type: text/csv`,
  * `Content-Disposition: attachment; filename="..."` (ASP.NET's
@@ -74,7 +90,7 @@ export function csvResponse(rows: ExportTreeRow[], units: Units, filename: strin
   const csv = serializeCsv(csvHeaders(units), rows.map((row) => buildTreeCsvRow(row, units)));
   const escapedAsciiFilename = asciiSafeFilename(filename).replace(/(["\\])/g, "\\$1");
   const encodedUtf8Filename = encodeURIComponent(filename);
-  return new Response(csv, {
+  return new Response(inChunks(new TextEncoder().encode(csv)), {
     status: 200,
     headers: {
       "Content-Type": "text/csv",
