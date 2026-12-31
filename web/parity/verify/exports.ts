@@ -6,6 +6,7 @@
  */
 import type { Diff } from "../data/comparator";
 import { classifyD016SpeciesExportArtifact, isD016WhitespaceCollapseEqual, W010_WAIVER_ID } from "../data/waivers";
+import { withoutUnit } from "../../lib/export/tree-csv";
 import { makeDiff } from "./diff-helpers";
 
 /** Strips exactly one trailing newline (CRLF or LF) - doc §5.1: "strip nothing except a trailing newline." */
@@ -233,6 +234,18 @@ function rescuedBySpeciesExportAllowlist(label: string, legacyBody: string, next
   if (kind === "duplicate-variant") return isHeaderOnlyCsvBody(nextBody);
   if (kind === "clean-twin") return legacyRowsAreSubsetOfNewRows(legacyBody, nextBody);
   return false;
+}
+
+/** 0-based "Elevation", "Height", "Girth" (both units) and "Crown spread" columns. */
+const MEASUREMENT_COLUMN_INDEXES = [13, 15, 17, 18, 19];
+
+/** A legacy export as the new app writes it: measurements without unit marks, and the elevation unit in its heading (D-038). */
+export function legacyExportWithPlainNumbers(body: string): string {
+  const [header, ...data] = parseCsvRows(stripTrailingNewline(body));
+  if (!header) return body;
+  const newHeader = header.map((name) => (name === "Elevation" ? "Elevation (ft)" : name));
+  const newData = data.map((row) => row.map((cell, i) => (MEASUREMENT_COLUMN_INDEXES.includes(i) ? withoutUnit(cell) : cell)));
+  return serializeCsvRows([newHeader, ...newData]);
 }
 
 /** Extracts the `filename` token from a `Content-Disposition` header value, e.g. `attachment; filename="All Trees (Feet).csv"` -> `All Trees (Feet).csv`. Returns null when absent/unparseable. */

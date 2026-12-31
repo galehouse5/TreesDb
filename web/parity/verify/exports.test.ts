@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compareExport, extractContentDispositionFilename, stripTrailingNewline } from "./exports";
+import { compareExport, extractContentDispositionFilename, stripTrailingNewline, legacyExportWithPlainNumbers } from "./exports";
 
 describe("stripTrailingNewline", () => {
   it("strips exactly one trailing CRLF", () => {
@@ -199,5 +199,20 @@ describe("compareExport", () => {
       expect(result.diffs).toHaveLength(1);
       expect(result.diffs[0]!.waiverHint).toBeUndefined();
     });
+  });
+});
+
+describe("legacyExportWithPlainNumbers (D-038)", () => {
+  const csv = (rows: string[][]) => rows.map((r) => r.map((v) => `"${v.replace(/"/g, '""')}"`).join(",")).join("\r\n");
+  const header = Array.from({ length: 25 }, (_, i) => (i === 13 ? "Elevation" : `c${i}`));
+  const row = (cells: Record<number, string>) => Array.from({ length: 25 }, (_, i) => cells[i] ?? "");
+
+  it("drops unit marks from measurement cells only", () => {
+    const legacy = csv([header, row({ 5: "40 11.390", 13: "812.3 ft", 15: "89.0'", 17: "8.8'", 18: "105''", 20: 'says "tall", 99 ft' })]);
+    const expected = csv([
+      header.map((name) => (name === "Elevation" ? "Elevation (ft)" : name)),
+      row({ 5: "40 11.390", 13: "812.3", 15: "89.0", 17: "8.8", 18: "105", 20: 'says "tall", 99 ft' }),
+    ]);
+    expect(legacyExportWithPlainNumbers(legacy)).toBe(expected);
   });
 });

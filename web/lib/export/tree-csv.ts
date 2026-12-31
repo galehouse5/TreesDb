@@ -291,7 +291,7 @@ export function dotNetUrlEncode(value: string | null | undefined): string {
 
 // --- Headers (TreeCsvExporter.cs:37-67) -------------------------------------
 
-/** Exact legacy header strings (transcribed verbatim), 25 columns. */
+/** Legacy's 25 header strings, except that "Elevation" names its unit because the cells no longer do (D-038). */
 export function csvHeaders(units: Units): string[] {
   const abbr = unitsAbbreviation(units);
   const subAbbr = unitsSubAbbreviation(units);
@@ -309,7 +309,7 @@ export function csvHeaders(units: Units): string[] {
     "Measurement number",
     "Latitude",
     "Longitude",
-    "Elevation",
+    "Elevation (ft)",
     "Ownership type",
     `Height (${abbr})`,
     "Height measurement method",
@@ -326,6 +326,14 @@ export function csvHeaders(units: Units): string[] {
 
 // --- Row (TreeCsvExporter.cs:69-96) -----------------------------------------
 
+/**
+ * A formatted measurement without its unit, so spreadsheets read it as a number
+ * (D-038): `99.3'` -> `99.3`, `1481''` -> `1481`, `37.63 m` -> `37.63`.
+ */
+export function withoutUnit(formatted: string): string {
+  return formatted.replace(/(?:'{1,2}| (?:ft|yd|cm|m))$/, "");
+}
+
 /** Builds the 25-value row for one tree, in exact legacy column order. */
 export function buildTreeCsvRow(tree: ExportTreeRow, units: Units): string[] {
   const treeLatitudeCell = tree.latitudeSpecified
@@ -335,13 +343,13 @@ export function buildTreeCsvRow(tree: ExportTreeRow, units: Units): string[] {
     ? formatLongitude(tree.longitudeDegrees, "DegreesDecimalMinutes")
     : "";
   const elevationCell = tree.elevationSpecified
-    ? formatElevation(tree.elevationFeet, Units.Feet) // always feet, regardless of `units` (doc 01 §8)
+    ? withoutUnit(formatElevation(tree.elevationFeet, Units.Feet)) // always feet, regardless of `units` (doc 01 §8)
     : "";
-  const heightCell = tree.heightSpecified ? formatDistance(tree.heightFeet, units) : "";
-  const girthPrefixCell = tree.girthSpecified ? formatDistance(tree.girthFeet, units) : "";
-  const girthSubprefixCell = tree.girthSpecified ? distanceSubunit(tree.girthFeet, units) : "";
+  const heightCell = tree.heightSpecified ? withoutUnit(formatDistance(tree.heightFeet, units)) : "";
+  const girthPrefixCell = tree.girthSpecified ? withoutUnit(formatDistance(tree.girthFeet, units)) : "";
+  const girthSubprefixCell = tree.girthSpecified ? withoutUnit(distanceSubunit(tree.girthFeet, units)) : "";
   const crownSpreadCell = tree.crownSpreadSpecified
-    ? formatDistance(tree.crownSpreadFeet, units)
+    ? withoutUnit(formatDistance(tree.crownSpreadFeet, units))
     : "";
 
   return [

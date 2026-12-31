@@ -33,7 +33,7 @@ describe("csvHeaders", () => {
       "Measurement number",
       "Latitude",
       "Longitude",
-      "Elevation",
+      "Elevation (ft)",
       "Ownership type",
       "Height (ft)",
       "Height measurement method",
@@ -63,7 +63,7 @@ describe("csvHeaders", () => {
       "Measurement number",
       "Latitude",
       "Longitude",
-      "Elevation",
+      "Elevation (ft)",
       "Ownership type",
       "Height (m)",
       "Height measurement method",
@@ -157,13 +157,13 @@ describe("buildTreeCsvRow - golden row, Feet", () => {
       "3", // 11 Measurement number
       TREE_LAT_DDM, // 12 Latitude (duplicate of 6)
       TREE_LONG_DDM, // 13 Longitude (duplicate of 7)
-      "812.3 ft", // 14 Elevation -- always feet
+      "812.3", // 14 Elevation -- always feet
       "Private", // 15 Ownership type
-      "123.5'", // 16 Height (Feet pref; 123.456 -> 123.5')
+      "123.5", // 16 Height (Feet pref; 123.456 -> 123.5)
       "Clinometer/laser rangefinder/sine", // 17 Height measurement method
-      "123.5'", // 18 Girth (PrefixOnly)
-      "1481''", // 19 Girth (SubprefixOnly; 123.456 ft -> 1481 whole inches)
-      "200.0'", // 20 Crown spread (200 ft -> 200.0')
+      "123.5", // 18 Girth (PrefixOnly)
+      "1481", // 19 Girth (SubprefixOnly; 123.456 ft -> 1481 whole inches)
+      "200.0", // 20 Crown spread (200 ft -> 200.0)
       "Healthy specimen", // 21 Tree comments
       "John Smith, Jane Doe", // 22 Measurer(s)
       "2023-06-15", // 23 Measured
@@ -188,11 +188,18 @@ describe("buildTreeCsvRow - golden row, Feet", () => {
 describe("buildTreeCsvRow - Meters: height/girth/crown-spread convert, elevation stays feet", () => {
   it("all unit-dependent cells", () => {
     const row = buildTreeCsvRow(baseTree(), Units.Meters);
-    expect(row[13]).toBe("812.3 ft"); // Elevation: unaffected by units pref
-    expect(row[15]).toBe("37.63 m"); // Height: 123.456 ft -> 37.63 m
-    expect(row[17]).toBe("37.63 m"); // Girth PrefixOnly
-    expect(row[18]).toBe("3763 cm"); // Girth SubprefixOnly: 123.456 ft -> 3763 cm
-    expect(row[19]).toBe("60.96 m"); // Crown spread: 200 ft -> 60.96 m
+    expect(row[13]).toBe("812.3"); // Elevation: unaffected by units pref
+    expect(row[15]).toBe("37.63"); // Height: 123.456 ft -> 37.63 m
+    expect(row[17]).toBe("37.63"); // Girth PrefixOnly
+    expect(row[18]).toBe("3763"); // Girth SubprefixOnly: 123.456 ft -> 3763 cm
+    expect(row[19]).toBe("60.96"); // Crown spread: 200 ft -> 60.96 m
+  });
+});
+
+describe("buildTreeCsvRow - measurements are plain numbers in every unit (D-038)", () => {
+  it.each([Units.Default, Units.Feet, Units.Meters, Units.Yards])("units %i", (units) => {
+    const row = buildTreeCsvRow(baseTree({ elevationFeet: -12.5 }), units);
+    for (const column of [13, 15, 17, 18, 19]) expect(row[column]).toMatch(/^-?\d+(\.\d+)?$/);
   });
 });
 

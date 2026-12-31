@@ -49,7 +49,7 @@ import type { Diff } from "./data/comparator";
 import { buildReport, writeReport, type ReportSummary } from "./data/report";
 import { loadWaivers, type Waiver } from "./data/waivers";
 
-import { compareExport, type ExportArtifact } from "./verify/exports";
+import { compareExport, legacyExportWithPlainNumbers, type ExportArtifact } from "./verify/exports";
 import { compareMarkers } from "./verify/markers";
 import { compareAutocomplete, compareSearch, type AutocompleteRow, type SearchResultRow } from "./verify/search";
 import { classifyPageArtifact, comparePageJson } from "./verify/pages";
@@ -200,7 +200,7 @@ async function runExports(ctx: RunContext): Promise<RunAccumulator> {
     const legacyBody = await readSnapshotText("exports", entry.savePathBase, "csv");
     const res = await fetchNew(ctx.baseUrl, resolved.newPath, { unitsPreference: inferUnitsPreference(entry.savePathBase) });
 
-    const legacy: ExportArtifact = { body: legacyBody, contentDisposition: undefined }; // capture.ts never stored this header - see exports.ts's doc comment
+    const legacy: ExportArtifact = { body: legacyExportWithPlainNumbers(legacyBody), contentDisposition: undefined }; // capture.ts never stored this header - see exports.ts's doc comment
     const next: ExportArtifact = { body: res.body, contentDisposition: res.headers.get("content-disposition") };
     const { diffs, checksRun } = compareExport(entry.url, legacy, next);
     acc.add(diffs, checksRun);

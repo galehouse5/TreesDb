@@ -496,3 +496,14 @@ made in this plan; the executor appends from D-016 onward.
 - CI imports, finds and removes a trip in a browser, on a production build with
   an almost empty database (`web/e2e/smoke.e2e.ts`).
 - Backup and rollback steps are in `06-phase4-cutover.md`.
+
+## D-038: Exports hold plain numbers
+
+- Date / phase: 2026-12-31, after Phase 4. Chosen by the repo owner.
+- Height, girth, crown spread and elevation are exported as `99.3`, not legacy's
+  `99.3'`, so spreadsheets can sort, average and chart them. Rounding, column
+  order and file names are unchanged.
+- Units are in the headings, as before; "Elevation" becomes "Elevation (ft)".
+- Anything built around legacy's text format needs a small change.
+- The parity check applies the same change to the captured legacy files before
+  comparing, so any other difference still fails.
