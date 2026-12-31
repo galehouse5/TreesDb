@@ -86,7 +86,7 @@ function parseBounds(text: string | undefined): [number, number, number, number]
   return [west, south, east < west ? east + 360 : east, north];
 }
 
-function writeInputValue(input: HTMLInputElement, value: string): void {
+export function writeInputValue(input: HTMLInputElement, value: string): void {
   const nativeSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value")?.set;
   if (nativeSetter) {
     nativeSetter.call(input, value);
@@ -97,7 +97,7 @@ function writeInputValue(input: HTMLInputElement, value: string): void {
 }
 
 /** Both axes parsed to real values -- the seedable/committable bar. */
-function parseBothAxes(text: string): { lat: number; lng: number } | null {
+export function parseBothAxes(text: string): { lat: number; lng: number } | null {
   const parsed = parseCoordinates(text);
   const latOk =
     parsed.latitude.inputFormat !== CoordinatesFormat.Invalid &&

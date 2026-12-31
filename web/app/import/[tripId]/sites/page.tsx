@@ -27,6 +27,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { CoordinatePicker } from "@/components/import/coordinate-picker";
+import { CountyLookup } from "@/components/import/county-lookup";
 import { ConfirmSubmitButton } from "@/components/import/confirm-submit-button";
 import { FormGuard } from "@/components/import/form-guard";
 import { SubmitButton } from "@/components/import/submit-button";
@@ -402,6 +403,12 @@ function SiteEditCard({
                 defaultValue={values.county}
                 aria-invalid={!!errorFor(errors, "county")}
                 aria-describedby={errorFor(errors, "county") ? "county-error" : undefined}
+              />
+              <CountyLookup
+                coordinatesInputId={coordinatesInputId}
+                countyInputId={`county-${site.id}`}
+                savedCoordinates={values.coordinates}
+                savedCounty={values.county}
               />
               {errorFor(errors, "county") ? (
                 <p id="county-error" role="alert" className="text-xs text-destructive">

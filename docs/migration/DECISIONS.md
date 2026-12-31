@@ -507,3 +507,16 @@ made in this plan; the executor appends from D-016 onward.
 - Anything built around legacy's text format needs a small change.
 - The parity check applies the same change to the captured legacy files before
   comparing, so any other difference still fails.
+
+## D-039: County filled in from coordinates
+
+- Date / phase: 2026-12-31, after Phase 4. Chosen by the repo owner.
+- On the Sites step, a blank county is filled in when the site gets coordinates,
+  typed or picked on the map. A typed county is never replaced. Legacy had no
+  such lookup.
+- It uses the US Census Bureau's free geocoder, called from the server with only
+  the coordinates (`lib/county-lookup.ts`). When it fails, or outside the US,
+  the county is typed as before.
+- Names follow existing sites: "Hartford", "Orleans Parish", "Baltimore City".
+  It uses the 2020 counties, because newer data has planning regions in place of
+  Connecticut's counties.

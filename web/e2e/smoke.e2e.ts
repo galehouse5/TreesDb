@@ -29,6 +29,20 @@ test("a trip can be imported, found and removed", async ({ page }) => {
   await page.waitForURL(/\/sites$/);
 
   await page.locator('[name="name"]').fill(SITE);
+  // A stand-in for the lookup, so this doesn't depend on the Census service.
+  await page.route("**/api/import/county?*", (route) =>
+    route.fulfill({ json: { county: route.request().url().includes("lat=42") ? "Tompkins" : "Elsewhere" } }),
+  );
+  const county = page.locator('[name="county"]');
+  await page.locator('[name="coordinates"]').fill("41.5, -76.5");
+  await expect(county).toHaveValue("Elsewhere");
+  // Its own answer follows the coordinates; a typed one is left alone.
+  await page.locator('[name="coordinates"]').fill("42.44333, -76.5");
+  await expect(county).toHaveValue("Tompkins");
+  await county.fill("Typed by hand");
+  await page.locator('[name="coordinates"]').fill("41.5, -76.5");
+  await page.waitForTimeout(1500);
+  await expect(county).toHaveValue("Typed by hand");
   await page.locator('[name="coordinates"]').fill("42.44333, -76.5");
   await page.locator('[name="stateId"]').selectOption({ label: await stateLabel(page) });
   await page.locator('[name="county"]').fill("Tompkins");
