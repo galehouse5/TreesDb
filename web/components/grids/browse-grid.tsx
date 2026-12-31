@@ -312,7 +312,7 @@ export function BrowseGrid({
                             scroll={false}
                             prefetch={false}
                             className={cn(
-                              "flex min-h-10 items-center gap-1 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                              "flex min-h-10 items-center gap-1 py-1.5 [&_svg]:shrink-0 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                               align === "right" && "justify-end",
                             )}
                           >
