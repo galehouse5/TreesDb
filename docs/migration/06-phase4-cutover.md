@@ -95,9 +95,14 @@ runners. The table dumps stay on the runner and are deleted at the end.
 
 ## P4-03 DNS
 
-- Add `treesdb.org` (+ `www`) to the Vercel project; lower TTL a day
-  ahead; switch A/CNAME; keep the legacy App Service running (it still
-  serves stragglers on cached DNS, read-only).
+- `treesdb.org` and `www` are already on the Vercel project (the bare domain
+  redirects to `www`). Lower TTL a day ahead; switch A/CNAME; keep the legacy
+  App Service running (it still serves stragglers on cached DNS, read-only).
+- Once DNS has switched, change `NEXT_PUBLIC_SITE_URL` (production) from
+  `https://treesdb.vercel.app` to `https://www.treesdb.org` and redeploy.
+  Sign-up and password-reset emails build their links from it. Don't remove it
+  before the switch: Vercel would then supply the treesdb.org address, and the
+  links would open the legacy site.
 - HSTS + HTTP→HTTPS on Vercel (default).
 
 ## Backups and rollback
