@@ -33,7 +33,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { BrowseTabs } from "@/components/chrome/browse-tabs";
 import { cn } from "@/lib/utils";
 
@@ -77,7 +76,7 @@ export default async function ActivityPage() {
   const trips = await recentTrips(40);
 
   return (
-    <div className="mx-auto w-full max-w-6xl flex-1 space-y-6 p-4">
+    <div className="mx-auto w-full max-w-6xl flex-1 space-y-4 p-4">
       <BrowseTabs current="/activity" />
       {/*
         Legacy-parity sweep (owner request 2026-07): the standalone
@@ -87,11 +86,11 @@ export default async function ActivityPage() {
         trips" is therefore the page's h1 now, in the same card-header
         position as the other browse pages'.
       */}
-      <Card className="gap-0 overflow-hidden py-0">
-        <CardHeader className="rounded-t-xl border-b border-border bg-secondary px-4 py-2.5">
+      <div className="overflow-hidden rounded-xl border border-border bg-card">
+        <div className="border-b border-border bg-secondary px-4 py-2.5">
           <h1 className="text-base font-semibold text-secondary-foreground">Recent trips</h1>
-        </CardHeader>
-        <CardContent className="overflow-x-auto p-4">
+        </div>
+        <div className="overflow-x-auto p-4">
           <Table>
             <TableHeader>
               <TableRow className="border-none hover:bg-transparent">
@@ -128,8 +127,8 @@ export default async function ActivityPage() {
               ))}
             </TableBody>
           </Table>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
     </div>
   );

@@ -172,14 +172,14 @@ export default async function ImportIndexPage() {
       ) : null}
 
       <Card>
-        <CardHeader className="border-b bg-primary/5 py-3">
+        <CardHeader className="border-b bg-primary/5">
           <CardTitle as="h2" className="flex items-center gap-2 text-primary">
             <CarIcon className="size-4 text-primary/70" aria-hidden />
             Start a new trip
           </CardTitle>
           <CardDescription>Submit a new set of tree measurements.</CardDescription>
         </CardHeader>
-        <CardContent className="pt-4">
+        <CardContent>
           <form action={startTripAction}>
             <SubmitButton size="lg" variant={started.length > 0 ? "outline" : "default"} className="w-full">
               Start a new trip

@@ -25,14 +25,14 @@ export default async function PasswordAssistancePage({ searchParams }: PasswordA
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center p-4">
-      <Card className="overflow-hidden py-0 gap-0">
-        <CardHeader className="border-b bg-primary/5 py-4">
+      <Card>
+        <CardHeader className="border-b bg-primary/5">
           <CardTitle as="h1" className="font-semibold text-primary">Password assistance</CardTitle>
           <CardDescription>
             Enter your account email and we&rsquo;ll send you a link to reset your password.
           </CardDescription>
         </CardHeader>
-        <CardContent className="p-6">
+        <CardContent>
           {sent ? (
             <div className="space-y-3 text-sm">
               <p>

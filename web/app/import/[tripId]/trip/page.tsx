@@ -86,7 +86,7 @@ export default async function TripStepPage({ params, searchParams }: TripStepPag
         </CardTitle>
         <CardDescription>Trip details apply to every site and tree measured on this trip.</CardDescription>
       </CardHeader>
-      <CardContent className="pt-4">
+      <CardContent>
         <form action={saveTripAction} className="space-y-4">
           <FormGuard
             savedValues={JSON.stringify(values)}

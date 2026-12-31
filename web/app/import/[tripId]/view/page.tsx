@@ -208,7 +208,7 @@ export default async function ImportViewPage({ params, searchParams }: ViewPageP
     // these descendant selectors apply the wizard's green-tinted
     // card-header-strip idiom (docs/design/BRAND.md) ONLY within this page's
     // own subtree, leaving Portlet's other callers untouched.
-    <div className="mx-auto w-full max-w-2xl flex-1 space-y-4 p-4 [&_.portlet-header]:border-primary/20 [&_.portlet-header]:bg-primary/5 [&_.portlet-header_h4]:text-primary">
+    <div className="space-y-4 [&_.portlet-header]:border-primary/20 [&_.portlet-header]:bg-primary/5 [&_.portlet-header_h4]:text-primary">
       <h1 className="sr-only">Trip: {trip.name || "untitled"}</h1>
       {justFinished ? (
         <p role="status" className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm">

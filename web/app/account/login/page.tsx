@@ -115,12 +115,12 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center p-4">
-      <Card className="overflow-hidden py-0 gap-0">
-        <CardHeader className="border-b bg-primary/5 py-4">
+      <Card>
+        <CardHeader className="border-b bg-primary/5">
           <CardTitle as="h1" className="font-semibold text-primary">Log in</CardTitle>
           <CardDescription>Enter your TreesDb account email and password.</CardDescription>
         </CardHeader>
-        <CardContent className="p-6">
+        <CardContent>
           {previewTestLogin && (
             <form action={loginAsPreviewTester} className="mb-6 rounded-md border border-dashed border-primary/40 bg-primary/5 p-4 text-sm">
               <p className="mb-3 text-muted-foreground">

@@ -56,3 +56,10 @@
 .maplibregl-ctrl-group button:hover {
   background-color: var(--secondary);
 }
+
+/* On a narrow map the attribution is as wide as the map and covers the scale. */
+@media (max-width: 639px) {
+  .maplibregl-ctrl-bottom-left {
+    bottom: 34px;
+  }
+}

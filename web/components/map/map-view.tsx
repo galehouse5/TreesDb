@@ -643,7 +643,7 @@ export default function MapView({ initialView }: { initialView?: MapInitialView 
       <div
         role="group"
         aria-label="Map type"
-        className="absolute bottom-14 right-2 flex sm:bottom-8 gap-0.5 rounded-full border border-border bg-card/95 p-0.5 shadow-sm"
+        className="absolute bottom-14 right-2 flex sm:bottom-11 gap-0.5 rounded-full border border-border bg-card/95 p-0.5 shadow-sm"
       >
         {BASEMAPS.map((b) => (
           <button

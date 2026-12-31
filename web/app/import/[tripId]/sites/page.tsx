@@ -307,7 +307,7 @@ function SiteEditCard({
       <CardHeader className={SECTION_HEADER_CLASS}>
         <CardTitle as="h2" className={cn("text-base", SECTION_TITLE_CLASS)}>{site.name || "New site"}</CardTitle>
       </CardHeader>
-      <CardContent className="pt-4">
+      <CardContent>
         {/* The id lets page-level Add site/Continue join this form via the
             `form` attribute and save-then-act instead of discarding typed
             fields (UX audit 2026-07 P0). */}

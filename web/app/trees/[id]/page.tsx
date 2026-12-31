@@ -228,7 +228,7 @@ export default async function TreeDetailsPage({ params }: TreeDetailsPageProps) 
           <TreeIndexNotes />
         </Portlet>
 
-        <div className="space-y-4">
+        <div className="space-y-6">
         <Portlet heading="Location">
           <div id="LocationSummary">
             <ReportTable>

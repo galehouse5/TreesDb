@@ -156,7 +156,7 @@ export function TreeForm({
         <input type="hidden" name="trunkIds" value={trunks.map((t) => t.id).join(",")} />
 
         <div className="space-y-1">
-          <span className="text-sm font-medium">Tree type</span>
+          <span className="block text-sm font-medium">Tree type</span>
           <div className="flex gap-4 text-sm">
             <label className="flex items-center gap-1.5">
               <input
@@ -189,7 +189,7 @@ export function TreeForm({
           scientificNameError={fieldError(requiredErrors, "scientificName")}
         />
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1">
             <label htmlFor={`height-${tree.id}`} className="text-sm font-medium">
               Height <span className="text-muted-foreground">(e.g. 100&apos;, 12&apos; 6&apos;&apos;, 30.48 m)</span>
@@ -216,7 +216,7 @@ export function TreeForm({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1">
             <label htmlFor={`girth-${tree.id}`} className="text-sm font-medium">
               {isMulti ? "Combined girth" : "Girth"}{" "}
@@ -242,7 +242,7 @@ export function TreeForm({
           ) : null}
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1">
             <label htmlFor={`crownSpread-${tree.id}`} className="text-sm font-medium">
               Crown spread <span className="text-muted-foreground">(e.g. 60&apos;, 18.3 m)</span>
@@ -259,7 +259,7 @@ export function TreeForm({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="space-y-1">
             <label htmlFor={`status-${tree.id}`} className="text-sm font-medium">
               Status
@@ -372,7 +372,7 @@ export function TreeForm({
         </div>
 
         {isMulti ? (
-          <div className="space-y-2 rounded-r-md border-l-4 border-primary/30 bg-muted/30 p-3">
+          <div className="space-y-3 rounded-r-md border-l-4 border-primary/30 bg-muted/30 p-3">
             <h5 className="text-sm font-medium text-primary">Trunks</h5>
             {trunks.length === 0 ? <p className="text-sm text-muted-foreground">No trunks added yet.</p> : null}
             {trunks.map((trunk, trunkIndex) => {
@@ -381,7 +381,7 @@ export function TreeForm({
               return (
                 <div
                   key={trunk.id}
-                  className="grid grid-cols-1 gap-2 border-t border-border/70 pt-2 first:border-t-0 first:pt-0 sm:grid-cols-2 lg:grid-cols-4"
+                  className="grid grid-cols-1 gap-3 border-t border-border/70 pt-3 first:border-t-0 first:pt-0 sm:grid-cols-2 lg:grid-cols-4"
                 >
                   <div className="space-y-1">
                     <label htmlFor={`trunk_${trunk.id}_girth`} className="text-xs font-medium">

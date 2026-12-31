@@ -131,7 +131,7 @@ export default async function ReviewStepPage({ params, searchParams }: ReviewSte
               : "Review the trip below, then finish to merge it in."}
           </CardDescription>
         </CardHeader>
-        <CardContent className="pt-4">
+        <CardContent>
           <ul className="divide-y divide-border/60 text-sm">
             <li className="flex flex-wrap items-center justify-between gap-2 py-1.5">
               <span className="text-muted-foreground">Date</span>
@@ -182,10 +182,10 @@ export default async function ReviewStepPage({ params, searchParams }: ReviewSte
 
       {requiredMessages.length > 0 ? (
         <Card className="border border-destructive/40">
-          <CardHeader className="border-b border-destructive/30 bg-destructive/5 py-3">
+          <CardHeader className="border-b border-destructive/30 bg-destructive/5">
             <CardTitle as="h2" className="text-base text-destructive">Fix these before finishing</CardTitle>
           </CardHeader>
-          <CardContent className="pt-4">
+          <CardContent>
             <ul className="space-y-1 text-sm text-destructive">
               {requiredMessages.map((message, i) => (
                 <li key={i} role="alert">
@@ -199,12 +199,12 @@ export default async function ReviewStepPage({ params, searchParams }: ReviewSte
 
       {optionalMessages.length > 0 ? (
         <Card className="border border-amber-500/40">
-          <CardHeader className="border-b border-amber-500/30 bg-amber-50 py-3 dark:bg-amber-950/20">
+          <CardHeader className="border-b border-amber-500/30 bg-amber-50 dark:bg-amber-950/20">
             <CardTitle as="h2" className="text-base text-amber-700 dark:text-amber-400">
               Double check these - they won&apos;t block Finish
             </CardTitle>
           </CardHeader>
-          <CardContent className="pt-4">
+          <CardContent>
             <ul className="space-y-1 text-sm text-amber-700 dark:text-amber-400">
               {optionalMessages.map((message, i) => (
                 <li key={i}>{message}</li>
@@ -226,7 +226,7 @@ export default async function ReviewStepPage({ params, searchParams }: ReviewSte
               </CardDescription>
               {matches ? <MatchLine href="/sites" publicId={matches.sites.get(site.id)} kind="site" /> : null}
             </CardHeader>
-            <CardContent className="space-y-3 pt-4">
+            <CardContent className="space-y-3">
               {trees.length === 0 ? <p className="text-sm text-muted-foreground">No trees recorded yet.</p> : null}
               {trees.map(({ tree, trunks }) => (
                 <div key={tree.id} className="rounded-lg border bg-card p-3 shadow-sm">

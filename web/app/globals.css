@@ -137,6 +137,10 @@
   html {
     @apply font-sans;
   }
+  /* As inline text, a label ignores the space-y-* gap to its field. */
+  label {
+    @apply block;
+  }
 }
 
 /* Empty report-row values (e.g. `""` with no NullDisplayText override) render

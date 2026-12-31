@@ -60,14 +60,14 @@ export default async function SearchPage({
                 key={`${r.category}-${r.url}`}
                 data-category={r.category}
                 className={cn(
-                  "search-result flex flex-wrap items-center justify-between gap-x-4 border-l-[3px] px-4 text-sm",
+                  "search-result flex flex-wrap items-center justify-between gap-x-4 border-l-[3px] px-4 py-1.5 text-sm",
                   CATEGORY_ACCENT[r.category],
                 )}
               >
                 <Link
                   href={r.url}
                   prefetch={false}
-                  className={cn("py-3 font-medium text-link hover:underline", r.category === "species" && "italic")}
+                  className={cn("py-1.5 font-medium text-link hover:underline", r.category === "species" && "italic")}
                 >
                   {r.subject}
                 </Link>

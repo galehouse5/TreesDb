@@ -66,14 +66,14 @@ export function PhotoGallery(props: PhotoGalleryProps) {
                     aria-label="Caption"
                     className="h-8"
                   />
-                  <SubmitButton variant="outline" size="sm">
+                  <SubmitButton variant="outline">
                     Save
                   </SubmitButton>
                 </PhotoForm>
                 <PhotoForm action={removeImportPhotoAction}>
                   <HiddenContext {...props} />
                   <input type="hidden" name="referenceId" value={photo.referenceId} />
-                  <ConfirmSubmitButton variant="destructive" size="sm" message="Remove this photo?">
+                  <ConfirmSubmitButton variant="destructive" message="Remove this photo?">
                     Remove
                   </ConfirmSubmitButton>
                 </PhotoForm>
@@ -95,7 +95,7 @@ export function PhotoGallery(props: PhotoGalleryProps) {
           required
           className="max-w-full text-sm file:mr-3 file:rounded-md file:border file:border-input file:bg-background file:px-3 file:py-1 file:text-sm"
         />
-        <SubmitButton variant="outline" size="sm">
+        <SubmitButton variant="outline">
           Add photo
         </SubmitButton>
         <p className="w-full text-xs text-muted-foreground">

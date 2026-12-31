@@ -228,7 +228,7 @@ export default async function SiteDetailsPage({ params, searchParams }: SiteDeta
           <RuckerIndexNotes />
         </Portlet>
 
-        <div className="space-y-4">
+        <div className="space-y-6">
         <Portlet heading="Location">
           <div id="LocationSummary">
             <ReportTable>

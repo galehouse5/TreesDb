@@ -29,7 +29,7 @@ export default async function VerifyEmailPage({ params }: VerifyEmailPageProps) 
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center p-4">
       <Card>
-        <CardHeader className="rounded-t-xl border-b bg-primary/5">
+        <CardHeader className="border-b bg-primary/5">
           <CardTitle as="h1" className={cn("font-semibold", result.success ? "text-primary" : "text-destructive")}>
             {result.success ? "Email confirmed" : "Confirmation failed"}
           </CardTitle>

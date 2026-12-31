@@ -225,7 +225,7 @@ export function BrowseGrid({
   const previousPage = Math.min(pageIndex, pageCount) - 1;
 
   return (
-    <div ref={rootRef} className="dataTablesGrid scroll-mt-4 space-y-3">
+    <div ref={rootRef} className="dataTablesGrid scroll-mt-4 space-y-4">
       {filterableColumns.length > 0 && (
         <form
           onSubmit={(e) => {
@@ -251,11 +251,11 @@ export function BrowseGrid({
               />
             </div>
           ))}
-          <Button type="submit" size="sm" variant="default" className="self-end">
+          <Button type="submit" variant="default" className="self-end">
             Filter
           </Button>
           {Object.values(appliedFilters).some(Boolean) && (
-            <Button type="button" size="sm" variant="ghost" className="self-end" onClick={() => applyFilters({})}>
+            <Button type="button" variant="ghost" className="self-end" onClick={() => applyFilters({})}>
               Clear
             </Button>
           )}
@@ -351,7 +351,7 @@ export function BrowseGrid({
                       "[&_a]:text-link [&_a]:hover:underline",
                       cellIndex === 0 && "sticky left-0 z-10 [&_span.tabular-nums]:text-left",
                       // On phones the pinned column would otherwise cover the values.
-                      cellIndex === 0 && "max-sm:max-w-34 max-sm:whitespace-normal max-sm:[overflow-wrap:anywhere]",
+                      cellIndex === 0 && "max-sm:max-w-34 max-sm:min-w-28 max-sm:whitespace-normal max-sm:[overflow-wrap:break-word]",
                       // Sticky cells need an OPAQUE backdrop (the row
                       // scrolls beneath them), but plain bg-muted read
                       // visibly darker than the row's bg-muted/40 --

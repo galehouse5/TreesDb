@@ -398,7 +398,7 @@ export function CoordinatePicker({ targetInputId, label = "Pick on map", initial
 
   return (
     <>
-      <Button type="button" variant="outline" size="sm" onClick={open}>
+      <Button type="button" variant="outline" onClick={open}>
         {label}
       </Button>
       <dialog
@@ -469,7 +469,7 @@ export function CoordinatePicker({ targetInputId, label = "Pick on map", initial
                 className="h-8 w-full min-w-0 sm:max-w-64 rounded-md border border-input bg-transparent px-2 text-sm tabular-nums focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
               />
             </div>
-            <Button type="button" size="sm" disabled={!picked} onClick={useLocation}>
+            <Button type="button" disabled={!picked} onClick={useLocation}>
               Use this location
             </Button>
           </div>

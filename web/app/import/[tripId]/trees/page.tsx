@@ -152,7 +152,7 @@ export default async function TreesStepPage({ params, searchParams }: TreesStepP
             <CardHeader className={SECTION_HEADER_CLASS}>
               <CardTitle as="h2" className={SECTION_TITLE_CLASS}>{site.name || "(unnamed site)"}</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4 pt-4">
+            <CardContent className="space-y-4">
               {trees.map((tree) =>
                 tree.id === editId ? (
                   <TreeForm
