@@ -86,3 +86,20 @@ export function passwordAssistanceEmail(token: string, origin: string = resolveS
       "If you didn't request this, you can safely ignore this email -- your password will not be changed.",
   };
 }
+
+/** D-042. The code comes first in the subject so a phone's notification shows it. */
+export function loginCodeEmail(code: string, minutes: number): RenderedEmail {
+  return {
+    subject: `${code} is your TreesDb login code`,
+    html: wrapHtml(`
+      <p>Enter this code to log in to TreesDb:</p>
+      <p style="font-size:32px;font-weight:bold;letter-spacing:6px;margin:16px 0;">${code}</p>
+      <p>It works once, for ${minutes} minutes. Don't share it: TreesDb will never ask you for it.</p>
+      <p>If you didn't try to log in, you can safely ignore this email.</p>
+    `),
+    text:
+      `Enter this code to log in to TreesDb: ${code}\n\n` +
+      `It works once, for ${minutes} minutes. Don't share it: TreesDb will never ask you for it.\n\n` +
+      "If you didn't try to log in, you can safely ignore this email.",
+  };
+}

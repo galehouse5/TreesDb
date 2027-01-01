@@ -35,7 +35,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatDateMMDDYYYY } from "@/components/details/legacy-format";
-import { DataBadge, MutedBadge } from "@/components/import/wizard-ui";
+import { DataValue, MutedBadge } from "@/components/import/wizard-ui";
 import { SubmitButton } from "@/components/import/submit-button";
 import { ConfirmSubmitButton } from "@/components/import/confirm-submit-button";
 import { cn } from "@/lib/utils";
@@ -68,7 +68,7 @@ function TripTable({ trips, now }: { trips: TripSummary[]; now: Date }) {
               <TableCell className="whitespace-normal">
                 {trip.isImported ? (
                   trip.date ? (
-                    <DataBadge>{formatDateMMDDYYYY(trip.date)}</DataBadge>
+                    <DataValue>{formatDateMMDDYYYY(trip.date)}</DataValue>
                   ) : null
                 ) : (
                   <MutedBadge>started {describeTripStarted(trip.created, now)}</MutedBadge>

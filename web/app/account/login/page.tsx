@@ -1,4 +1,8 @@
-// Login page -- task P2-03 (doc 04 §P2-03). Legacy equivalent:
+// Login page. Members log in with an emailed code (D-042, ./code-actions.ts).
+// What follows describes the password form, shown only when passwords are
+// switched back on (lib/password-login.ts).
+//
+// Password login -- task P2-03 (doc 04 §P2-03). Legacy equivalent:
 // `AccountController.LogOn`/`Logon` (TMD/Controllers/AccountController.cs:56-91),
 // view `TMD/Views/Account/LogOn.cshtml`.
 //
@@ -17,14 +21,18 @@
 // `/import/**` route) or `/map` by default (doc 04 §P2-03 task brief).
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { CredentialsSignin } from "next-auth";
-import { cookies } from "next/headers";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { signIn } from "@/auth";
-import { makeSessionCookiesSessionOnly, SESSION_ONLY_MARKER } from "@/lib/session-persistence";
+import { isPasswordLoginEnabled } from "@/lib/password-login";
+import { SUPPORT_EMAIL } from "@/lib/support-email";
 import { sameOriginPath } from "@/lib/same-origin-path";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { codeLoginAction } from "./code-actions";
+import { CodeLoginForm } from "./code-login-form";
 import { LoginForm, type LoginFormState } from "./login-form";
+import { applyRememberMe } from "./remember-me";
 import { isPreviewTestLoginEnabled } from "@/lib/preview-login";
 import { firstParam } from "@/lib/request-params";
 
@@ -44,26 +52,6 @@ function sanitizeCallbackUrl(candidate: string | undefined): string {
   return sameOriginPath(candidate) ?? DEFAULT_CALLBACK_URL;
 }
 
-/** Legacy "Remember me on this computer": unticked means a browser-session
- * cookie (lib/session-persistence.ts). Ticked keeps Auth.js's persistent
- * cookie and clears any marker left from an earlier unticked sign-in. */
-async function applyRememberMe(rememberMe: boolean): Promise<void> {
-  const store = await cookies();
-  if (rememberMe) {
-    store.delete(SESSION_ONLY_MARKER);
-    return;
-  }
-  makeSessionCookiesSessionOnly(store);
-  store.set({
-    name: SESSION_ONLY_MARKER,
-    value: "1",
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    secure: process.env.NODE_ENV === "production",
-  });
-}
-
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const sp = await searchParams;
   const callbackUrl = sanitizeCallbackUrl(firstParam(sp.callbackUrl));
@@ -80,6 +68,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   // this page maps `?code=` to for redirect-driven arrivals.
   async function login(_prev: LoginFormState | null, formData: FormData): Promise<LoginFormState> {
     "use server";
+    if (!isPasswordLoginEnabled()) redirect("/account/login");
     const email = String(formData.get("email") ?? "");
     const rememberMe = formData.get("rememberMe") === "on";
     try {
@@ -133,24 +122,30 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
               </button>
             </form>
           )}
-          <LoginForm action={login} initialCode={code} />
-          {/* Registration + reset were previously reachable only by typing
-              the URL (code-audit finding: no inbound links anywhere) -- a
-              dead end for new or locked-out users. */}
-          <div className="mt-4 flex items-center justify-between border-t border-border pt-4 text-sm">
-            <Link
-              href="/account/password-assistance"
-              className="text-link underline underline-offset-4 hover:no-underline"
-            >
-              Forgot your password?
-            </Link>
-            <Link
-              href="/account/register"
-              className="text-link underline underline-offset-4 hover:no-underline"
-            >
-              Create an account
-            </Link>
-          </div>
+          {!isPasswordLoginEnabled() ? (
+            <CodeLoginForm action={codeLoginAction.bind(null, callbackUrl)} supportEmail={SUPPORT_EMAIL} />
+          ) : (
+            <>
+              <LoginForm action={login} initialCode={code} />
+              {/* Registration + reset were previously reachable only by typing
+                  the URL (code-audit finding: no inbound links anywhere) -- a
+                  dead end for new or locked-out users. */}
+              <div className="mt-4 flex items-center justify-between border-t border-border pt-4 text-sm">
+                <Link
+                  href="/account/password-assistance"
+                  className="text-link underline underline-offset-4 hover:no-underline"
+                >
+                  Forgot your password?
+                </Link>
+                <Link
+                  href="/account/register"
+                  className="text-link underline underline-offset-4 hover:no-underline"
+                >
+                  Create an account
+                </Link>
+              </div>
+            </>
+          )}
         </CardContent>
       </Card>
     </div>

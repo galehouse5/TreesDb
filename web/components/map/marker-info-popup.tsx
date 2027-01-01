@@ -152,7 +152,7 @@ export function MarkerInfoPopup({ kind, infoLoaderUrl, title, onRequestClose }: 
  * "(no data)", "(none)" -- matching the legacy `*MarkerInfo.cshtml`
  * partials' own placeholder strings, BRAND.md's "empty values ... as muted
  * text, not badges" idiom). Detecting that shape purely for the visual
- * treatment (badge vs. plain muted text) doesn't touch the string itself.
+ * treatment (semibold vs. plain muted text) doesn't touch the string itself.
  */
 function isPlaceholderValue(value: string): boolean {
   return /^\(.*\)$/.test(value.trim());
@@ -162,13 +162,11 @@ function InfoRow({ label, value }: { label: string; value: string }) {
   return (
     <>
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className="justify-self-end">
+      <dd className="justify-self-end text-right">
         {isPlaceholderValue(value) ? (
           <span className="text-muted-foreground">{value}</span>
         ) : (
-          <span className="inline-block rounded-full bg-badge px-2 py-0.5 text-xs font-medium text-badge-foreground">
-            {value}
-          </span>
+          <span className="font-semibold tabular-nums">{value}</span>
         )}
       </dd>
     </>

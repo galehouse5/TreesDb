@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { changePasswordAction, signOutAction, updateProfileAction } from "./actions";
+import { isPasswordLoginEnabled } from "@/lib/password-login";
 import { firstParam } from "@/lib/request-params";
 
 export const metadata: Metadata = {
@@ -118,6 +119,7 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
         </CardContent>
       </Card>
 
+      {isPasswordLoginEnabled() ? (
       <Card>
         <CardHeader className="border-b bg-primary/5">
           <CardTitle as="h2" className="font-semibold text-primary">Change password</CardTitle>
@@ -179,6 +181,7 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
           </form>
         </CardContent>
       </Card>
+      ) : null}
 
       {/* Quiet row, deliberately NOT a card: a card with one lone button reads
           as an unfinished panel (design-review finding). */}

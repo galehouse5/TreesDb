@@ -537,3 +537,35 @@ made in this plan; the executor appends from D-016 onward.
   Each browser spaces its own requests; nothing counts them across visitors, so
   a much busier site should switch services (`NEXT_PUBLIC_PLACE_SEARCH_URL`).
 - The visitor's browser sends the search text straight to OpenStreetMap.
+
+## D-041: Plain values instead of amber pills
+
+- Date / phase: 2027-01-01, after Phase 4. Chosen by the repo owner from mock-ups.
+- Values were amber pills. They looked clickable, while the links beside them
+  didn't. Values are now semibold dark text and links in those rows are
+  underlined.
+- Tree pages show height, girth and crown spread large at the top of the Tree
+  card. Their table rows are still in the HTML, hidden, for the parity check.
+
+## D-042: Login with an emailed code; passwords off
+
+- Date / phase: 2027-01-01, after Phase 4. Chosen by the repo owner, who wants to
+  retire passwords for good once this has proved itself.
+- Members enter their email and then a 6-digit code sent to it. An unknown
+  address gets an account when its first code is entered, so there is no
+  separate sign-up and the form doesn't reveal who has an account. The sign-up,
+  password reset and change-password pages are off, as are their actions.
+- A code works once, for 10 minutes. One email a minute per address. After 10
+  wrong tries an account gets one more every 15 minutes (the D-013 counter).
+- Codes are stored as keyed hashes in the password-reset columns, so there is no
+  database change (`lib/login-code.ts`).
+- Going back: set `PASSWORD_LOGIN=1` and redeploy. Nobody's password was
+  changed, with one exception: an account whose address was never confirmed
+  loses its password when its first code is entered, because someone else may
+  have set it. Accounts first made by email code have no password, so after
+  going back they would use "Forgot your password?".
+- Anyone who can no longer read their registered address can't log in. There is
+  no self-service way to change it: the site's owner has to.
+- To finish retiring passwords: delete the password pages, `lib/auth-flow.ts`,
+  the `PASSWORD_LOGIN` switch and the password columns, and give codes columns
+  of their own.

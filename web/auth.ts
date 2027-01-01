@@ -13,6 +13,8 @@ import Credentials from "next-auth/providers/credentials";
 import { authConfig } from "./auth.config";
 import { attemptLogin } from "./lib/auth-flow";
 import { currentAccountState, readAccountState } from "./lib/session-check";
+import { loginWithCode } from "./lib/login-code";
+import { isPasswordLoginEnabled } from "./lib/password-login";
 import { ensurePreviewTestUser, isPreviewTestLoginEnabled } from "./lib/preview-login";
 
 /**
@@ -33,6 +35,27 @@ class RateLimitedSignin extends CredentialsSignin {
   code = "rate-limited";
 }
 
+/** Tells the login page why an emailed code was refused. */
+class CodeSignin extends CredentialsSignin {
+  constructor(reason: string) {
+    super();
+    this.code = reason;
+  }
+}
+
+const emailCodeProvider = Credentials({
+  id: "email-code",
+  name: "Email code",
+  credentials: { email: { label: "Email", type: "email" }, code: { label: "Code", type: "text" } },
+  async authorize({ email, code }) {
+    if (typeof email !== "string" || typeof code !== "string") return null;
+    const result = await loginWithCode(email, code, new Date());
+    if (!result.ok) throw new CodeSignin(result.reason);
+    const { user } = result;
+    return { id: String(user.id), email: user.email, name: `${user.firstname} ${user.lastname}`, roles: user.roles };
+  },
+});
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   callbacks: {
@@ -52,36 +75,41 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
   },
   providers: [
-    Credentials({
-      credentials: {
-        email: { label: "Email", type: "email" },
-        password: { label: "Password", type: "password" },
-      },
-      async authorize(credentials) {
-        const email = credentials?.email;
-        const password = credentials?.password;
-        if (typeof email !== "string" || typeof password !== "string" || !email || !password) {
-          return null;
-        }
+    // One or the other, never both (D-042).
+    ...(!isPasswordLoginEnabled()
+      ? [emailCodeProvider]
+      : [
+          Credentials({
+            credentials: {
+              email: { label: "Email", type: "email" },
+              password: { label: "Password", type: "password" },
+            },
+            async authorize(credentials) {
+              const email = credentials?.email;
+              const password = credentials?.password;
+              if (typeof email !== "string" || typeof password !== "string" || !email || !password) {
+                return null;
+              }
 
-        const result = await attemptLogin(email, password, new Date());
-        if (result.ok) {
-          return {
-            id: String(result.user.id),
-            email: result.user.email,
-            name: `${result.user.firstname} ${result.user.lastname}`,
-            roles: result.user.roles,
-          };
-        }
+              const result = await attemptLogin(email, password, new Date());
+              if (result.ok) {
+                return {
+                  id: String(result.user.id),
+                  email: result.user.email,
+                  name: `${result.user.firstname} ${result.user.lastname}`,
+                  roles: result.user.roles,
+                };
+              }
 
-        if (result.reason === "rate-limited") {
-          throw new RateLimitedSignin();
-        }
-        // 'unknown' | 'unverified' | 'bad-password' -> generic failure,
-        // same legacy-equivalent message for all three (see class doc above).
-        return null;
-      },
-    }),
+              if (result.reason === "rate-limited") {
+                throw new RateLimitedSignin();
+              }
+              // 'unknown' | 'unverified' | 'bad-password' -> generic failure,
+              // same legacy-equivalent message for all three (see class doc above).
+              return null;
+            },
+          }),
+        ]),
     // D-024: preview-only, password-free test account. Registered only when
     // both locks are on, and authorize() checks again at request time.
     ...(isPreviewTestLoginEnabled()

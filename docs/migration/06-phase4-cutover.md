@@ -103,6 +103,9 @@ runners. The table dumps stay on the runner and are deleted at the end.
   Sign-up and password-reset emails build their links from it. Don't remove it
   before the switch: Vercel would then supply the treesdb.org address, and the
   links would open the legacy site.
+- Members can only log in by email (D-042), so check before the switch that
+  Resend's sending limit covers a busy day, and that login codes are rate limited
+  by visitor as well as by address. `PASSWORD_LOGIN=1` brings passwords back.
 - HSTS + HTTP→HTTPS on Vercel (default).
 
 ## Backups and rollback

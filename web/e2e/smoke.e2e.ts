@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import { expect, test } from "@playwright/test";
 import { STATE_FILE, type WalkthroughState } from "./global-setup";
+import { logIn } from "./helpers/login";
 
 const SITE = "Zz Smoke Test Grove";
 
@@ -13,9 +14,7 @@ test("a trip can be imported, found and removed", async ({ page }) => {
 
   await page.goto("/import");
   await page.waitForURL(/\/account\/login/);
-  await page.locator('[name="email"]').fill(user.email);
-  await page.locator('[name="password"]').fill(user.password);
-  await page.getByRole("button", { name: "Log in" }).click();
+  await logIn(page, user);
   await page.waitForURL("**/import");
 
   await page.getByRole("button", { name: "Start a new trip" }).click();

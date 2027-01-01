@@ -33,7 +33,6 @@ import { speciesSlug } from "@/lib/slug";
 import { ExportDataLink, Portlet, PhotoSummaryTable, ReportRow, ReportTable, PageTitle, ViewOnMapLink } from "@/components/details/report-table";
 import { RuckerIndexNotes } from "@/components/details/metric-notes";
 import { BrowseGrid, type BrowseGridColumn, type BrowseGridRow } from "@/components/grids/browse-grid";
-import { Badge } from "@/components/ui/badge";
 import {
   concatenateNames,
   formatDateMMDDYYYY,
@@ -292,9 +291,9 @@ export default async function SiteDetailsPage({ params, searchParams }: SiteDeta
                       className={cn("flex items-start gap-2.5 py-2.5 first:pt-0 last:pb-0", i > 0 && "border-t border-border/60")}
                     >
                       <td className="block shrink-0 p-0">
-                        <Badge className="ticket open border-transparent bg-badge font-normal text-badge-foreground whitespace-nowrap">
+                        <span className="ticket open text-sm font-semibold whitespace-nowrap tabular-nums">
                           {formatDateMMDDYYYY(v.visited)}
-                        </Badge>
+                        </span>
                       </td>
                       <td className="block min-w-0 flex-1 p-0 [&_td.description]:sr-only [&_td.value]:block [&_td.value]:py-0.5 [&_td.value]:text-left [&_tr]:border-0">
                         <ReportTable>

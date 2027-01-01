@@ -8,12 +8,14 @@
 // (the 1-hour window, doc 01 §6.3) and must never be served stale/cached.
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { checkPasswordAssistanceToken } from "@/lib/account-flows";
 import { completePasswordAssistanceAction } from "./actions";
+import { isPasswordLoginEnabled } from "@/lib/password-login";
 import { firstParam } from "@/lib/request-params";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +33,7 @@ export default async function CompletePasswordAssistancePage({
   params,
   searchParams,
 }: CompletePasswordAssistancePageProps) {
+  if (!isPasswordLoginEnabled()) redirect("/account/login"); // D-042
   const { token } = await params;
   const sp = await searchParams;
   const error = firstParam(sp.error);

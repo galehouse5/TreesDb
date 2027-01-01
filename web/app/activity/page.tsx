@@ -22,7 +22,6 @@
 // (`db/queries/measurer-activity.sql.ts`) is left in place, unused, in
 // case the data gets resurfaced elsewhere (e.g. an admin/report page).
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
 import Link from "next/link";
 import { recentTrips, type TripVisitor } from "@/db/queries/activity.sql";
 import {
@@ -65,13 +64,6 @@ function formatVisitors(visitors: TripVisitor[]): string {
   return `${allButLast}, and ${last}`;
 }
 
-// Design-audit item 6b: the standard amber `badge` pill (BRAND.md: "values
-// that are DATA... render as amber `badge` pills") used for Recent trips'
-// Date cells -- text unchanged, just no longer bare plain text.
-function DateBadge({ children }: { children: ReactNode }) {
-  return <span className="rounded-full bg-badge px-2 py-0.5 text-xs font-medium text-badge-foreground">{children}</span>;
-}
-
 export default async function ActivityPage() {
   const trips = await recentTrips(40);
 
@@ -105,10 +97,10 @@ export default async function ActivityPage() {
               {trips.map((trip, i) => (
                 <TableRow key={trip.siteVisitId} className={cn(i % 2 === 1 && "bg-muted/40")}>
                   <TableCell>
-                    <DateBadge>{formatMDY(trip.visited)}</DateBadge>
+                    <span className="font-semibold tabular-nums">{formatMDY(trip.visited)}</span>
                   </TableCell>
                   <TableCell className="whitespace-normal">
-                    <Link href={`/sites/${trip.siteId}`} className="text-link hover:underline">
+                    <Link href={`/sites/${trip.siteId}`} className="text-link underline underline-offset-4">
                       {trip.siteName}
                     </Link>
                     {/* On phones, in place of the County and State columns. */}
@@ -118,7 +110,7 @@ export default async function ActivityPage() {
                   </TableCell>
                   <TableCell className="hidden sm:table-cell">{trip.county}</TableCell>
                   <TableCell className="hidden sm:table-cell">
-                    <Link href={`/states/${trip.stateId}`} className="text-link hover:underline">
+                    <Link href={`/states/${trip.stateId}`} className="text-link underline underline-offset-4">
                       {trip.stateName}
                     </Link>
                   </TableCell>

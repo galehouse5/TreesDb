@@ -16,7 +16,7 @@ markup.
 | Token | Value | Legacy source | Use |
 |---|---|---|---|
 | `primary` | forest green (#255648) | header/nav/table headers | header bar, primary buttons, active pills, table header rows |
-| `badge` / `badge-foreground` | amber (#f0a020) / white | value pill badges | data-value badges (names, counts, dates, coordinates) |
+| `badge` / `badge-foreground` | amber (#f0a020) / white | accent | line above a tree's key figures (D-041) |
 | `link` | teal (#327487) | body links | inline links in prose/tables |
 | `background` | light gray (#efefef-ish) | page background | page behind cards |
 | `card` | white | content panels | all content sits on white cards |
@@ -39,9 +39,10 @@ from legacy) remains as the decorative mark on error/not-found pages.
 - Two-column card layouts on wide detail pages (main card left, side
   cards right), stacking on mobile.
 - Detail rows: label left (muted), value right — values that are DATA
-  (names, counts, dates, coordinates, measurements) render as amber
-  `badge` pills (rounded-full, white text); empty values as muted
-  "(no data)" / "(none)" text, not badges.
+  (names, counts, dates, coordinates, measurements) are semibold dark
+  text, and links are underlined teal (D-041, was amber pills); empty
+  values are muted "(no data)" / "(none)" text. A tree's height, girth and
+  crown spread are shown large above its rows, under an amber line.
 - Tables: `primary` green header row with white text; zebra-subtle rows;
   linked cells in `link` teal.
 - Pill toggles for view switches (Summary/Trip history/Map): active =

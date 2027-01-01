@@ -6,6 +6,7 @@
 // segment, bound into this action via `.bind(null, token)` in the page (the
 // standard Server Actions pattern for passing extra, non-form-field
 // arguments alongside a form's FormData).
+import { isPasswordLoginEnabled } from "@/lib/password-login";
 import { redirect } from "next/navigation";
 import { completePasswordAssistance } from "@/lib/account-flows";
 
@@ -14,6 +15,7 @@ function failWith(token: string, message: string): never {
 }
 
 export async function completePasswordAssistanceAction(token: string, formData: FormData): Promise<void> {
+  if (!isPasswordLoginEnabled()) redirect("/account/login"); // D-042
   const password = String(formData.get("password") ?? "");
   const confirmPassword = String(formData.get("confirmPassword") ?? "");
 

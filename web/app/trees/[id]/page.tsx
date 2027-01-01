@@ -30,7 +30,7 @@ import { treeDetails, type TreeMeasurementRow } from "@/db/queries/details.sql";
 import { readUnitsPreference } from "@/lib/units/cookie";
 import type { Units } from "@/lib/units/format";
 import { speciesSlug } from "@/lib/slug";
-import { ExportDataLink, Portlet, PhotoSummaryTable, ReportRow, ReportTable, PageTitle, ViewOnMapLink } from "@/components/details/report-table";
+import { ExportDataLink, KeyFigures, Portlet, PhotoSummaryTable, ReportRow, ReportTable, PageTitle, ViewOnMapLink } from "@/components/details/report-table";
 import { TreeIndexNotes } from "@/components/details/metric-notes";
 import { MeasurementView } from "./measurement-view";
 import {
@@ -107,37 +107,47 @@ function treeCardTable(f: TreeCardFields, units: Units, speciesHref: string, key
   const tdi2 = calculateTDI2(f);
   const tdi3 = calculateTDI3(f);
   const champion = championPointsRow(f.championPoints, f.abbreviatedChampionPoints);
+  const height = formatDistanceField(f.height, f.heightInputFormat, units);
+  const girth = formatDistanceField(f.girth, f.girthInputFormat, units, "subprefix");
+  const crownSpread = formatDistanceField(f.crownSpread, f.crownSpreadInputFormat, units);
   return (
-    <ReportTable key={key}>
-      <ReportRow label="Botanical name" tone="text">
-        <Link href={speciesHref} className="italic text-link hover:underline">
-          {f.scientificName}
-        </Link>
-      </ReportRow>
-      <ReportRow label="Common name" tone="text">
-        <Link href={speciesHref} className="text-link hover:underline">
-          {f.commonName}
-        </Link>
-      </ReportRow>
-      <ReportRow label="Height">{formatDistanceField(f.height, f.heightInputFormat, units)}</ReportRow>
-      <ReportRow label="Height measurement method">
-        {formatHeightMeasurementMethod(f.heightMeasurementMethod)}
-      </ReportRow>
-      <ReportRow label="Girth">{formatDistanceField(f.girth, f.girthInputFormat, units, "subprefix")}</ReportRow>
-      <ReportRow label="Crown spread">
-        {formatDistanceField(f.crownSpread, f.crownSpreadInputFormat, units)}
-      </ReportRow>
-      <ReportRow label="ENTSPTS2">{formatPlainFixed2OrNotEnough(f.entspts2)}</ReportRow>
-      <ReportRow label="ENTSPTS">{formatPlainFixed2OrNotEnough(f.entspts)}</ReportRow>
-      <ReportRow label="TDI3">{formatPlainFixed2OrNotEnough(tdi3)}</ReportRow>
-      <ReportRow label="TDI2">{formatPlainFixed2OrNotEnough(tdi2)}</ReportRow>
-      <ReportRow label={champion.label}>{champion.value}</ReportRow>
-      <ReportRow label="Diameter">{formatDistanceField(f.diameter, f.diameterInputFormat, units, "subprefix")}</ReportRow>
-      <ReportRow label="Conical volume">{formatVolumeField(f.conicalVolume, f.conicalVolumeInputFormat, units)}</ReportRow>
-      <ReportRow label="General comments" tone="text">
-        {f.generalComments === "" ? "(none)" : f.generalComments}
-      </ReportRow>
-    </ReportTable>
+    <div key={key}>
+      <KeyFigures
+        figures={[
+          { label: "Height", value: height },
+          { label: "Girth", value: girth },
+          { label: "Crown spread", value: crownSpread },
+        ]}
+      />
+      <ReportTable>
+        <ReportRow label="Botanical name" tone="text">
+          <Link href={speciesHref} className="italic text-link hover:underline">
+            {f.scientificName}
+          </Link>
+        </ReportRow>
+        <ReportRow label="Common name" tone="text">
+          <Link href={speciesHref} className="text-link hover:underline">
+            {f.commonName}
+          </Link>
+        </ReportRow>
+        <ReportRow label="Height" hidden>{height}</ReportRow>
+        <ReportRow label="Height measurement method">
+          {formatHeightMeasurementMethod(f.heightMeasurementMethod)}
+        </ReportRow>
+        <ReportRow label="Girth" hidden>{girth}</ReportRow>
+        <ReportRow label="Crown spread" hidden>{crownSpread}</ReportRow>
+        <ReportRow label="ENTSPTS2">{formatPlainFixed2OrNotEnough(f.entspts2)}</ReportRow>
+        <ReportRow label="ENTSPTS">{formatPlainFixed2OrNotEnough(f.entspts)}</ReportRow>
+        <ReportRow label="TDI3">{formatPlainFixed2OrNotEnough(tdi3)}</ReportRow>
+        <ReportRow label="TDI2">{formatPlainFixed2OrNotEnough(tdi2)}</ReportRow>
+        <ReportRow label={champion.label}>{champion.value}</ReportRow>
+        <ReportRow label="Diameter">{formatDistanceField(f.diameter, f.diameterInputFormat, units, "subprefix")}</ReportRow>
+        <ReportRow label="Conical volume">{formatVolumeField(f.conicalVolume, f.conicalVolumeInputFormat, units)}</ReportRow>
+        <ReportRow label="General comments" tone="text">
+          {f.generalComments === "" ? "(none)" : f.generalComments}
+        </ReportRow>
+      </ReportTable>
+    </div>
   );
 }
 

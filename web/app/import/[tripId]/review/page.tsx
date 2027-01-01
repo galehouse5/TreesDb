@@ -27,7 +27,7 @@ import { ClipboardCheckIcon } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { concatenateNames, formatDateMMDDYYYY, formatDistanceField, isSpecifiedFormat } from "@/components/details/legacy-format";
-import { DataBadge, SECTION_HEADER_CLASS, SECTION_TITLE_CLASS } from "@/components/import/wizard-ui";
+import { DataValue, SECTION_HEADER_CLASS, SECTION_TITLE_CLASS } from "@/components/import/wizard-ui";
 import { SubmitButton } from "@/components/import/submit-button";
 import { readUnitsPreference } from "@/lib/units/cookie";
 import { describeFinishError, validateTripForFinish, type FinishError } from "@/lib/import-finish";
@@ -65,11 +65,11 @@ function asHttpUrl(value: string): string | null {
 }
 
 /** BRAND.md's detail-row idiom: a specified measurement renders as an
- * amber `DataBadge`; "(no data)" (formatDistanceField's own fallback text
+ * `DataValue`; "(no data)" (formatDistanceField's own fallback text
  * for an unspecified value) stays plain muted text, not a badge. */
 function MeasurementValue({ value, inputFormat }: { value: string; inputFormat: number }) {
   if (!isSpecifiedFormat(inputFormat)) return <span className="text-muted-foreground">{value}</span>;
-  return <DataBadge>{value}</DataBadge>;
+  return <DataValue>{value}</DataValue>;
 }
 
 /** Whether Finish adds to a page that already exists, so a near-miss is caught before it is public. */
@@ -133,7 +133,7 @@ export default async function ReviewStepPage({ params, searchParams }: ReviewSte
           <ul className="divide-y divide-border/60 text-sm">
             <li className="flex flex-wrap items-center justify-between gap-2 py-1.5">
               <span className="text-muted-foreground">Date</span>
-              {graph.trip.date ? <DataBadge>{formatDateMMDDYYYY(graph.trip.date)}</DataBadge> : <span>(no date)</span>}
+              {graph.trip.date ? <DataValue>{formatDateMMDDYYYY(graph.trip.date)}</DataValue> : <span>(no date)</span>}
             </li>
             <li className="flex flex-wrap items-center justify-between gap-2 py-1.5">
               <span className="text-muted-foreground">Measurer contact</span>
@@ -142,7 +142,7 @@ export default async function ReviewStepPage({ params, searchParams }: ReviewSte
             <li className="flex flex-wrap items-center justify-between gap-2 py-1.5">
               <span className="text-muted-foreground">Measurers</span>
               {concatenateNames(graph.trip.measurers) ? (
-                <DataBadge>{concatenateNames(graph.trip.measurers)}</DataBadge>
+                <DataValue>{concatenateNames(graph.trip.measurers)}</DataValue>
               ) : (
                 <span>(none)</span>
               )}
@@ -264,7 +264,7 @@ export default async function ReviewStepPage({ params, searchParams }: ReviewSte
                     {trunks.length > 0 ? (
                       <div className="flex items-center gap-1.5">
                         <dt className="text-muted-foreground">Trunks</dt>
-                        <dd><DataBadge>{trunks.length}</DataBadge></dd>
+                        <dd><DataValue>{trunks.length}</DataValue></dd>
                       </div>
                     ) : null}
                   </dl>

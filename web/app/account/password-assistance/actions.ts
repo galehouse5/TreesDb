@@ -12,12 +12,14 @@ import { requestPasswordAssistance } from "@/lib/account-flows";
 import { encodeToken } from "@/lib/crypto/secure-token";
 import { passwordAssistanceEmail } from "@/lib/email/templates";
 import { getMailTransport } from "@/lib/email/transport";
+import { isPasswordLoginEnabled } from "@/lib/password-login";
 
 function failWith(message: string): never {
   redirect(`/account/password-assistance?error=${encodeURIComponent(message)}`);
 }
 
 export async function passwordAssistanceAction(formData: FormData): Promise<void> {
+  if (!isPasswordLoginEnabled()) redirect("/account/login"); // D-042
   const email = String(formData.get("email") ?? "");
   const confirmEmail = String(formData.get("confirmEmail") ?? "");
 

@@ -17,7 +17,7 @@
  * BRAND RESTYLE (docs/design/BRAND.md): `Portlet` renders the white-card
  * "portlet" as a card with a green-tinted `card-header` strip (reusing the
  * `heading` text passed in, restyled -- never new text). `ReportRow` renders
- * its value as an amber `badge` pill for genuine DATA values, or as plain
+ * genuine DATA values in semibold dark text (D-041), or as plain
  * text for values that are either the legacy NullDisplayText/empty-marker
  * convention ("(no data)"/"(none)"/"(not enough data)"/"(private)"/"") or
  * already a link/free-text value (`tone="text"`, set explicitly by callers
@@ -37,11 +37,9 @@
  * lookup query lives here instead of there); every other primitive in this
  * file remains a pure markup function.
  */
-import { Children, cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { DownloadIcon, MapIcon } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
 import { type SqlTag, defaultSql } from "@/db/queries/sql-tag";
 
 /** Legacy `NullDisplayText`/gated-empty conventions ("(no data)", "(none)", "(not enough data)", "(private)") plus a bare empty string (e.g. `computedTreesMeasuredCount === null ? "" : ...`, which has no NullDisplayText override in legacy). */
@@ -53,23 +51,13 @@ function isEmptyValueText(value: string): boolean {
 export function ReportTable({
   id,
   children,
-  emphasizeIdentity = false,
 }: {
   id?: string;
   children: ReactNode;
-  /** Optional (default false): when true, the first row renders with visual emphasis (larger/bolder value badge, tinted row) -- see `ReportRow`'s internal `emphasize` prop below. Never changes rendered text. */
-  emphasizeIdentity?: boolean;
 }) {
-  const rows = emphasizeIdentity
-    ? Children.toArray(children).map((child, index) =>
-        index === 0 && isValidElement(child)
-          ? cloneElement(child as ReactElement<{ emphasize?: boolean }>, { emphasize: true })
-          : child,
-      )
-    : children;
   return (
     <table id={id} className="reports_table w-full table-fixed text-sm">
-      <tbody>{rows}</tbody>
+      <tbody>{children}</tbody>
     </table>
   );
 }
@@ -77,46 +65,68 @@ export function ReportTable({
 export function ReportRow({
   label,
   tone = "data",
-  emphasize = false,
+  hidden = false,
   children,
 }: {
   label: string;
   /**
    * "data" (default): DATA values (names, counts, dates, coordinates,
-   * measurements per BRAND.md) render as an amber badge pill; a plain-string
+   * measurements per BRAND.md) render semibold; a plain-string
    * child matching the empty/NullDisplayText convention instead renders as
-   * muted plain text. "text": never badged -- for rows whose value is
+   * muted plain text. "text": never semibold -- for rows whose value is
    * already a Link (kept as the caller's own teal `text-link` styling) or
    * free-form prose (comments, contact info, urls, concatenated name
    * lists); still gets the muted-text empty-marker treatment when the value
    * happens to be one of those conventions (e.g. "(none)").
    */
   tone?: "data" | "text";
-  /** Internal -- set by `ReportTable`'s `emphasizeIdentity` prop on the first row only. Not intended to be passed directly by callers. */
-  emphasize?: boolean;
+  /** Kept in the page for the parity check, which reads the HTML, but not shown: `KeyFigures` shows it. */
+  hidden?: boolean;
   children: ReactNode;
 }) {
   const isEmptyString = typeof children === "string" && isEmptyValueText(children);
   return (
-    <tr className="border-b border-border/60 last:border-0">
+    <tr hidden={hidden} className="border-b border-border/60 last:border-0">
       <td className="description w-2/5 py-1.5 pr-3 align-top text-muted-foreground">{label}</td>
-      <td className="value py-1.5 align-top text-right break-words whitespace-normal [overflow-wrap:anywhere] [&_a]:inline-flex [&_a]:items-center [&_a]:py-2 [&_a]:-my-2 [&_a]:focus-visible:underline [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-2 [&_a]:focus-visible:outline-ring [&_a]:rounded-sm">
+      <td className="value py-1.5 align-top text-right break-words whitespace-normal [overflow-wrap:anywhere] [&_a]:inline-flex [&_a]:items-center [&_a]:py-2 [&_a]:-my-2 [&_a]:underline [&_a]:underline-offset-4 [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-2 [&_a]:focus-visible:outline-ring [&_a]:rounded-sm">
         {isEmptyString ? (
           <span className="text-muted-foreground">{children}</span>
         ) : tone === "data" ? (
-          <Badge
-            className={cn(
-              "h-auto max-w-full border-transparent bg-badge font-medium whitespace-normal text-badge-foreground",
-              emphasize && "h-7 px-3 text-sm font-semibold",
-            )}
-          >
-            {children}
-          </Badge>
+          <span className="font-semibold tabular-nums">{children}</span>
         ) : (
           children
         )}
       </td>
     </tr>
+  );
+}
+
+/**
+ * The measurements people come for, large, above a card's table (D-041).
+ * Plain divs, outside every table the parity check reads.
+ */
+export function KeyFigures({ figures }: { figures: { label: string; value: string }[] }) {
+  return (
+    <dl className="mb-2 flex gap-4">
+      {figures.map(({ label, value }) => {
+        const missing = isEmptyValueText(value);
+        return (
+          <div key={label} className={`flex min-w-0 flex-1 flex-col-reverse justify-end border-t-3 pt-2 ${missing ? "border-border" : "border-badge"}`}>
+            <dt className="text-sm text-muted-foreground">{label}</dt>
+            <dd className={`text-2xl font-semibold tabular-nums [overflow-wrap:anywhere] ${missing ? "text-muted-foreground" : ""}`}>
+              {missing ? (
+                <>
+                  <span aria-hidden>&ndash;</span>
+                  <span className="sr-only">{value}</span>
+                </>
+              ) : (
+                value
+              )}
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
   );
 }
 
@@ -217,9 +227,7 @@ export async function PhotoSummaryTable({ rows, photoRefType }: { rows: PhotoSum
           {rows.map((r, rowIndex) => (
             <tr key={r.key} className="border-b border-border/60 last:border-0">
               <td className="py-1.5 pr-3 align-top">
-                <Badge className="ticket open border-transparent bg-badge font-normal text-badge-foreground">
-                  {r.date}
-                </Badge>
+                <span className="ticket open font-semibold tabular-nums">{r.date}</span>
               </td>
               <td className="full py-1.5 align-top">
                 <ul className="gallery flex flex-wrap gap-1">
@@ -299,7 +307,7 @@ export function PageTitle({ children, note }: { children: ReactNode; note?: Reac
   return (
     <div>
       <h1 className="text-xl font-semibold text-balance [overflow-wrap:anywhere]">{children}</h1>
-      {note && <p className="text-sm text-muted-foreground [&_a]:text-link [&_a]:hover:underline">{note}</p>}
+      {note && <p className="text-sm text-muted-foreground [&_a]:text-link [&_a]:underline [&_a]:underline-offset-4">{note}</p>}
     </div>
   );
 }

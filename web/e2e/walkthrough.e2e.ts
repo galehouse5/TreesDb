@@ -11,6 +11,7 @@ import fs from "node:fs";
 import { test, expect } from "@playwright/test";
 import { STATE_FILE, type WalkthroughState } from "./global-setup";
 import { loadOracleTrip, type OracleTripPlan } from "./helpers/oracle";
+import { logIn } from "./helpers/login";
 import { openTestSql } from "./helpers/db";
 import { captureOwnTripScope, diffOwnTripScopes } from "./helpers/scoped-capture";
 import type { SqlTag } from "../db/queries/sql-tag";
@@ -44,9 +45,7 @@ test.describe("import wizard walkthrough (oracle trip 906)", () => {
       // 1. Log in as the throwaway import-role user.
       // -----------------------------------------------------------------
       await page.goto("/account/login?callbackUrl=/import");
-      await page.locator('[name="email"]').fill(state.email);
-      await page.locator('[name="password"]').fill(state.password);
-      await page.getByRole("button", { name: "Log in" }).click();
+      await logIn(page, state);
       await page.waitForURL("**/import");
 
       // -----------------------------------------------------------------

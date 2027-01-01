@@ -21,7 +21,6 @@
 //    in app/trees/[id]/page.tsx -- the extractor walks them, users don't.
 import { useState, type ReactNode } from "react";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 
 export function MeasurementView({
   tables,
@@ -51,10 +50,8 @@ export function MeasurementView({
         </div>
         <div className="flex items-center justify-between gap-3 py-1.5">
           <span className="text-muted-foreground">Measured on</span>
-          <span aria-live="polite">
-            <Badge className="border-transparent bg-badge font-medium text-badge-foreground">
-              {dates[selected]}
-            </Badge>
+          <span aria-live="polite" className="font-semibold tabular-nums">
+            {dates[selected]}
           </span>
         </div>
         {count > 1 && (

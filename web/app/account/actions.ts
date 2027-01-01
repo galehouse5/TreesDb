@@ -17,6 +17,7 @@ import { auth, signIn, signOut } from "@/auth";
 import { asAppSession } from "@/auth.config";
 import { makeSessionCookiesSessionOnly, SESSION_ONLY_MARKER } from "@/lib/session-persistence";
 import { changePassword, updateProfile } from "@/lib/account-edit";
+import { isPasswordLoginEnabled } from "@/lib/password-login";
 
 async function requireUserId(): Promise<number> {
   const session = asAppSession(await auth());
@@ -48,6 +49,7 @@ export async function updateProfileAction(formData: FormData): Promise<void> {
 }
 
 export async function changePasswordAction(formData: FormData): Promise<void> {
+  if (!isPasswordLoginEnabled()) redirect("/account"); // D-042
   const userId = await requireUserId();
   const currentPassword = String(formData.get("currentPassword") ?? "");
   const newPassword = String(formData.get("newPassword") ?? "");

@@ -6,29 +6,14 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-/**
- * Amber "data value" pill -- docs/design/BRAND.md's detail-row idiom
- * (label muted, value rendered as an amber `bg-badge` pill) applied to the
- * Review step's read-only summary rows and History's imported-date column.
- * Always wraps EXISTING rendered text -- never introduces new copy, so it
- * stays presentation-only.
- */
-export function DataBadge({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <span
-      className={cn(
-        "inline-flex w-fit items-center rounded-full bg-badge px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-badge-foreground",
-        className,
-      )}
-    >
-      {children}
-    </span>
-  );
+/** A read-only value beside its muted label, as on the detail pages (D-041). */
+export function DataValue({ children }: { children: ReactNode }) {
+  return <span className="font-semibold tabular-nums">{children}</span>;
 }
 
-/** Muted/neutral pill -- same shape as DataBadge, used for not-yet-imported
+/** Muted/neutral pill -- used for not-yet-imported
  * ("draft") state text so drafts read as visually distinct from finished,
- * dated imports (amber) without inventing any new label text. */
+ * dated imports without inventing any new label text. */
 export function MutedBadge({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <span

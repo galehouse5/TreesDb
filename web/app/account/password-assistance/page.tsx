@@ -3,10 +3,12 @@
 // `/Account/PasswordAssistance` -> `/account/password-assistance`).
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { passwordAssistanceAction } from "./actions";
+import { isPasswordLoginEnabled } from "@/lib/password-login";
 import { firstParam } from "@/lib/request-params";
 
 export const metadata: Metadata = {
@@ -19,6 +21,7 @@ interface PasswordAssistancePageProps {
 }
 
 export default async function PasswordAssistancePage({ searchParams }: PasswordAssistancePageProps) {
+  if (!isPasswordLoginEnabled()) redirect("/account/login"); // D-042
   const sp = await searchParams;
   const error = firstParam(sp.error);
   const sent = firstParam(sp.sent) === "1";

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SUPPORT_EMAIL } from "@/lib/support-email";
 import { cookies } from "next/headers";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ChevronDownIcon } from "lucide-react";
@@ -128,7 +129,7 @@ export default async function RootLayout({
               <span aria-hidden="true" className="text-muted-foreground/40">
                 &bull;
               </span>
-              <a href="mailto:treesdb.org@gmail.com" className="text-link hover:underline">
+              <a href={`mailto:${SUPPORT_EMAIL}`} className="text-link hover:underline">
                 Website Technical Help
               </a>
             </div>
