@@ -32,7 +32,7 @@ import { asAppSession } from "@/auth.config";
 import { listTripsForUser, type TripSummary } from "@/db/queries/import-drafts.sql";
 import { describeTripStarted } from "@/lib/import-history";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatDateMMDDYYYY } from "@/components/details/legacy-format";
 import { DataBadge, MutedBadge } from "@/components/import/wizard-ui";
@@ -177,7 +177,6 @@ export default async function ImportIndexPage() {
             <CarIcon className="size-4 text-primary/70" aria-hidden />
             Start a new trip
           </CardTitle>
-          <CardDescription>Submit a new set of tree measurements.</CardDescription>
         </CardHeader>
         <CardContent>
           <form action={startTripAction}>

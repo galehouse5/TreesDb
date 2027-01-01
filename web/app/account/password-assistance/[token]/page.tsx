@@ -42,7 +42,7 @@ export default async function CompletePasswordAssistancePage({
         <Card>
           <CardHeader className="border-b bg-primary/5">
             <CardTitle as="h1" className="font-semibold text-primary">Password reset</CardTitle>
-            <CardDescription>Your password has been changed. You can now log in with your new password.</CardDescription>
+            <CardDescription>You can now log in with your new password.</CardDescription>
           </CardHeader>
           <CardContent>
             <Link href="/account/login" className={cn(buttonVariants({ variant: "default" }))}>
@@ -83,7 +83,6 @@ export default async function CompletePasswordAssistancePage({
       <Card>
         <CardHeader className="border-b bg-primary/5">
           <CardTitle as="h1" className="font-semibold text-primary">Reset your password</CardTitle>
-          <CardDescription>Choose a new password for your TreesDb account.</CardDescription>
         </CardHeader>
         <CardContent>
           <form action={boundAction} className="space-y-4">

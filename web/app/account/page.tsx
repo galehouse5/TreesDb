@@ -58,7 +58,7 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
         <CardHeader className="border-b bg-primary/5">
           <CardTitle as="h1" className="font-semibold text-primary">Account</CardTitle>
           <CardDescription>
-            Update your name. Your email address can&rsquo;t be changed here.
+            Your email address can&rsquo;t be changed here.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -121,7 +121,6 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
       <Card>
         <CardHeader className="border-b bg-primary/5">
           <CardTitle as="h2" className="font-semibold text-primary">Change password</CardTitle>
-          <CardDescription>Enter your existing password and a new one.</CardDescription>
         </CardHeader>
         <CardContent>
           <form action={changePasswordAction} className="space-y-4">

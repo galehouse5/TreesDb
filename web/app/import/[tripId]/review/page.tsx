@@ -125,11 +125,9 @@ export default async function ReviewStepPage({ params, searchParams }: ReviewSte
             <ClipboardCheckIcon className="size-4 text-primary/70" aria-hidden />
             {graph.trip.name || "(untitled trip)"}
           </CardTitle>
-          <CardDescription>
-            {graph.trip.isImported
-              ? "This trip has already been imported. Finishing again will reimport it."
-              : "Review the trip below, then finish to merge it in."}
-          </CardDescription>
+          {graph.trip.isImported ? (
+            <CardDescription>This trip has already been imported. Finishing again will reimport it.</CardDescription>
+          ) : null}
         </CardHeader>
         <CardContent>
           <ul className="divide-y divide-border/60 text-sm">

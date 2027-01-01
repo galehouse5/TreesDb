@@ -19,9 +19,6 @@ export default function NotFound() {
           <img src="/tree-icon.png" alt="" className="h-10 w-10 opacity-30" />
           <p className="text-sm font-semibold uppercase tracking-wide text-primary">404</p>
           <h1 className="text-2xl font-semibold">Page not found</h1>
-          <p className="max-w-md text-muted-foreground">
-            The page you&rsquo;re looking for doesn&rsquo;t exist or may have moved.
-          </p>
           <Link href="/map" className={cn(buttonVariants({ variant: "default" }))}>
             Back to the map
           </Link>

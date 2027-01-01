@@ -15,7 +15,7 @@ import { canOpenTrip } from "../access";
 import Link from "next/link";
 import { TreePineIcon } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmSubmitButton } from "@/components/import/confirm-submit-button";
 import { SubmitButton } from "@/components/import/submit-button";
 import { SECTION_HEADER_CLASS, SECTION_TITLE_CLASS } from "@/components/import/wizard-ui";
@@ -139,7 +139,6 @@ export default async function TreesStepPage({ params, searchParams }: TreesStepP
             <TreePineIcon className="size-4 text-primary/70" aria-hidden />
             Enter trees
           </CardTitle>
-          <CardDescription>Add every tree measured at each site, single- or multi-trunk.</CardDescription>
         </CardHeader>
       </Card>
 

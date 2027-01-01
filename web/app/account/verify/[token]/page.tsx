@@ -35,7 +35,7 @@ export default async function VerifyEmailPage({ params }: VerifyEmailPageProps) 
           </CardTitle>
           <CardDescription>
             {result.success
-              ? "Your email address has been confirmed. You can now log in."
+              ? "You can now log in."
               : result.alreadyVerified
                 ? "This email address has already been confirmed."
                 : "This confirmation link doesn't work. If you have used it before, your email is already confirmed and you can log in. Otherwise, register again with the same email to get a new link."}

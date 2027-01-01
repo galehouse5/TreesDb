@@ -23,7 +23,7 @@ import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { signIn } from "@/auth";
 import { makeSessionCookiesSessionOnly, SESSION_ONLY_MARKER } from "@/lib/session-persistence";
 import { sameOriginPath } from "@/lib/same-origin-path";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LoginForm, type LoginFormState } from "./login-form";
 import { isPreviewTestLoginEnabled } from "@/lib/preview-login";
 import { firstParam } from "@/lib/request-params";
@@ -118,7 +118,6 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       <Card>
         <CardHeader className="border-b bg-primary/5">
           <CardTitle as="h1" className="font-semibold text-primary">Log in</CardTitle>
-          <CardDescription>Enter your TreesDb account email and password.</CardDescription>
         </CardHeader>
         <CardContent>
           {previewTestLogin && (

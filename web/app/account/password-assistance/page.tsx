@@ -29,7 +29,7 @@ export default async function PasswordAssistancePage({ searchParams }: PasswordA
         <CardHeader className="border-b bg-primary/5">
           <CardTitle as="h1" className="font-semibold text-primary">Password assistance</CardTitle>
           <CardDescription>
-            Enter your account email and we&rsquo;ll send you a link to reset your password.
+            We&rsquo;ll email you a link to reset your password.
           </CardDescription>
         </CardHeader>
         <CardContent>
