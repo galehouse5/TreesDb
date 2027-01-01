@@ -11,8 +11,9 @@
 //  - Starting viewport cascade (legacy tiers, CoordinatePicker.js): (1) the
 //    coordinates already typed in the target field, at zoom 15; (2) the
 //    caller-supplied `initialView` (e.g. the parent site's coordinates on
-//    the Trees step); (3) the continental-US fallback. (Legacy's geocoder
-//    tier needs a provider the port doesn't have -- deliberately dropped.)
+//    the Trees step); (3) the continental-US fallback. (Legacy
+//    also looked up the site's county; here it is offered in the search box.)
+//  - Address and place search, like legacy's (lib/place-search.ts, D-040).
 //  - Draggable marker (legacy: "Drag this marker into position...") plus
 //    click-to-place, crosshair cursor, and a persistent instruction chip.
 //  - An editable coordinate input inside the dialog, two-way bound to the
@@ -46,6 +47,7 @@ import { XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatLatitude, formatLongitude, type CoordinateFormat } from "@/lib/geo/coordinates";
 import { COORDINATES_FORMAT_ERROR, CoordinatesFormat, parseCoordinates } from "@/lib/units/parse-coordinates";
+import { countySearchText, searchPlace, type Bounds } from "@/lib/place-search";
 import type { Map as MapLibreMap, Marker as MapLibreMarker } from "maplibre-gl";
 
 // Same continental-US-ish placeholder viewport as map-view.tsx.
@@ -55,6 +57,8 @@ const INITIAL_ZOOM = 3.3;
 const SEEDED_ZOOM = 15;
 /** Below this zoom a click spans hundreds of meters per pixel -- warn. */
 const PRECISION_ZOOM = 12;
+
+const IDLE_SEARCH = { status: "idle", message: "" } as const;
 
 export interface CoordinatePickerProps {
   /** `id` of the text `<input>` this picker writes "<lat>, <lng>" into on
@@ -69,6 +73,8 @@ export interface CoordinatePickerProps {
   initialBounds?: string;
   /** Or the area of the option chosen in this select (its `data-bounds`). */
   boundsSelectId?: string;
+  /** The site's county field: offered as a search when there are no coordinates yet. */
+  countyInputId?: string;
 }
 
 /**
@@ -122,7 +128,7 @@ function outputFormatFor(text: string): CoordinateFormat {
   }
 }
 
-export function CoordinatePicker({ targetInputId, label = "Pick on map", initialView, initialBounds, boundsSelectId }: CoordinatePickerProps) {
+export function CoordinatePicker({ targetInputId, label = "Pick on map", initialView, initialBounds, boundsSelectId, countyInputId }: CoordinatePickerProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -139,6 +145,10 @@ export function CoordinatePicker({ targetInputId, label = "Pick on map", initial
   const [coordText, setCoordText] = useState("");
   const [typedError, setTypedError] = useState<string | null>(null);
   const [lowZoom, setLowZoom] = useState(false);
+  const [searchText, setSearchText] = useState("");
+  const [search, setSearch] = useState<{ status: "idle" | "searching" | "found" | "error"; message: string }>(IDLE_SEARCH);
+  /** Bumped by each search and each opening, so a late answer is ignored. */
+  const searchIdRef = useRef(0);
   const [basemap, setBasemap] = useState<"streets" | "satellite">("streets");
 
   const format = (p: { lat: number; lng: number }) =>
@@ -339,6 +349,15 @@ export function CoordinatePicker({ targetInputId, label = "Pick on map", initial
       setCoordText("");
     }
     setTypedError(null);
+    searchIdRef.current++;
+    setSearch(IDLE_SEARCH);
+    const county = countyInputId ? document.getElementById(countyInputId) : null;
+    const state = boundsSelectId ? document.getElementById(boundsSelectId) : null;
+    setSearchText(
+      !fromField && county instanceof HTMLInputElement && state instanceof HTMLSelectElement && state.value
+        ? countySearchText(county.value, state.selectedOptions[0]?.text ?? "")
+        : "",
+    );
     setIsOpen(true);
     dialogRef.current?.showModal();
   }
@@ -364,6 +383,38 @@ export function CoordinatePicker({ targetInputId, label = "Pick on map", initial
       map.easeTo({ center: [typed.lng, typed.lat], zoom: Math.max(map.getZoom(), 13) });
     } else {
       setPicked(typed);
+    }
+  }
+
+  async function runSearch() {
+    if (search.status === "searching") return;
+    if (searchText.trim() === "") {
+      setSearch({ status: "error", message: "Enter an address or place to search for." });
+      return;
+    }
+    const id = ++searchIdRef.current;
+    setSearch({ status: "searching", message: "Searching..." });
+    const view = mapRef.current?.getBounds();
+    const near: Bounds | null = view ? [view.getWest(), view.getSouth(), view.getEast(), view.getNorth()] : null;
+    try {
+      const place = await searchPlace(searchText, near);
+      if (id !== searchIdRef.current) return;
+      if (!place) {
+        setSearch({ status: "error", message: "Nothing found. Try adding the town or state." });
+        return;
+      }
+      const map = mapRef.current;
+      if (place.isPoint) {
+        if (map) (map as unknown as { __place?: (p: { lat: number; lng: number }) => void }).__place?.(place);
+        else setPicked({ lat: place.lat, lng: place.lng });
+        map?.easeTo({ center: [place.lng, place.lat], zoom: 16 });
+      } else if (place.bounds) {
+        map?.fitBounds(place.bounds, { padding: 16 });
+      }
+      setSearch({ status: "found", message: place.isPoint ? `Pin placed at ${place.name}` : `Showing ${place.name}` });
+    } catch {
+      if (id !== searchIdRef.current) return;
+      setSearch({ status: "error", message: "Search isn't available right now. You can still use the map." });
     }
   }
 
@@ -423,6 +474,37 @@ export function CoordinatePicker({ targetInputId, label = "Pick on map", initial
           >
             <XIcon className="size-4" aria-hidden />
           </button>
+        </div>
+        <div className="shrink-0 border-b border-border bg-card p-3">
+          <div className="flex items-center gap-2">
+            {/* No <form>: the dialog sits inside the step's own form. */}
+            <input
+              type="search"
+              aria-label="Search for an address or place"
+              placeholder="Address, park or town"
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  void runSearch();
+                }
+              }}
+              aria-describedby={`${targetInputId}-picker-search`}
+              className="h-8 w-full min-w-0 rounded-md border border-input bg-transparent px-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+            />
+            <Button type="button" variant="outline" disabled={search.status === "searching"} onClick={() => void runSearch()}>
+              Search
+            </Button>
+          </div>
+          <p
+            id={`${targetInputId}-picker-search`}
+            role="status"
+            className={`text-xs ${search.message ? "mt-1.5" : ""} ${search.status === "error" ? "text-destructive" : "text-muted-foreground"}`}
+          >
+            {search.message}
+            {search.status === "found" ? " (© OpenStreetMap contributors)" : ""}
+          </p>
         </div>
         {/* Explicit height as the flex BASIS (not flex-1: inside a content-
             sized dialog, flex-grow against an auto height collapses to the

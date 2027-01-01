@@ -355,7 +355,11 @@ function SiteEditCard({
                 aria-invalid={!!errorFor(errors, "coordinates")}
                 aria-describedby={errorFor(errors, "coordinates") ? "coordinates-error" : undefined}
               />
-              <CoordinatePicker targetInputId={coordinatesInputId} boundsSelectId={`stateId-${site.id}`} />
+              <CoordinatePicker
+                targetInputId={coordinatesInputId}
+                boundsSelectId={`stateId-${site.id}`}
+                countyInputId={`county-${site.id}`}
+              />
             </div>
             {errors
               .filter((e) => e.field === "coordinates")

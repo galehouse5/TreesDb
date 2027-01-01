@@ -520,3 +520,20 @@ made in this plan; the executor appends from D-016 onward.
 - Names follow existing sites: "Hartford", "Orleans Parish", "Baltimore City".
   It uses the 2020 counties, because newer data has planning regions in place of
   Connecticut's counties.
+
+## D-040: Address search in the map picker uses OpenStreetMap
+
+- Date / phase: 2027-01-01, after Phase 4. Chosen by the repo owner.
+- Legacy's picker had an address box backed by Google's geocoder. The migration
+  had dropped it. It is back, using OpenStreetMap's public Nominatim service,
+  which needs no key.
+- An address drops the pin. A larger place, such as a county or park, only moves
+  the map. With no coordinates yet, the box starts with the site's county.
+  Legacy looked that county up by itself; here someone presses Search.
+- Nominatim's usage policy
+  (https://operations.osmfoundation.org/policies/nominatim/) allows at most one
+  request a second across the whole site, forbids searching while typing, and
+  requires credit. Access can be withdrawn. `lib/place-search.ts` follows it.
+  Each browser spaces its own requests; nothing counts them across visitors, so
+  a much busier site should switch services (`NEXT_PUBLIC_PLACE_SEARCH_URL`).
+- The visitor's browser sends the search text straight to OpenStreetMap.

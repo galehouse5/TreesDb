@@ -43,6 +43,26 @@ test("a trip can be imported, found and removed", async ({ page }) => {
   await page.locator('[name="coordinates"]').fill("41.5, -76.5");
   await page.waitForTimeout(1500);
   await expect(county).toHaveValue("Typed by hand");
+
+  // Address search in the picker, answered here instead of by OpenStreetMap.
+  await page.route("https://nominatim.openstreetmap.org/**", (route) =>
+    route.fulfill({
+      json: route.request().url().includes("Nowhere")
+        ? []
+        : [{ lat: "42.4501", lon: "-76.4801", display_name: "1 Oak St, Ithaca", boundingbox: ["42.45", "42.4502", "-76.4802", "-76.48"] }],
+    }),
+  );
+  await page.getByRole("button", { name: "Pick on map" }).click();
+  const placeSearch = page.getByRole("searchbox", { name: "Search for an address or place" });
+  await placeSearch.fill("Nowhere");
+  await placeSearch.press("Enter");
+  await expect(page.getByText("Nothing found.")).toBeVisible();
+  await placeSearch.fill("1 Oak St");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await expect(page.getByText("Pin placed at 1 Oak St, Ithaca")).toBeVisible();
+  await page.getByRole("button", { name: "Use this location" }).click();
+  await expect(page.locator('[name="coordinates"]')).toHaveValue(/^42\.45010, -0?76\.48010$/);
+
   await page.locator('[name="coordinates"]').fill("42.44333, -76.5");
   await page.locator('[name="stateId"]').selectOption({ label: await stateLabel(page) });
   await page.locator('[name="county"]').fill("Tompkins");
