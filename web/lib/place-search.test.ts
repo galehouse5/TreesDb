@@ -10,7 +10,11 @@ describe("placeSearchUrl", () => {
   it("favours the area in view", () => {
     const params = new URL(placeSearchUrl("Oak St & Main", [-80, 40, -72, 45])).searchParams;
     expect(params.get("q")).toBe("Oak St & Main");
-    expect(params.get("viewbox")).toBe("-80.00,40.00,-72.00,45.00");
+    expect(params.get("viewbox")).toBe("-80.50,39.50,-71.50,45.50");
+  });
+  it("still sends a usable area when zoomed in on a street", () => {
+    const params = new URL(placeSearchUrl("x", [-73.988, 40.747, -73.983, 40.75])).searchParams;
+    expect(params.get("viewbox")).toBe("-74.49,40.25,-73.48,41.25");
   });
   it("leaves out an area that crosses the date line", () => {
     expect(new URL(placeSearchUrl("x", [172, 51, 230, 71])).searchParams.has("viewbox")).toBe(false);
@@ -21,6 +25,10 @@ describe("parsePlace", () => {
   it("treats an address as a point and a county as an area", () => {
     expect(parsePlace([house])).toMatchObject({ lat: 42.4433, lng: -76.5, isPoint: true });
     expect(parsePlace([county])).toMatchObject({ isPoint: false, bounds: [-76.7, 42.26, -76.24, 42.63] });
+  });
+  it("shortens a long name at a comma", () => {
+    const display_name = "Empire State Building, 350, 5th Avenue, Koreatown, Manhattan Community Board 5, New York County, New York";
+    expect(parsePlace([{ ...house, display_name }])?.name).toBe("Empire State Building, 350, 5th Avenue, Koreatown, Manhattan Community Board 5...");
   });
   it("finds nothing in an empty or unexpected answer", () => {
     for (const body of [[], {}, null, [{ lat: "x" }]]) expect(parsePlace(body)).toBeNull();

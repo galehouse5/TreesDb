@@ -13,6 +13,11 @@ const SEARCH_URL = process.env.NEXT_PUBLIC_PLACE_SEARCH_URL || "https://nominati
 const MIN_INTERVAL_MS = 1_100;
 /** Results wider than this (about 2 km) are areas: show them, but don't drop a pin in the middle. */
 const MAX_PIN_SPAN_DEGREES = 0.02;
+/** Zoomed in on a street, the area in view says little about the next search, and
+ * Nominatim refuses one that rounds to nothing. So look around it as well. */
+const NEARBY_DEGREES = 0.5;
+/** OpenStreetMap names list every district and county: keep the start. */
+const MAX_NAME_LENGTH = 80;
 
 /** west, south, east, north */
 export type Bounds = [number, number, number, number];
@@ -32,10 +37,22 @@ export function placeSearchUrl(query: string, near: Bounds | null): string {
   url.searchParams.set("format", "jsonv2");
   url.searchParams.set("limit", "1");
   url.searchParams.set("q", query);
-  if (near && near[0] >= -180 && near[2] <= 180 && near[0] < near[2]) {
-    url.searchParams.set("viewbox", near.map((n) => n.toFixed(2)).join(","));
+  if (near) {
+    const west = near[0] - NEARBY_DEGREES;
+    const south = Math.max(near[1] - NEARBY_DEGREES, -90);
+    const east = near[2] + NEARBY_DEGREES;
+    const north = Math.min(near[3] + NEARBY_DEGREES, 90);
+    if (west >= -180 && east <= 180) {
+      url.searchParams.set("viewbox", [west, south, east, north].map((n) => n.toFixed(2)).join(","));
+    }
   }
   return url.toString();
+}
+
+function shortName(name: string): string {
+  if (name.length <= MAX_NAME_LENGTH) return name;
+  const cut = name.lastIndexOf(",", MAX_NAME_LENGTH);
+  return `${name.slice(0, cut > 0 ? cut : MAX_NAME_LENGTH)}...`;
 }
 
 export function parsePlace(body: unknown): Place | null {
@@ -49,7 +66,7 @@ export function parsePlace(body: unknown): Place | null {
   const bounds: Bounds | null =
     box.length === 4 && box.every(Number.isFinite) ? [box[2], box[0], box[3], box[1]] : null;
   const span = bounds ? Math.max(bounds[2] - bounds[0], bounds[3] - bounds[1]) : 0;
-  return { name: String(first.display_name ?? ""), lat, lng, bounds, isPoint: span <= MAX_PIN_SPAN_DEGREES };
+  return { name: shortName(String(first.display_name ?? "")), lat, lng, bounds, isPoint: span <= MAX_PIN_SPAN_DEGREES };
 }
 
 const found = new Map<string, Place | null>();
