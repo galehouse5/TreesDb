@@ -3,7 +3,7 @@
 // why this goes beyond the trimmed legacy `ImportTreeModel`/
 // `ImportTreeModel.cshtml`): CommonName/ScientificName, Status/AgeClass/
 // AgeType/Age, Height(+method)/Girth/CrownSpread/Elevation, Terrain type,
-// Coordinates, General comments, plus a tree-type toggle and (multi-trunk
+// Coordinates, General comments, plus, for trees already saved as multi-trunk (D-043), a tree-type toggle and (multi-trunk
 // only) Form type, Combined girth number of trunks, and a trunk sub-form
 // list with add/remove.
 import type { ReactNode } from "react";
@@ -136,7 +136,10 @@ export function TreeForm({
   const requiredErrors = redisplay?.requiredErrors ?? [];
   const optionalErrors = redisplay?.optionalErrors ?? [];
   const trunkErrorsById = redisplay?.trunkErrors ?? {};
-  const isMulti = input.treeType === ImportTreeType.MultiTrunk;
+  // D-043: multi-trunk isn't offered for now. A tree already saved as one keeps
+  // its fields, so editing it doesn't drop its trunks.
+  const savedAsMulti = tree.type === ImportTreeType.MultiTrunk;
+  const isMulti = savedAsMulti && input.treeType === ImportTreeType.MultiTrunk;
 
   return (
     <div className="rounded-lg border bg-card p-4 shadow-sm">
@@ -155,31 +158,35 @@ export function TreeForm({
         <input type="hidden" name="ignoreOptionalErrors" value={optionalErrors.length > 0 ? "true" : "false"} />
         <input type="hidden" name="trunkIds" value={trunks.map((t) => t.id).join(",")} />
 
-        <div className="space-y-1">
-          <span className="block text-sm font-medium">Tree type</span>
-          <div className="flex gap-4 text-sm">
-            <label className="flex items-center gap-1.5">
-              <input
-                type="radio"
-                name="treeType"
-                value={ImportTreeType.SingleTrunk}
-                defaultChecked={!isMulti}
-                className="accent-primary"
-              />
-              Single trunk
-            </label>
-            <label className="flex items-center gap-1.5">
-              <input
-                type="radio"
-                name="treeType"
-                value={ImportTreeType.MultiTrunk}
-                defaultChecked={isMulti}
-                className="accent-primary"
-              />
-              Multi trunk
-            </label>
+        {savedAsMulti ? (
+          <div className="space-y-1">
+            <span className="block text-sm font-medium">Tree type</span>
+            <div className="flex gap-4 text-sm">
+              <label className="flex items-center gap-1.5">
+                <input
+                  type="radio"
+                  name="treeType"
+                  value={ImportTreeType.SingleTrunk}
+                  defaultChecked={!isMulti}
+                  className="accent-primary"
+                />
+                Single trunk
+              </label>
+              <label className="flex items-center gap-1.5">
+                <input
+                  type="radio"
+                  name="treeType"
+                  value={ImportTreeType.MultiTrunk}
+                  defaultChecked={isMulti}
+                  className="accent-primary"
+                />
+                Multi trunk
+              </label>
+            </div>
           </div>
-        </div>
+        ) : (
+          <input type="hidden" name="treeType" value={ImportTreeType.SingleTrunk} />
+        )}
 
         <SpeciesFields
           treeId={tree.id}

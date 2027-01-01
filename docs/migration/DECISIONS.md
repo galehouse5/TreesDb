@@ -569,3 +569,15 @@ made in this plan; the executor appends from D-016 onward.
 - To finish retiring passwords: delete the password pages, `lib/auth-flow.ts`,
   the `PASSWORD_LOGIN` switch and the password columns, and give codes columns
   of their own.
+
+## D-043: Multi-trunk trees aren't offered for now
+
+- Date / phase: 2027-01-01, after Phase 4. Chosen by the repo owner.
+- The legacy site has a multi-trunk type in its code but never offered it: its
+  import page only makes single-trunk trees. Our import form did offer it. That
+  choice is now hidden, so every new tree is single-trunk.
+- A tree already saved as multi-trunk still shows its trunk fields, so editing it
+  loses nothing. The tables, validation, merge and tests are unchanged.
+- To come back to later: trunk-by-trunk entry with a fuller screen for it. To
+  offer the type again, remove the `savedAsMulti` condition in
+  `web/app/import/[tripId]/trees/tree-form.tsx`.
