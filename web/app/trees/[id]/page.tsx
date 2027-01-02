@@ -31,7 +31,7 @@ import { readUnitsPreference } from "@/lib/units/cookie";
 import type { Units } from "@/lib/units/format";
 import { speciesSlug } from "@/lib/slug";
 import { ExportDataLink, KeyFigures, Portlet, PhotoSummaryTable, ReportRow, ReportTable, PageTitle, ViewOnMapLink } from "@/components/details/report-table";
-import { TreeIndexNotes } from "@/components/details/metric-notes";
+import { CALCULATED_COORDINATES_HELP, treeScoreHelp, type TreeScore } from "@/components/details/field-help-text";
 import { MeasurementView } from "./measurement-view";
 import {
   calculateTDI2,
@@ -44,6 +44,7 @@ import {
   formatPlainFixed2OrNotEnough,
   formatStateWithCountry,
   formatVolumeField,
+  isSpecifiedFormat,
   selectCoordinatesRow,
 } from "@/components/details/legacy-format";
 import { parseId } from "@/lib/request-params";
@@ -65,7 +66,7 @@ export async function generateMetadata({ params }: TreeDetailsPageProps): Promis
   return { title: `${data.scientificName} (${data.commonName}) - TreesDb` };
 }
 
-function championPointsRow(championPoints: number | null, abbreviated: number | null) {
+function championPointsRow(championPoints: number | null, abbreviated: number | null): { label: TreeScore; value: string } {
   if (championPoints !== null) return { label: "Champion points", value: formatPlainFixed2(championPoints) };
   if (abbreviated !== null) return { label: "Champion points (abbreviated)", value: formatPlainFixed2(abbreviated) };
   return { label: "Champion points", value: "(not enough data)" };
@@ -118,6 +119,12 @@ function treeCardTable(
   const height = formatDistanceField(f.height, f.heightInputFormat, units);
   const girth = formatDistanceField(f.girth, f.girthInputFormat, units, "subprefix");
   const crownSpread = formatDistanceField(f.crownSpread, f.crownSpreadInputFormat, units);
+  const measured = {
+    height: isSpecifiedFormat(f.heightInputFormat),
+    girth: isSpecifiedFormat(f.girthInputFormat),
+    crownSpread: isSpecifiedFormat(f.crownSpreadInputFormat),
+  };
+  const help = (score: TreeScore, value: number | null) => treeScoreHelp(score, value, measured);
   return (
     <div key={key}>
       <KeyFigures
@@ -144,11 +151,11 @@ function treeCardTable(
         </ReportRow>
         <ReportRow label="Girth" hidden>{girth}</ReportRow>
         <ReportRow label="Crown spread" hidden>{crownSpread}</ReportRow>
-        <ReportRow label="ENTSPTS2">{formatPlainFixed2OrNotEnough(f.entspts2)}</ReportRow>
-        <ReportRow label="ENTSPTS">{formatPlainFixed2OrNotEnough(f.entspts)}</ReportRow>
-        <ReportRow label="TDI3">{formatPlainFixed2OrNotEnough(tdi3)}</ReportRow>
-        <ReportRow label="TDI2">{formatPlainFixed2OrNotEnough(tdi2)}</ReportRow>
-        <ReportRow label={champion.label}>{champion.value}</ReportRow>
+        <ReportRow label="ENTSPTS2" help={help("ENTSPTS2", f.entspts2)}>{formatPlainFixed2OrNotEnough(f.entspts2)}</ReportRow>
+        <ReportRow label="ENTSPTS" help={help("ENTSPTS", f.entspts)}>{formatPlainFixed2OrNotEnough(f.entspts)}</ReportRow>
+        <ReportRow label="TDI3" help={help("TDI3", tdi3)}>{formatPlainFixed2OrNotEnough(tdi3)}</ReportRow>
+        <ReportRow label="TDI2" help={help("TDI2", tdi2)}>{formatPlainFixed2OrNotEnough(tdi2)}</ReportRow>
+        <ReportRow label={champion.label} help={help(champion.label, f.championPoints ?? f.abbreviatedChampionPoints)}>{champion.value}</ReportRow>
         <ReportRow label="Diameter">{formatDistanceField(f.diameter, f.diameterInputFormat, units, "subprefix")}</ReportRow>
         <ReportRow label="Conical volume">{formatVolumeField(f.conicalVolume, f.conicalVolumeInputFormat, units)}</ReportRow>
         <ReportRow label="General comments" tone="text">
@@ -246,14 +253,13 @@ export default async function TreeDetailsPage({ params }: TreeDetailsPageProps) 
             measurers={measurementMeasurers}
             defaultIndex={defaultIndex}
           />
-          <TreeIndexNotes />
         </Portlet>
 
         <div className="flex flex-col gap-6">
         <Portlet heading="Location">
           <div id="LocationSummary">
             <ReportTable>
-              <ReportRow label={coordinatesRow.label}>{coordinatesRow.value}</ReportRow>
+              <ReportRow label={coordinatesRow.label} help={coordinatesRow.kind === "calculated" ? CALCULATED_COORDINATES_HELP.tree : undefined}>{coordinatesRow.value}</ReportRow>
               <ReportRow label="Site" tone="text">
                 <Link href={`/sites/${data.siteId}`} className="text-link hover:underline">
                   {data.siteName}

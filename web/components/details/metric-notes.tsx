@@ -1,4 +1,4 @@
-/** What the site, state and tree index numbers mean. Formulas: db/queries/metrics.sql.ts, calculateTDI2/3, TMD.Model Measurement.cs. */
+/** What the index columns in the /locations tables mean. Detail pages explain them field by field (field-help-text.ts). */
 
 function Notes({ summary, children }: { summary: string; children: React.ReactNode }) {
   return (
@@ -23,24 +23,6 @@ export function RuckerIndexNotes() {
         A dash means the place doesn&apos;t have that many species measured yet. A species without a height or girth counts
         as zero, which lowers the average.
       </p>
-    </Notes>
-  );
-}
-
-export function TreeIndexNotes() {
-  return (
-    <Notes summary="What are ENTSPTS and TDI?">
-      <p>
-        <strong>ENTSPTS</strong>: height × girth, in feet. <strong>ENTSPTS2</strong>: height × girth² ÷ 100.
-      </p>
-      <p>
-        <strong>TDI2</strong> (Tree Dimension Index): height and girth, each as a share of the largest recorded for the
-        species, added together. <strong>TDI3</strong> adds crown spread. A tree holding every record scores 2 or 3.
-      </p>
-      <p>
-        <strong>Champion points</strong>: girth in inches + height in feet + a quarter of the average crown spread in feet.
-      </p>
-      <p>A dash means there aren&apos;t enough measurements yet.</p>
     </Notes>
   );
 }

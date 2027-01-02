@@ -31,7 +31,7 @@ import { readUnitsPreference } from "@/lib/units/cookie";
 import { distanceSubunit, formatDistance } from "@/lib/units/format";
 import { speciesSlug } from "@/lib/slug";
 import { ExportDataLink, Portlet, PhotoSummaryTable, ReportRow, ReportTable, PageTitle, ViewOnMapLink } from "@/components/details/report-table";
-import { RuckerIndexNotes } from "@/components/details/metric-notes";
+import { CALCULATED_COORDINATES_HELP, ruckerHelp } from "@/components/details/field-help-text";
 import { BrowseGrid, type BrowseGridColumn, type BrowseGridRow } from "@/components/grids/browse-grid";
 import {
   concatenateNames,
@@ -202,12 +202,12 @@ export default async function SiteDetailsPage({ params, searchParams }: SiteDeta
           <div id="SiteSummary">
             <ReportTable>
               <ReportRow label="Name" hidden>{data.name}</ReportRow>
-              <ReportRow label="RHI5">{formatRuckerField(data.computedRhi5, units)}</ReportRow>
-              <ReportRow label="RHI10">{formatRuckerField(data.computedRhi10, units)}</ReportRow>
-              <ReportRow label="RHI20">{formatRuckerField(data.computedRhi20, units)}</ReportRow>
-              <ReportRow label="RGI5">{formatRuckerField(data.computedRgi5, units)}</ReportRow>
-              <ReportRow label="RGI10">{formatRuckerField(data.computedRgi10, units)}</ReportRow>
-              <ReportRow label="RGI20">{formatRuckerField(data.computedRgi20, units)}</ReportRow>
+              <ReportRow label="RHI5" help={ruckerHelp("height", 5, data.computedRhi5, grid.totalCount)}>{formatRuckerField(data.computedRhi5, units)}</ReportRow>
+              <ReportRow label="RHI10" help={ruckerHelp("height", 10, data.computedRhi10, grid.totalCount)}>{formatRuckerField(data.computedRhi10, units)}</ReportRow>
+              <ReportRow label="RHI20" help={ruckerHelp("height", 20, data.computedRhi20, grid.totalCount)}>{formatRuckerField(data.computedRhi20, units)}</ReportRow>
+              <ReportRow label="RGI5" help={ruckerHelp("girth", 5, data.computedRgi5, grid.totalCount)}>{formatRuckerField(data.computedRgi5, units)}</ReportRow>
+              <ReportRow label="RGI10" help={ruckerHelp("girth", 10, data.computedRgi10, grid.totalCount)}>{formatRuckerField(data.computedRgi10, units)}</ReportRow>
+              <ReportRow label="RGI20" help={ruckerHelp("girth", 20, data.computedRgi20, grid.totalCount)}>{formatRuckerField(data.computedRgi20, units)}</ReportRow>
               <ReportRow label="Trees measured">
                 {data.computedTreesMeasuredCount === null ? "" : String(data.computedTreesMeasuredCount)}
               </ReportRow>
@@ -224,14 +224,13 @@ export default async function SiteDetailsPage({ params, searchParams }: SiteDeta
               </ReportRow>
             </ReportTable>
           </div>
-          <RuckerIndexNotes />
         </Portlet>
 
         <div className="flex flex-col gap-6">
         <Portlet heading="Location">
           <div id="LocationSummary">
             <ReportTable>
-              <ReportRow label={coordinatesRow.label}>{coordinatesRow.value}</ReportRow>
+              <ReportRow label={coordinatesRow.label} help={coordinatesRow.kind === "calculated" ? CALCULATED_COORDINATES_HELP.site : undefined}>{coordinatesRow.value}</ReportRow>
               <ReportRow label="Ownership type" hidden={data.ownershipType === ""}>{data.ownershipType}</ReportRow>
               <ReportRow label="County" hidden={data.county === ""}>{data.county}</ReportRow>
               <ReportRow label="State" tone="text">

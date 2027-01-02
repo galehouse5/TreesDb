@@ -603,3 +603,13 @@ made in this plan; the executor appends from D-016 onward.
   taken out again the same day; they stay as rows.
 - All the original rows and words stay in the HTML for the parity check. The dash
   is drawn by CSS so the check doesn't read it.
+
+## D-046: Score explanations open from the field name
+
+- Date / phase: 2027-01-01, after Phase 4. Chosen by the repo owner from mock-ups.
+- On tree, site and state pages a dashed underline marks a field name that opens
+  an explanation: the tree scores, RHI and RGI, and "Coordinates (calculated)".
+  When a score is missing, it also says why. These replace the "What are ...?"
+  notes, which stay only on the locations page, where the indexes are columns.
+- They open on tap, click or the keyboard rather than on hover, which phones
+  don't have.

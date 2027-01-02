@@ -39,6 +39,8 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { DownloadIcon, MapIcon } from "lucide-react";
+import { FieldHelp } from "./field-help";
+import type { FieldHelpText } from "./field-help-text";
 import { type SqlTag, defaultSql } from "@/db/queries/sql-tag";
 
 /** Legacy `NullDisplayText`/gated-empty conventions ("(no data)", "(none)", "(not enough data)", "(private)") plus a bare empty string (e.g. `computedTreesMeasuredCount === null ? "" : ...`, which has no NullDisplayText override in legacy). */
@@ -77,6 +79,7 @@ export function ReportRow({
   label,
   tone = "data",
   hidden = false,
+  help,
   children,
 }: {
   label: string;
@@ -91,13 +94,17 @@ export function ReportRow({
   tone?: "data" | "text";
   /** Kept in the page for the parity check, which reads the HTML, but not shown: `KeyFigures` or the page title shows it. */
   hidden?: boolean;
+  /** Makes the label open an explanation (D-046). */
+  help?: FieldHelpText;
   children: ReactNode;
 }) {
   const emptyText = typeof children === "string" && isEmptyValueText(children) ? children : null;
   const isPrivate = emptyText === "(private)";
   return (
     <tr hidden={hidden || (tone === "text" && emptyText !== null && !isPrivate)}>
-      <td className="description w-2/5 py-1.5 pr-3 align-top text-muted-foreground">{label}</td>
+      <td className="description w-2/5 py-1.5 pr-3 align-top text-muted-foreground">
+        {help ? <FieldHelp label={label} help={help} /> : label}
+      </td>
       <td className="value py-1.5 align-top text-right break-words whitespace-normal [overflow-wrap:anywhere] [&_a]:inline-flex [&_a]:items-center [&_a]:py-2 [&_a]:-my-2 [&_a]:underline [&_a]:underline-offset-4 [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-2 [&_a]:focus-visible:outline-ring [&_a]:rounded-sm">
         {isPrivate || (emptyText !== null && tone === "text") ? (
           <span className="text-muted-foreground">{emptyText}</span>

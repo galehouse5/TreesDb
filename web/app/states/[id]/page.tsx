@@ -46,7 +46,7 @@ import { readUnitsPreference } from "@/lib/units/cookie";
 import { Units, distanceSubunit, formatDistance, formatRuckerIndex } from "@/lib/units/format";
 import { speciesSlug } from "@/lib/slug";
 import { ExportDataLink, Portlet, ReportRow, ReportTable, PageTitle } from "@/components/details/report-table";
-import { RuckerIndexNotes } from "@/components/details/metric-notes";
+import { ruckerHelp } from "@/components/details/field-help-text";
 import { BrowseGrid, type BrowseGridColumn, type BrowseGridRow } from "@/components/grids/browse-grid";
 import { codeOf, formatCoordinatesValue, formatDateMMDDYYYY, formatRuckerField, isValidAndSpecifiedFormat } from "@/components/details/legacy-format";
 import { firstParam, parseBoolParam, parseId, parseNumberParam } from "@/lib/request-params";
@@ -207,18 +207,17 @@ export default async function StateDetailsPage({ params, searchParams }: StateDe
           <ReportTable>
             <ReportRow label="Name" hidden>{data.name}</ReportRow>
             <ReportRow label="Code">{codeOf(data.doubleLetterCode, data.tripleLetterCode)}</ReportRow>
-            <ReportRow label="RHI5">{formatRuckerField(data.computedRhi5, units)}</ReportRow>
-            <ReportRow label="RHI10">{formatRuckerField(data.computedRhi10, units)}</ReportRow>
-            <ReportRow label="RHI20">{formatRuckerField(data.computedRhi20, units)}</ReportRow>
-            <ReportRow label="RGI5">{formatRuckerField(data.computedRgi5, units)}</ReportRow>
-            <ReportRow label="RGI10">{formatRuckerField(data.computedRgi10, units)}</ReportRow>
-            <ReportRow label="RGI20">{formatRuckerField(data.computedRgi20, units)}</ReportRow>
+            <ReportRow label="RHI5" help={ruckerHelp("height", 5, data.computedRhi5, speciesGrid.totalCount)}>{formatRuckerField(data.computedRhi5, units)}</ReportRow>
+            <ReportRow label="RHI10" help={ruckerHelp("height", 10, data.computedRhi10, speciesGrid.totalCount)}>{formatRuckerField(data.computedRhi10, units)}</ReportRow>
+            <ReportRow label="RHI20" help={ruckerHelp("height", 20, data.computedRhi20, speciesGrid.totalCount)}>{formatRuckerField(data.computedRhi20, units)}</ReportRow>
+            <ReportRow label="RGI5" help={ruckerHelp("girth", 5, data.computedRgi5, speciesGrid.totalCount)}>{formatRuckerField(data.computedRgi5, units)}</ReportRow>
+            <ReportRow label="RGI10" help={ruckerHelp("girth", 10, data.computedRgi10, speciesGrid.totalCount)}>{formatRuckerField(data.computedRgi10, units)}</ReportRow>
+            <ReportRow label="RGI20" help={ruckerHelp("girth", 20, data.computedRgi20, speciesGrid.totalCount)}>{formatRuckerField(data.computedRgi20, units)}</ReportRow>
             <ReportRow label="Trees measured">
               {data.computedTreesMeasuredCount === null ? "" : String(data.computedTreesMeasuredCount)}
             </ReportRow>
             <ReportRow label="Last measurement date">{formatDateMMDDYYYY(data.computedLastMeasurementDate)}</ReportRow>
           </ReportTable>
-          <RuckerIndexNotes />
         </Portlet>
 
         <Portlet heading="Location">
