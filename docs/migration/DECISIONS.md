@@ -613,3 +613,14 @@ made in this plan; the executor appends from D-016 onward.
   notes, which stay only on the locations page, where the indexes are columns.
 - They open on tap, click or the keyboard rather than on hover, which phones
   don't have.
+
+## D-047: Login codes are limited by visitor as well as by address
+
+- Date / phase: 2027-01-02, before Phase 4's switch.
+- One visitor can have 20 codes sent in an hour, whatever addresses they type
+  (`lib/visitor-limit.ts`). Without it, one person could send mail to a great
+  many addresses and use up the sending allowance everyone logs in with.
+- Counts stay in the server's memory: no cost, no database change, and no IP
+  addresses kept. Each running copy of the app counts separately, so it is a
+  brake rather than an exact limit. The repo owner chose not to use Vercel's
+  firewall rule for this, because it is billed.

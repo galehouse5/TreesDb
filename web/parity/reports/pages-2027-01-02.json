@@ -1,0 +1,2427 @@
+{
+  "category": "pages",
+  "generatedAt": "2027-01-02T05:09:43.427Z",
+  "checksRun": 380125,
+  "pass": 376378,
+  "fail": 3641,
+  "waived": 106,
+  "diffs": [
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/2/Details",
+      "field": "sitesGrid.rows",
+      "expected": {
+        "cells": [
+          "Beech Creek In Overflow National Wildlife Refuge",
+          "130.96",
+          "127.12",
+          "11.65",
+          "10.41"
+        ],
+        "links": [
+          {
+            "text": "Beech Creek In Overflow National Wildlife Refuge",
+            "href": "/Browse/Sites/41012/Details"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/2/Details: sitesGrid grid row [\"Beech Creek In Overflow National Wildlife Refuge\",\"130.96\",\"127.12\",\"11.65\",\"10.41\"] present in legacy but missing from new"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/2/Details",
+      "field": "sitesGrid.rows",
+      "expected": {
+        "cells": [
+          "Bois D'arc Creek Wildlife Management Area",
+          "52.78",
+          "-",
+          "6.67",
+          "-"
+        ],
+        "links": [
+          {
+            "text": "Bois D'arc Creek Wildlife Management Area",
+            "href": "/Browse/Sites/40959/Details"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/2/Details: sitesGrid grid row [\"Bois D'arc Creek Wildlife Management Area\",\"52.78\",\"-\",\"6.67\",\"-\"] present in legacy but missing from new"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/2/Details",
+      "field": "sitesGrid.rows",
+      "expected": {
+        "cells": [
+          "Cane Creek State Park",
+          "126.28",
+          "123.57",
+          "10.32",
+          "9.01"
+        ],
+        "links": [
+          {
+            "text": "Cane Creek State Park",
+            "href": "/Browse/Sites/40944/Details"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/2/Details: sitesGrid grid row [\"Cane Creek State Park\",\"126.28\",\"123.57\",\"10.32\",\"9.01\"] present in legacy but missing from new"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/2/Details",
+      "field": "sitesGrid.rows",
+      "expected": {
+        "cells": [
+          "Choctaw Island Wildlife Management Area",
+          "104.56",
+          "-",
+          "9.95",
+          "-"
+        ],
+        "links": [
+          {
+            "text": "Choctaw Island Wildlife Management Area",
+            "href": "/Browse/Sites/40971/Details"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/2/Details: sitesGrid grid row [\"Choctaw Island Wildlife Management Area\",\"104.56\",\"-\",\"9.95\",\"-\"] present in legacy but missing from new"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/2/Details",
+      "field": "sitesGrid.rows",
+      "expected": {
+        "cells": [
+          "Felsenthal Nationalwildlife Refuge",
+          "43.98",
+          "-",
+          "3.67",
+          "-"
+        ],
+        "links": [
+          {
+            "text": "Felsenthal Nationalwildlife Refuge",
+            "href": "/Browse/Sites/40947/Details"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/2/Details: sitesGrid grid row [\"Felsenthal Nationalwildlife Refuge\",\"43.98\",\"-\",\"3.67\",\"-\"] present in legacy but missing from new"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/2/Details",
+      "field": "sitesGrid.rows",
+      "expected": {
+        "cells": [
+          "Hot Springs National Park",
+          "51.64",
+          "-",
+          "5.10",
+          "-"
+        ],
+        "links": [
+          {
+            "text": "Hot Springs National Park",
+            "href": "/Browse/Sites/38344/Details"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/2/Details: sitesGrid grid row [\"Hot Springs National Park\",\"51.64\",\"-\",\"5.10\",\"-\"] present in legacy but missing from new"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/2/Details",
+      "field": "sitesGrid.rows",
+      "expected": {
+        "cells": [
+          "Levi Wilcoxan Demostration Forest",
+          "121.58",
+          "-",
+          "10.87",
+          "-"
+        ],
+        "links": [
+          {
+            "text": "Levi Wilcoxan Demostration Forest",
+            "href": "/Browse/Sites/40622/Details"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/2/Details: sitesGrid grid row [\"Levi Wilcoxan Demostration Forest\",\"121.58\",\"-\",\"10.87\",\"-\"] present in legacy but missing from new"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/2/Details",
+      "field": "sitesGrid.rows",
+      "actual": {
+        "cells": [
+          "Beech Creek In Overflow National Wildlife Refuge",
+          "43.653",
+          "42.373",
+          "3.883",
+          "3.469"
+        ],
+        "links": [
+          {
+            "text": "Beech Creek In Overflow National Wildlife Refuge",
+            "href": "/sites/41012"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/2/Details: sitesGrid grid row [\"Beech Creek In Overflow National Wildlife Refuge\",\"43.653\",\"42.373\",\"3.883\",\"3.469\"] present in new but not in legacy"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/2/Details",
+      "field": "sitesGrid.rows",
+      "actual": {
+        "cells": [
+          "Bois D'arc Creek Wildlife Management Area",
+          "17.593",
+          "-",
+          "2.222",
+          "-"
+        ],
+        "links": [
+          {
+            "text": "Bois D'arc Creek Wildlife Management Area",
+            "href": "/sites/40959"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/2/Details: sitesGrid grid row [\"Bois D'arc Creek Wildlife Management Area\",\"17.593\",\"-\",\"2.222\",\"-\"] present in new but not in legacy"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/2/Details",
+      "field": "sitesGrid.rows",
+      "actual": {
+        "cells": [
+          "Cane Creek State Park",
+          "42.093",
+          "41.190",
+          "3.439",
+          "3.003"
+        ],
+        "links": [
+          {
+            "text": "Cane Creek State Park",
+            "href": "/sites/40944"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/2/Details: sitesGrid grid row [\"Cane Creek State Park\",\"42.093\",\"41.190\",\"3.439\",\"3.003\"] present in new but not in legacy"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/2/Details",
+      "field": "sitesGrid.rows",
+      "actual": {
+        "cells": [
+          "Choctaw Island Wildlife Management Area",
+          "34.853",
+          "-",
+          "3.317",
+          "-"
+        ],
+        "links": [
+          {
+            "text": "Choctaw Island Wildlife Management Area",
+            "href": "/sites/40971"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/2/Details: sitesGrid grid row [\"Choctaw Island Wildlife Management Area\",\"34.853\",\"-\",\"3.317\",\"-\"] present in new but not in legacy"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/2/Details",
+      "field": "sitesGrid.rows",
+      "actual": {
+        "cells": [
+          "Felsenthal Nationalwildlife Refuge",
+          "14.660",
+          "-",
+          "1.222",
+          "-"
+        ],
+        "links": [
+          {
+            "text": "Felsenthal Nationalwildlife Refuge",
+            "href": "/sites/40947"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/2/Details: sitesGrid grid row [\"Felsenthal Nationalwildlife Refuge\",\"14.660\",\"-\",\"1.222\",\"-\"] present in new but not in legacy"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/2/Details",
+      "field": "sitesGrid.rows",
+      "actual": {
+        "cells": [
+          "Hot Springs National Park",
+          "17.213",
+          "-",
+          "1.701",
+          "-"
+        ],
+        "links": [
+          {
+            "text": "Hot Springs National Park",
+            "href": "/sites/38344"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/2/Details: sitesGrid grid row [\"Hot Springs National Park\",\"17.213\",\"-\",\"1.701\",\"-\"] present in new but not in legacy"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/2/Details",
+      "field": "sitesGrid.rows",
+      "actual": {
+        "cells": [
+          "Levi Wilcoxan Demostration Forest",
+          "40.527",
+          "-",
+          "3.623",
+          "-"
+        ],
+        "links": [
+          {
+            "text": "Levi Wilcoxan Demostration Forest",
+            "href": "/sites/40622"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/2/Details: sitesGrid grid row [\"Levi Wilcoxan Demostration Forest\",\"40.527\",\"-\",\"3.623\",\"-\"] present in new but not in legacy"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/6/Details",
+      "field": "sitesGrid.rows",
+      "expected": {
+        "cells": [
+          "Connecticut Single Tree Sites",
+          "102.70",
+          "-",
+          "20.65",
+          "-"
+        ],
+        "links": [
+          {
+            "text": "Connecticut Single Tree Sites",
+            "href": "/Browse/Sites/41309/Details"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/6/Details: sitesGrid grid row [\"Connecticut Single Tree Sites\",\"102.70\",\"-\",\"20.65\",\"-\"] present in legacy but missing from new"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/6/Details",
+      "field": "sitesGrid.rows",
+      "expected": {
+        "cells": [
+          "East Granby Farms Recreational Center",
+          "83.20",
+          "-",
+          "9.02",
+          "-"
+        ],
+        "links": [
+          {
+            "text": "East Granby Farms Recreational Center",
+            "href": "/Browse/Sites/41002/Details"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/6/Details: sitesGrid grid row [\"East Granby Farms Recreational Center\",\"83.20\",\"-\",\"9.02\",\"-\"] present in legacy but missing from new"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/6/Details",
+      "field": "sitesGrid.rows",
+      "actual": {
+        "cells": [
+          "Connecticut Single Tree Sites",
+          "31.303",
+          "-",
+          "6.294",
+          "-"
+        ],
+        "links": [
+          {
+            "text": "Connecticut Single Tree Sites",
+            "href": "/sites/41309"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/6/Details: sitesGrid grid row [\"Connecticut Single Tree Sites\",\"31.303\",\"-\",\"6.294\",\"-\"] present in new but not in legacy"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/6/Details",
+      "field": "sitesGrid.rows",
+      "actual": {
+        "cells": [
+          "East Granby Farms Recreational Center",
+          "25.359",
+          "-",
+          "2.748",
+          "-"
+        ],
+        "links": [
+          {
+            "text": "East Granby Farms Recreational Center",
+            "href": "/sites/41002"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/6/Details: sitesGrid grid row [\"East Granby Farms Recreational Center\",\"25.359\",\"-\",\"2.748\",\"-\"] present in new but not in legacy"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/10/Details",
+      "field": "sitesGrid.rows",
+      "expected": {
+        "cells": [
+          "Merritt Forest State Preserve",
+          "113.32",
+          "-",
+          "10.45",
+          "-"
+        ],
+        "links": [
+          {
+            "text": "Merritt Forest State Preserve",
+            "href": "/Browse/Sites/40594/Details"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/10/Details: sitesGrid grid row [\"Merritt Forest State Preserve\",\"113.32\",\"-\",\"10.45\",\"-\"] present in legacy but missing from new"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/10/Details",
+      "field": "sitesGrid.rows",
+      "actual": {
+        "cells": [
+          "Merritt Forest State Preserve",
+          "34.540",
+          "-",
+          "3.185",
+          "-"
+        ],
+        "links": [
+          {
+            "text": "Merritt Forest State Preserve",
+            "href": "/sites/40594"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/10/Details: sitesGrid grid row [\"Merritt Forest State Preserve\",\"34.540\",\"-\",\"3.185\",\"-\"] present in new but not in legacy"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/10/Details",
+      "field": "sitesGrid.rows",
+      "expected": {
+        "cells": [
+          "Merritt Forest State Preserve",
+          "113.32",
+          "-",
+          "10.45",
+          "-"
+        ],
+        "links": [
+          {
+            "text": "Merritt Forest State Preserve",
+            "href": "/Browse/Sites/40594/Details"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/10/Details: sitesGrid grid row [\"Merritt Forest State Preserve\",\"113.32\",\"-\",\"10.45\",\"-\"] present in legacy but missing from new"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/10/Details",
+      "field": "sitesGrid.rows",
+      "actual": {
+        "cells": [
+          "Merritt Forest State Preserve",
+          "37.773",
+          "-",
+          "3.483",
+          "-"
+        ],
+        "links": [
+          {
+            "text": "Merritt Forest State Preserve",
+            "href": "/sites/40594"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/10/Details: sitesGrid grid row [\"Merritt Forest State Preserve\",\"37.773\",\"-\",\"3.483\",\"-\"] present in new but not in legacy"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/11/Details",
+      "field": "sitesGrid.rows",
+      "expected": {
+        "cells": [
+          "Devoto Memorial Grove",
+          "128.34",
+          "-",
+          "10.43",
+          "-"
+        ],
+        "links": [
+          {
+            "text": "Devoto Memorial Grove",
+            "href": "/Browse/Sites/39076/Details"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/11/Details: sitesGrid grid row [\"Devoto Memorial Grove\",\"128.34\",\"-\",\"10.43\",\"-\"] present in legacy but missing from new"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/11/Details",
+      "field": "sitesGrid.rows",
+      "expected": {
+        "cells": [
+          "Floodwood State Forest",
+          "195.76",
+          "-",
+          "4.18",
+          "-"
+        ],
+        "links": [
+          {
+            "text": "Floodwood State Forest",
+            "href": "/Browse/Sites/42297/Details"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/11/Details: sitesGrid grid row [\"Floodwood State Forest\",\"195.76\",\"-\",\"4.18\",\"-\"] present in legacy but missing from new"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/11/Details",
+      "field": "sitesGrid.rows",
+      "expected": {
+        "cells": [
+          "Idaho Single Tree Sites",
+          "88.76",
+          "-",
+          "7.78",
+          "-"
+        ],
+        "links": [
+          {
+            "text": "Idaho Single Tree Sites",
+            "href": "/Browse/Sites/39070/Details"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/11/Details: sitesGrid grid row [\"Idaho Single Tree Sites\",\"88.76\",\"-\",\"7.78\",\"-\"] present in legacy but missing from new"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/11/Details",
+      "field": "sitesGrid.rows",
+      "expected": {
+        "cells": [
+          "Middle Fork Of Salmon River Corridor-Dagger Falls To Confluence Of Salmon River",
+          "89.10",
+          "-",
+          "8.20",
+          "-"
+        ],
+        "links": [
+          {
+            "text": "Middle Fork Of Salmon River Corridor-Dagger Falls To Confluence Of Salmon River",
+            "href": "/Browse/Sites/39719/Details"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/11/Details: sitesGrid grid row [\"Middle Fork Of Salmon River Corridor-Dagger Falls To Confluence Of Salmon River\",\"89.10\",\"-\",\"8.20\",\"-\"] present in legacy but missing from new"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/11/Details",
+      "field": "sitesGrid.rows",
+      "expected": {
+        "cells": [
+          "Ponderosa State Park",
+          "159.94",
+          "-",
+          "11.24",
+          "-"
+        ],
+        "links": [
+          {
+            "text": "Ponderosa State Park",
+            "href": "/Browse/Sites/39072/Details"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/11/Details: sitesGrid grid row [\"Ponderosa State Park\",\"159.94\",\"-\",\"11.24\",\"-\"] present in legacy but missing from new"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/11/Details",
+      "field": "sitesGrid.rows",
+      "expected": {
+        "cells": [
+          "Powell Campground",
+          "158.28",
+          "120.39",
+          "10.30",
+          "7.49"
+        ],
+        "links": [
+          {
+            "text": "Powell Campground",
+            "href": "/Browse/Sites/39078/Details"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/11/Details: sitesGrid grid row [\"Powell Campground\",\"158.28\",\"120.39\",\"10.30\",\"7.49\"] present in legacy but missing from new"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/11/Details",
+      "field": "sitesGrid.rows",
+      "expected": {
+        "cells": [
+          "Salmon River Corridor - Corn Creek To Carey Creek",
+          "102.62",
+          "-",
+          "8.92",
+          "-"
+        ],
+        "links": [
+          {
+            "text": "Salmon River Corridor - Corn Creek To Carey Creek",
+            "href": "/Browse/Sites/22103/Details"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/11/Details: sitesGrid grid row [\"Salmon River Corridor - Corn Creek To Carey Creek\",\"102.62\",\"-\",\"8.92\",\"-\"] present in legacy but missing from new"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/11/Details",
+      "field": "sitesGrid.rows",
+      "actual": {
+        "cells": [
+          "Devoto Memorial Grove",
+          "39.118",
+          "-",
+          "3.180",
+          "-"
+        ],
+        "links": [
+          {
+            "text": "Devoto Memorial Grove",
+            "href": "/sites/39076"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/11/Details: sitesGrid grid row [\"Devoto Memorial Grove\",\"39.118\",\"-\",\"3.180\",\"-\"] present in new but not in legacy"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/11/Details",
+      "field": "sitesGrid.rows",
+      "actual": {
+        "cells": [
+          "Floodwood State Forest",
+          "59.668",
+          "-",
+          "1.274",
+          "-"
+        ],
+        "links": [
+          {
+            "text": "Floodwood State Forest",
+            "href": "/sites/42297"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/11/Details: sitesGrid grid row [\"Floodwood State Forest\",\"59.668\",\"-\",\"1.274\",\"-\"] present in new but not in legacy"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/11/Details",
+      "field": "sitesGrid.rows",
+      "actual": {
+        "cells": [
+          "Idaho Single Tree Sites",
+          "27.054",
+          "-",
+          "2.372",
+          "-"
+        ],
+        "links": [
+          {
+            "text": "Idaho Single Tree Sites",
+            "href": "/sites/39070"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/11/Details: sitesGrid grid row [\"Idaho Single Tree Sites\",\"27.054\",\"-\",\"2.372\",\"-\"] present in new but not in legacy"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/11/Details",
+      "field": "sitesGrid.rows",
+      "actual": {
+        "cells": [
+          "Middle Fork Of Salmon River Corridor-Dagger Falls To Confluence Of Salmon River",
+          "27.158",
+          "-",
+          "2.499",
+          "-"
+        ],
+        "links": [
+          {
+            "text": "Middle Fork Of Salmon River Corridor-Dagger Falls To Confluence Of Salmon River",
+            "href": "/sites/39719"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/11/Details: sitesGrid grid row [\"Middle Fork Of Salmon River Corridor-Dagger Falls To Confluence Of Salmon River\",\"27.158\",\"-\",\"2.499\",\"-\"] present in new but not in legacy"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/11/Details",
+      "field": "sitesGrid.rows",
+      "actual": {
+        "cells": [
+          "Ponderosa State Park",
+          "48.750",
+          "-",
+          "3.427",
+          "-"
+        ],
+        "links": [
+          {
+            "text": "Ponderosa State Park",
+            "href": "/sites/39072"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/11/Details: sitesGrid grid row [\"Ponderosa State Park\",\"48.750\",\"-\",\"3.427\",\"-\"] present in new but not in legacy"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/11/Details",
+      "field": "sitesGrid.rows",
+      "actual": {
+        "cells": [
+          "Powell Campground",
+          "48.244",
+          "36.695",
+          "3.140",
+          "2.284"
+        ],
+        "links": [
+          {
+            "text": "Powell Campground",
+            "href": "/sites/39078"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/11/Details: sitesGrid grid row [\"Powell Campground\",\"48.244\",\"36.695\",\"3.140\",\"2.284\"] present in new but not in legacy"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/11/Details",
+      "field": "sitesGrid.rows",
+      "actual": {
+        "cells": [
+          "Salmon River Corridor - Corn Creek To Carey Creek",
+          "31.279",
+          "-",
+          "2.718",
+          "-"
+        ],
+        "links": [
+          {
+            "text": "Salmon River Corridor - Corn Creek To Carey Creek",
+            "href": "/sites/22103"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/11/Details: sitesGrid grid row [\"Salmon River Corridor - Corn Creek To Carey Creek\",\"31.279\",\"-\",\"2.718\",\"-\"] present in new but not in legacy"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/12/Details",
+      "field": "sitesGrid.rows",
+      "expected": {
+        "cells": [
+          "Beall Woods State Park",
+          "131.48",
+          "122.30",
+          "14.09",
+          "11.32"
+        ],
+        "links": [
+          {
+            "text": "Beall Woods State Park",
+            "href": "/Browse/Sites/39301/Details"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/12/Details: sitesGrid grid row [\"Beall Woods State Park\",\"131.48\",\"122.30\",\"14.09\",\"11.32\"] present in legacy but missing from new"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/12/Details",
+      "field": "sitesGrid.rows",
+      "expected": {
+        "cells": [
+          "Illinois Single Tree Sites",
+          "91.66",
+          "59.20",
+          "17.76",
+          "12.36"
+        ],
+        "links": [
+          {
+            "text": "Illinois Single Tree Sites",
+            "href": "/Browse/Sites/39299/Details"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/12/Details: sitesGrid grid row [\"Illinois Single Tree Sites\",\"91.66\",\"59.20\",\"17.76\",\"12.36\"] present in legacy but missing from new"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/12/Details",
+      "field": "sitesGrid.rows",
+      "expected": {
+        "cells": [
+          "Sielbeck Forest State Natural Area",
+          "115.22",
+          "-",
+          "10.12",
+          "-"
+        ],
+        "links": [
+          {
+            "text": "Sielbeck Forest State Natural Area",
+            "href": "/Browse/Sites/40186/Details"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/12/Details: sitesGrid grid row [\"Sielbeck Forest State Natural Area\",\"115.22\",\"-\",\"10.12\",\"-\"] present in legacy but missing from new"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/12/Details",
+      "field": "sitesGrid.rows",
+      "actual": {
+        "cells": [
+          "Beall Woods State Park",
+          "43.827",
+          "40.767",
+          "4.697",
+          "3.774"
+        ],
+        "links": [
+          {
+            "text": "Beall Woods State Park",
+            "href": "/sites/39301"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/12/Details: sitesGrid grid row [\"Beall Woods State Park\",\"43.827\",\"40.767\",\"4.697\",\"3.774\"] present in new but not in legacy"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/12/Details",
+      "field": "sitesGrid.rows",
+      "actual": {
+        "cells": [
+          "Illinois Single Tree Sites",
+          "30.553",
+          "19.733",
+          "5.921",
+          "4.121"
+        ],
+        "links": [
+          {
+            "text": "Illinois Single Tree Sites",
+            "href": "/sites/39299"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/12/Details: sitesGrid grid row [\"Illinois Single Tree Sites\",\"30.553\",\"19.733\",\"5.921\",\"4.121\"] present in new but not in legacy"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/12/Details",
+      "field": "sitesGrid.rows",
+      "actual": {
+        "cells": [
+          "Sielbeck Forest State Natural Area",
+          "38.407",
+          "-",
+          "3.372",
+          "-"
+        ],
+        "links": [
+          {
+            "text": "Sielbeck Forest State Natural Area",
+            "href": "/sites/40186"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/12/Details: sitesGrid grid row [\"Sielbeck Forest State Natural Area\",\"38.407\",\"-\",\"3.372\",\"-\"] present in new but not in legacy"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/14/Details",
+      "field": "speciesGrid.rows",
+      "actual": {
+        "cells": [
+          "Nothing to show here."
+        ],
+        "links": [
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/14/Details: speciesGrid grid row [\"Nothing to show here.\"] present in new but not in legacy"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/14/Details",
+      "field": "sitesGrid.rows",
+      "actual": {
+        "cells": [
+          "Nothing to show here."
+        ],
+        "links": [
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/14/Details: sitesGrid grid row [\"Nothing to show here.\"] present in new but not in legacy"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/14/Details",
+      "field": "speciesGrid.rows",
+      "actual": {
+        "cells": [
+          "Nothing to show here."
+        ],
+        "links": [
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/14/Details: speciesGrid grid row [\"Nothing to show here.\"] present in new but not in legacy"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/14/Details",
+      "field": "sitesGrid.rows",
+      "actual": {
+        "cells": [
+          "Nothing to show here."
+        ],
+        "links": [
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/14/Details: sitesGrid grid row [\"Nothing to show here.\"] present in new but not in legacy"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/16/Details",
+      "field": "sitesGrid.rows",
+      "expected": {
+        "cells": [
+          "Lake Bistineau State Park",
+          "119.74",
+          "108.83",
+          "7.55",
+          "6.73"
+        ],
+        "links": [
+          {
+            "text": "Lake Bistineau State Park",
+            "href": "/Browse/Sites/42354/Details"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/16/Details: sitesGrid grid row [\"Lake Bistineau State Park\",\"119.74\",\"108.83\",\"7.55\",\"6.73\"] present in legacy but missing from new"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/16/Details",
+      "field": "sitesGrid.rows",
+      "actual": {
+        "cells": [
+          "Lake Bistineau State Park",
+          "36.497",
+          "33.171",
+          "2.300",
+          "2.052"
+        ],
+        "links": [
+          {
+            "text": "Lake Bistineau State Park",
+            "href": "/sites/42354"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/16/Details: sitesGrid grid row [\"Lake Bistineau State Park\",\"36.497\",\"33.171\",\"2.300\",\"2.052\"] present in new but not in legacy"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/16/Details",
+      "field": "sitesGrid.rows",
+      "expected": {
+        "cells": [
+          "Lake Bistineau State Park",
+          "119.74",
+          "108.83",
+          "7.55",
+          "6.73"
+        ],
+        "links": [
+          {
+            "text": "Lake Bistineau State Park",
+            "href": "/Browse/Sites/42354/Details"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/16/Details: sitesGrid grid row [\"Lake Bistineau State Park\",\"119.74\",\"108.83\",\"7.55\",\"6.73\"] present in legacy but missing from new"
+    },
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Browse/States/16/Details",
+      "field": "sitesGrid.rows",
+      "actual": {
+        "cells": [
+          "Lake Bistineau State Park",
+          "39.913",
+          "36.277",
+          "2.515",
+          "2.244"
+        ],
+        "links": [
+          {
+            "text": "Lake Bistineau State Park",
+            "href": "/sites/42354"
+          },
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "message": "https://www.treesdb.org/Browse/States/16/Details: sitesGrid grid row [\"Lake Bistineau State Park\",\"39.913\",\"36.277\",\"2.515\",\"2.244\"] present in new but not in legacy"
+    }
+  ],
+  "waivedDiffs": [
+    {
+      "waiverId": "W-005",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Sites/38515/Details",
+        "field": "summary.Ownership contact",
+        "expected": "Phone 215-493-6652 Email:[email protected]",
+        "actual": "Phone 215-493-6652 Email:fivemilewoods@yahoo.com",
+        "message": "https://www.treesdb.org/Browse/Sites/38515/Details: summary.Ownership contact: expected \"Phone 215-493-6652 Email:[email protected]\", got \"Phone 215-493-6652 Email:fivemilewoods@yahoo.com\"",
+        "waiverHint": "W-005"
+      }
+    },
+    {
+      "waiverId": "W-005",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Sites/38515/Details",
+        "field": "summary.Ownership contact",
+        "expected": "Phone 215-493-6652 Email:[email protected]",
+        "actual": "Phone 215-493-6652 Email:fivemilewoods@yahoo.com",
+        "message": "https://www.treesdb.org/Browse/Sites/38515/Details: summary.Ownership contact: expected \"Phone 215-493-6652 Email:[email protected]\", got \"Phone 215-493-6652 Email:fivemilewoods@yahoo.com\"",
+        "waiverHint": "W-005"
+      }
+    },
+    {
+      "waiverId": "W-005",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Sites/39772/Details",
+        "field": "summary.Ownership contact",
+        "expected": "Elijah Whitcomb [email protected]",
+        "actual": "Elijah Whitcomb lucager14@yahoo.com",
+        "message": "https://www.treesdb.org/Browse/Sites/39772/Details: summary.Ownership contact: expected \"Elijah Whitcomb [email protected]\", got \"Elijah Whitcomb lucager14@yahoo.com\"",
+        "waiverHint": "W-005"
+      }
+    },
+    {
+      "waiverId": "W-005",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Sites/40412/Details",
+        "field": "summary.Ownership contact",
+        "expected": "CNY Land Trust [email protected]",
+        "actual": "CNY Land Trust director@cnylandtrust.org",
+        "message": "https://www.treesdb.org/Browse/Sites/40412/Details: summary.Ownership contact: expected \"CNY Land Trust [email protected]\", got \"CNY Land Trust director@cnylandtrust.org\"",
+        "waiverHint": "W-005"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Sites/41043/Details",
+        "field": "speciesGrid.rows",
+        "expected": {
+          "cells": [
+            "Crataegus spp.",
+            "Hawthorn",
+            "29.6'",
+            "-",
+            "-"
+          ],
+          "links": [
+            {
+              "text": "Crataegus spp.",
+              "href": "/Browse/Sites/41043/Species/Crataegus%20%20spp.%20(Hawthorn)/Details"
+            },
+            {
+              "text": "Hawthorn",
+              "href": "/Browse/Sites/41043/Species/Crataegus%20%20spp.%20(Hawthorn)/Details"
+            },
+            {
+              "text": "29.6'",
+              "href": "/Browse/Trees/243560/Details"
+            },
+            null,
+            null
+          ]
+        },
+        "message": "https://www.treesdb.org/Browse/Sites/41043/Details: speciesGrid grid row [\"Crataegus spp.\",\"Hawthorn\",\"29.6'\",\"-\",\"-\"] present in legacy but missing from new",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Sites/41043/Details",
+        "field": "speciesGrid.pageInfo",
+        "expected": "Showing 1 to 4 of 4 entries",
+        "actual": "Showing 1 to 3 of 3 entries",
+        "message": "https://www.treesdb.org/Browse/Sites/41043/Details: speciesGrid.pageInfo: expected \"Showing 1 to 4 of 4 entries\", got \"Showing 1 to 3 of 3 entries\"",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Sites/41929/Details",
+        "field": "speciesGrid.rows",
+        "expected": {
+          "cells": [
+            "Cupressus sempervirens",
+            "Italian Cypress",
+            "69.8'",
+            "87''",
+            "-"
+          ],
+          "links": [
+            {
+              "text": "Cupressus sempervirens",
+              "href": "/Browse/Sites/41929/Species/Cupressus%20sempervirens%20(Italian%20Cypress)/Details"
+            },
+            {
+              "text": "Italian Cypress",
+              "href": "/Browse/Sites/41929/Species/Cupressus%20sempervirens%20(Italian%20Cypress)/Details"
+            },
+            {
+              "text": "69.8'",
+              "href": "/Browse/Trees/283117/Details"
+            },
+            {
+              "text": "87''",
+              "href": "/Browse/Trees/283117/Details"
+            },
+            null
+          ]
+        },
+        "message": "https://www.treesdb.org/Browse/Sites/41929/Details: speciesGrid grid row [\"Cupressus sempervirens\",\"Italian Cypress\",\"69.8'\",\"87''\",\"-\"] present in legacy but missing from new",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Sites/41929/Details",
+        "field": "speciesGrid.pageInfo",
+        "expected": "Showing 1 to 4 of 4 entries",
+        "actual": "Showing 1 to 3 of 3 entries",
+        "message": "https://www.treesdb.org/Browse/Sites/41929/Details: speciesGrid.pageInfo: expected \"Showing 1 to 4 of 4 entries\", got \"Showing 1 to 3 of 3 entries\"",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Sites/41929/Details",
+        "field": "speciesGrid.rows",
+        "expected": {
+          "cells": [
+            "Cupressus sempervirens",
+            "Italian Cypress",
+            "21.28 m",
+            "221 cm",
+            "-"
+          ],
+          "links": [
+            {
+              "text": "Cupressus sempervirens",
+              "href": "/Browse/Sites/41929/Species/Cupressus%20sempervirens%20(Italian%20Cypress)/Details"
+            },
+            {
+              "text": "Italian Cypress",
+              "href": "/Browse/Sites/41929/Species/Cupressus%20sempervirens%20(Italian%20Cypress)/Details"
+            },
+            {
+              "text": "21.28 m",
+              "href": "/Browse/Trees/283117/Details"
+            },
+            {
+              "text": "221 cm",
+              "href": "/Browse/Trees/283117/Details"
+            },
+            null
+          ]
+        },
+        "message": "https://www.treesdb.org/Browse/Sites/41929/Details: speciesGrid grid row [\"Cupressus sempervirens\",\"Italian Cypress\",\"21.28 m\",\"221 cm\",\"-\"] present in legacy but missing from new",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Sites/41929/Details",
+        "field": "speciesGrid.pageInfo",
+        "expected": "Showing 1 to 4 of 4 entries",
+        "actual": "Showing 1 to 3 of 3 entries",
+        "message": "https://www.treesdb.org/Browse/Sites/41929/Details: speciesGrid.pageInfo: expected \"Showing 1 to 4 of 4 entries\", got \"Showing 1 to 3 of 3 entries\"",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-005",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Sites/41942/Details",
+        "field": "summary.Ownership contact",
+        "expected": "[email protected]",
+        "actual": "tsharp13@suddenlink.net",
+        "message": "https://www.treesdb.org/Browse/Sites/41942/Details: summary.Ownership contact: expected \"[email protected]\", got \"tsharp13@suddenlink.net\"",
+        "waiverHint": "W-005"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/States/25/Details",
+        "field": "speciesGrid.pageInfo",
+        "expected": "Showing 1 to 10 of 126 entries",
+        "actual": "Showing 1 to 10 of 125 entries",
+        "message": "https://www.treesdb.org/Browse/States/25/Details: speciesGrid.pageInfo: expected \"Showing 1 to 10 of 126 entries\", got \"Showing 1 to 10 of 125 entries\"",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/States/124/Details",
+        "field": "speciesGrid.rows",
+        "expected": {
+          "cells": [
+            "Cercis siliquastrum",
+            "Judas-Tree",
+            "41.5'",
+            "48''",
+            "-"
+          ],
+          "links": [
+            {
+              "text": "Cercis siliquastrum",
+              "href": "/Browse/States/124/Species/Cercis%20%20siliquastrum%20(Judas-Tree)/Details"
+            },
+            {
+              "text": "Judas-Tree",
+              "href": "/Browse/States/124/Species/Cercis%20%20siliquastrum%20(Judas-Tree)/Details"
+            },
+            {
+              "text": "41.5'",
+              "href": "/Browse/Trees/283185/Details"
+            },
+            {
+              "text": "48''",
+              "href": "/Browse/Trees/283185/Details"
+            },
+            null
+          ]
+        },
+        "message": "https://www.treesdb.org/Browse/States/124/Details: speciesGrid grid row [\"Cercis siliquastrum\",\"Judas-Tree\",\"41.5'\",\"48''\",\"-\"] present in legacy but missing from new",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/States/124/Details",
+        "field": "speciesGrid.rows",
+        "expected": {
+          "cells": [
+            "Cercis siliquastrum",
+            "Judas-Tree",
+            "45.8'",
+            "22''",
+            "-"
+          ],
+          "links": [
+            {
+              "text": "Cercis siliquastrum",
+              "href": "/Browse/States/124/Species/Cercis%20siliquastrum%20(Judas-Tree)/Details"
+            },
+            {
+              "text": "Judas-Tree",
+              "href": "/Browse/States/124/Species/Cercis%20siliquastrum%20(Judas-Tree)/Details"
+            },
+            {
+              "text": "45.8'",
+              "href": "/Browse/Trees/274943/Details"
+            },
+            {
+              "text": "22''",
+              "href": "/Browse/Trees/274943/Details"
+            },
+            null
+          ]
+        },
+        "message": "https://www.treesdb.org/Browse/States/124/Details: speciesGrid grid row [\"Cercis siliquastrum\",\"Judas-Tree\",\"45.8'\",\"22''\",\"-\"] present in legacy but missing from new",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/States/124/Details",
+        "field": "speciesGrid.rows",
+        "actual": {
+          "cells": [
+            "Cercis siliquastrum",
+            "Judas-Tree",
+            "45.8'",
+            "48''",
+            "-"
+          ],
+          "links": [
+            {
+              "text": "Cercis siliquastrum",
+              "href": "/species/cercis-siliquastrum--judas-tree?state=124"
+            },
+            {
+              "text": "Judas-Tree",
+              "href": "/species/cercis-siliquastrum--judas-tree?state=124"
+            },
+            {
+              "text": "45.8'",
+              "href": "/trees/274943"
+            },
+            {
+              "text": "48''",
+              "href": "/trees/283185"
+            },
+            null
+          ]
+        },
+        "message": "https://www.treesdb.org/Browse/States/124/Details: speciesGrid grid row [\"Cercis siliquastrum\",\"Judas-Tree\",\"45.8'\",\"48''\",\"-\"] present in new but not in legacy",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/States/160/Details",
+        "field": "speciesGrid.rows",
+        "expected": {
+          "cells": [
+            "Cupressus sempervirens",
+            "Italian Cypress",
+            "69.8'",
+            "87''",
+            "-"
+          ],
+          "links": [
+            {
+              "text": "Cupressus sempervirens",
+              "href": "/Browse/States/160/Species/Cupressus%20sempervirens%20(Italian%20Cypress)/Details"
+            },
+            {
+              "text": "Italian Cypress",
+              "href": "/Browse/States/160/Species/Cupressus%20sempervirens%20(Italian%20Cypress)/Details"
+            },
+            {
+              "text": "69.8'",
+              "href": "/Browse/Trees/283117/Details"
+            },
+            {
+              "text": "87''",
+              "href": "/Browse/Trees/283117/Details"
+            },
+            null
+          ]
+        },
+        "message": "https://www.treesdb.org/Browse/States/160/Details: speciesGrid grid row [\"Cupressus sempervirens\",\"Italian Cypress\",\"69.8'\",\"87''\",\"-\"] present in legacy but missing from new",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/States/160/Details",
+        "field": "speciesGrid.pageInfo",
+        "expected": "Showing 1 to 4 of 4 entries",
+        "actual": "Showing 1 to 3 of 3 entries",
+        "message": "https://www.treesdb.org/Browse/States/160/Details: speciesGrid.pageInfo: expected \"Showing 1 to 4 of 4 entries\", got \"Showing 1 to 3 of 3 entries\"",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Species/Cercis%20%20siliquastrum%20(Judas-Tree)/Details",
+        "field": "recordedStatesGrid.rows",
+        "expected": {
+          "cells": [
+            "Andalusia",
+            "41.5'",
+            "48''",
+            "-"
+          ],
+          "links": [
+            {
+              "text": "Andalusia",
+              "href": "/Browse/States/124/Details"
+            },
+            {
+              "text": "41.5'",
+              "href": "/Browse/Trees/283185/Details"
+            },
+            {
+              "text": "48''",
+              "href": "/Browse/Trees/283185/Details"
+            },
+            null
+          ]
+        },
+        "message": "https://www.treesdb.org/Browse/Species/Cercis%20%20siliquastrum%20(Judas-Tree)/Details: recordedStatesGrid grid row [\"Andalusia\",\"41.5'\",\"48''\",\"-\"] present in legacy but missing from new",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Species/Cercis%20%20siliquastrum%20(Judas-Tree)/Details",
+        "field": "recordedStatesGrid.rows",
+        "actual": {
+          "cells": [
+            "Andalusia",
+            "45.8'",
+            "48''",
+            "-"
+          ],
+          "links": [
+            {
+              "text": "Andalusia",
+              "href": "/species/cercis-siliquastrum--judas-tree?state=124"
+            },
+            {
+              "text": "45.8'",
+              "href": "/trees/274943"
+            },
+            {
+              "text": "48''",
+              "href": "/trees/283185"
+            },
+            null
+          ]
+        },
+        "message": "https://www.treesdb.org/Browse/Species/Cercis%20%20siliquastrum%20(Judas-Tree)/Details: recordedStatesGrid grid row [\"Andalusia\",\"45.8'\",\"48''\",\"-\"] present in new but not in legacy",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Species/Cercis%20%20siliquastrum%20(Judas-Tree)/Details",
+        "field": "global.maxHeight.text",
+        "expected": "41.5'",
+        "actual": "45.8'",
+        "message": "https://www.treesdb.org/Browse/Species/Cercis%20%20siliquastrum%20(Judas-Tree)/Details: global.maxHeight.text: expected \"41.5'\", got \"45.8'\"",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Species/Cercis%20%20siliquastrum%20(Judas-Tree)/Details",
+        "field": "global.maxHeight.href",
+        "expected": "/Browse/Trees/283185/Details",
+        "actual": "/trees/274943",
+        "message": "https://www.treesdb.org/Browse/Species/Cercis%20%20siliquastrum%20(Judas-Tree)/Details: global.maxHeight.href: URLs not route-equivalent (legacy \"/Browse/Trees/283185/Details\" vs new \"/trees/274943\")",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Species/Cercis%20siliquastrum%20(Judas-Tree)/Details",
+        "field": "recordedStatesGrid.rows",
+        "expected": {
+          "cells": [
+            "Andalusia",
+            "45.8'",
+            "22''",
+            "-"
+          ],
+          "links": [
+            {
+              "text": "Andalusia",
+              "href": "/Browse/States/124/Details"
+            },
+            {
+              "text": "45.8'",
+              "href": "/Browse/Trees/274943/Details"
+            },
+            {
+              "text": "22''",
+              "href": "/Browse/Trees/274943/Details"
+            },
+            null
+          ]
+        },
+        "message": "https://www.treesdb.org/Browse/Species/Cercis%20siliquastrum%20(Judas-Tree)/Details: recordedStatesGrid grid row [\"Andalusia\",\"45.8'\",\"22''\",\"-\"] present in legacy but missing from new",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Species/Cercis%20siliquastrum%20(Judas-Tree)/Details",
+        "field": "recordedStatesGrid.rows",
+        "actual": {
+          "cells": [
+            "Andalusia",
+            "45.8'",
+            "48''",
+            "-"
+          ],
+          "links": [
+            {
+              "text": "Andalusia",
+              "href": "/species/cercis-siliquastrum--judas-tree?state=124"
+            },
+            {
+              "text": "45.8'",
+              "href": "/trees/274943"
+            },
+            {
+              "text": "48''",
+              "href": "/trees/283185"
+            },
+            null
+          ]
+        },
+        "message": "https://www.treesdb.org/Browse/Species/Cercis%20siliquastrum%20(Judas-Tree)/Details: recordedStatesGrid grid row [\"Andalusia\",\"45.8'\",\"48''\",\"-\"] present in new but not in legacy",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Species/Cercis%20siliquastrum%20(Judas-Tree)/Details",
+        "field": "global.maxGirth.text",
+        "expected": "22''",
+        "actual": "48''",
+        "message": "https://www.treesdb.org/Browse/Species/Cercis%20siliquastrum%20(Judas-Tree)/Details: global.maxGirth.text: expected \"22''\", got \"48''\"",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Species/Cercis%20siliquastrum%20(Judas-Tree)/Details",
+        "field": "global.maxGirth.href",
+        "expected": "/Browse/Trees/274943/Details",
+        "actual": "/trees/283185",
+        "message": "https://www.treesdb.org/Browse/Species/Cercis%20siliquastrum%20(Judas-Tree)/Details: global.maxGirth.href: URLs not route-equivalent (legacy \"/Browse/Trees/274943/Details\" vs new \"/trees/283185\")",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Species/Cercis%20siliquastrum%20(Judas-Tree)/Details",
+        "field": "recordedStatesGrid.rows",
+        "expected": {
+          "cells": [
+            "Andalusia",
+            "13.96 m",
+            "56 cm",
+            "-"
+          ],
+          "links": [
+            {
+              "text": "Andalusia",
+              "href": "/Browse/States/124/Details"
+            },
+            {
+              "text": "13.96 m",
+              "href": "/Browse/Trees/274943/Details"
+            },
+            {
+              "text": "56 cm",
+              "href": "/Browse/Trees/274943/Details"
+            },
+            null
+          ]
+        },
+        "message": "https://www.treesdb.org/Browse/Species/Cercis%20siliquastrum%20(Judas-Tree)/Details: recordedStatesGrid grid row [\"Andalusia\",\"13.96 m\",\"56 cm\",\"-\"] present in legacy but missing from new",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Species/Cercis%20siliquastrum%20(Judas-Tree)/Details",
+        "field": "recordedStatesGrid.rows",
+        "actual": {
+          "cells": [
+            "Andalusia",
+            "13.96 m",
+            "122 cm",
+            "-"
+          ],
+          "links": [
+            {
+              "text": "Andalusia",
+              "href": "/species/cercis-siliquastrum--judas-tree?state=124"
+            },
+            {
+              "text": "13.96 m",
+              "href": "/trees/274943"
+            },
+            {
+              "text": "122 cm",
+              "href": "/trees/283185"
+            },
+            null
+          ]
+        },
+        "message": "https://www.treesdb.org/Browse/Species/Cercis%20siliquastrum%20(Judas-Tree)/Details: recordedStatesGrid grid row [\"Andalusia\",\"13.96 m\",\"122 cm\",\"-\"] present in new but not in legacy",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Species/Cercis%20siliquastrum%20(Judas-Tree)/Details",
+        "field": "global.maxGirth.text",
+        "expected": "56 cm",
+        "actual": "122 cm",
+        "message": "https://www.treesdb.org/Browse/Species/Cercis%20siliquastrum%20(Judas-Tree)/Details: global.maxGirth.text: expected \"56 cm\", got \"122 cm\"",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Species/Cercis%20siliquastrum%20(Judas-Tree)/Details",
+        "field": "global.maxGirth.href",
+        "expected": "/Browse/Trees/274943/Details",
+        "actual": "/trees/283185",
+        "message": "https://www.treesdb.org/Browse/Species/Cercis%20siliquastrum%20(Judas-Tree)/Details: global.maxGirth.href: URLs not route-equivalent (legacy \"/Browse/Trees/274943/Details\" vs new \"/trees/283185\")",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details",
+        "field": "recordedStatesGrid.rows",
+        "expected": {
+          "cells": [
+            "North Carolina",
+            "29.6'",
+            "-",
+            "-"
+          ],
+          "links": [
+            {
+              "text": "North Carolina",
+              "href": "/Browse/States/25/Details"
+            },
+            {
+              "text": "29.6'",
+              "href": "/Browse/Trees/243560/Details"
+            },
+            null,
+            null
+          ]
+        },
+        "message": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details: recordedStatesGrid grid row [\"North Carolina\",\"29.6'\",\"-\",\"-\"] present in legacy but missing from new",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details",
+        "field": "recordedStatesGrid.rows",
+        "actual": {
+          "cells": [
+            "New York",
+            "26.6'",
+            "20''",
+            "-"
+          ],
+          "links": [
+            {
+              "text": "New York",
+              "href": "/species/crataegus-spp--hawthorn?state=32"
+            },
+            {
+              "text": "26.6'",
+              "href": "/trees/242680"
+            },
+            {
+              "text": "20''",
+              "href": "/trees/242680"
+            },
+            null
+          ]
+        },
+        "message": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details: recordedStatesGrid grid row [\"New York\",\"26.6'\",\"20''\",\"-\"] present in new but not in legacy",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details",
+        "field": "recordedStatesGrid.rows",
+        "actual": {
+          "cells": [
+            "North Carolina",
+            "41.7'",
+            "54''",
+            "-"
+          ],
+          "links": [
+            {
+              "text": "North Carolina",
+              "href": "/species/crataegus-spp--hawthorn?state=25"
+            },
+            {
+              "text": "41.7'",
+              "href": "/trees/243554"
+            },
+            {
+              "text": "54''",
+              "href": "/trees/243394"
+            },
+            null
+          ]
+        },
+        "message": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details: recordedStatesGrid grid row [\"North Carolina\",\"41.7'\",\"54''\",\"-\"] present in new but not in legacy",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details",
+        "field": "recordedStatesGrid.rows",
+        "actual": {
+          "cells": [
+            "Ohio",
+            "30.6'",
+            "64''",
+            "42.0'"
+          ],
+          "links": [
+            {
+              "text": "Ohio",
+              "href": "/species/crataegus-spp--hawthorn?state=33"
+            },
+            {
+              "text": "30.6'",
+              "href": "/trees/302709"
+            },
+            {
+              "text": "64''",
+              "href": "/trees/302709"
+            },
+            {
+              "text": "42.0'",
+              "href": "/trees/302709"
+            }
+          ]
+        },
+        "message": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details: recordedStatesGrid grid row [\"Ohio\",\"30.6'\",\"64''\",\"42.0'\"] present in new but not in legacy",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details",
+        "field": "recordedStatesGrid.rows",
+        "actual": {
+          "cells": [
+            "Pennsylvania",
+            "44.4'",
+            "78''",
+            "48.5'"
+          ],
+          "links": [
+            {
+              "text": "Pennsylvania",
+              "href": "/species/crataegus-spp--hawthorn?state=36"
+            },
+            {
+              "text": "44.4'",
+              "href": "/trees/139135"
+            },
+            {
+              "text": "78''",
+              "href": "/trees/139333"
+            },
+            {
+              "text": "48.5'",
+              "href": "/trees/140034"
+            }
+          ]
+        },
+        "message": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details: recordedStatesGrid grid row [\"Pennsylvania\",\"44.4'\",\"78''\",\"48.5'\"] present in new but not in legacy",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details",
+        "field": "recordedStatesGrid.rows",
+        "actual": {
+          "cells": [
+            "Texas",
+            "42.3'",
+            "29''",
+            "-"
+          ],
+          "links": [
+            {
+              "text": "Texas",
+              "href": "/species/crataegus-spp--hawthorn?state=41"
+            },
+            {
+              "text": "42.3'",
+              "href": "/trees/320681"
+            },
+            {
+              "text": "29''",
+              "href": "/trees/320681"
+            },
+            null
+          ]
+        },
+        "message": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details: recordedStatesGrid grid row [\"Texas\",\"42.3'\",\"29''\",\"-\"] present in new but not in legacy",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details",
+        "field": "recordedStatesGrid.rows",
+        "actual": {
+          "cells": [
+            "West Virginia",
+            "31.4'",
+            "40''",
+            "-"
+          ],
+          "links": [
+            {
+              "text": "West Virginia",
+              "href": "/species/crataegus-spp--hawthorn?state=47"
+            },
+            {
+              "text": "31.4'",
+              "href": "/trees/203681"
+            },
+            {
+              "text": "40''",
+              "href": "/trees/203681"
+            },
+            null
+          ]
+        },
+        "message": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details: recordedStatesGrid grid row [\"West Virginia\",\"31.4'\",\"40''\",\"-\"] present in new but not in legacy",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details",
+        "field": "global.maxHeight.text",
+        "expected": "29.6'",
+        "actual": "44.4'",
+        "message": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details: global.maxHeight.text: expected \"29.6'\", got \"44.4'\"",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details",
+        "field": "global.maxHeight.href",
+        "expected": "/Browse/Trees/243560/Details",
+        "actual": "/trees/139135",
+        "message": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details: global.maxHeight.href: URLs not route-equivalent (legacy \"/Browse/Trees/243560/Details\" vs new \"/trees/139135\")",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details",
+        "field": "global.maxGirth",
+        "actual": {
+          "text": "78''",
+          "href": "/trees/139333"
+        },
+        "message": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details: global.maxGirth: one side is missing (expected undefined, got {\"text\":\"78''\",\"href\":\"/trees/139333\"})",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details",
+        "field": "global.maxCrownSpread",
+        "actual": {
+          "text": "48.5'",
+          "href": "/trees/140034"
+        },
+        "message": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details: global.maxCrownSpread: one side is missing (expected undefined, got {\"text\":\"48.5'\",\"href\":\"/trees/140034\"})",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details",
+        "field": "recordedStatesGrid.pageInfo",
+        "expected": "Showing 1 to 1 of 1 entries",
+        "actual": "Showing 1 to 6 of 6 entries",
+        "message": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details: recordedStatesGrid.pageInfo: expected \"Showing 1 to 1 of 1 entries\", got \"Showing 1 to 6 of 6 entries\"",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details",
+        "field": "recordedStatesGrid.rows",
+        "expected": {
+          "cells": [
+            "North Carolina",
+            "9.87 yd",
+            "-",
+            "-"
+          ],
+          "links": [
+            {
+              "text": "North Carolina",
+              "href": "/Browse/States/25/Details"
+            },
+            {
+              "text": "9.87 yd",
+              "href": "/Browse/Trees/243560/Details"
+            },
+            null,
+            null
+          ]
+        },
+        "message": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details: recordedStatesGrid grid row [\"North Carolina\",\"9.87 yd\",\"-\",\"-\"] present in legacy but missing from new",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details",
+        "field": "recordedStatesGrid.rows",
+        "actual": {
+          "cells": [
+            "New York",
+            "8.87 yd",
+            "20''",
+            "-"
+          ],
+          "links": [
+            {
+              "text": "New York",
+              "href": "/species/crataegus-spp--hawthorn?state=32"
+            },
+            {
+              "text": "8.87 yd",
+              "href": "/trees/242680"
+            },
+            {
+              "text": "20''",
+              "href": "/trees/242680"
+            },
+            null
+          ]
+        },
+        "message": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details: recordedStatesGrid grid row [\"New York\",\"8.87 yd\",\"20''\",\"-\"] present in new but not in legacy",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details",
+        "field": "recordedStatesGrid.rows",
+        "actual": {
+          "cells": [
+            "North Carolina",
+            "13.90 yd",
+            "54''",
+            "-"
+          ],
+          "links": [
+            {
+              "text": "North Carolina",
+              "href": "/species/crataegus-spp--hawthorn?state=25"
+            },
+            {
+              "text": "13.90 yd",
+              "href": "/trees/243554"
+            },
+            {
+              "text": "54''",
+              "href": "/trees/243394"
+            },
+            null
+          ]
+        },
+        "message": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details: recordedStatesGrid grid row [\"North Carolina\",\"13.90 yd\",\"54''\",\"-\"] present in new but not in legacy",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details",
+        "field": "recordedStatesGrid.rows",
+        "actual": {
+          "cells": [
+            "Ohio",
+            "10.20 yd",
+            "64''",
+            "14.00 yd"
+          ],
+          "links": [
+            {
+              "text": "Ohio",
+              "href": "/species/crataegus-spp--hawthorn?state=33"
+            },
+            {
+              "text": "10.20 yd",
+              "href": "/trees/302709"
+            },
+            {
+              "text": "64''",
+              "href": "/trees/302709"
+            },
+            {
+              "text": "14.00 yd",
+              "href": "/trees/302709"
+            }
+          ]
+        },
+        "message": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details: recordedStatesGrid grid row [\"Ohio\",\"10.20 yd\",\"64''\",\"14.00 yd\"] present in new but not in legacy",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details",
+        "field": "recordedStatesGrid.rows",
+        "actual": {
+          "cells": [
+            "Pennsylvania",
+            "14.80 yd",
+            "78''",
+            "16.17 yd"
+          ],
+          "links": [
+            {
+              "text": "Pennsylvania",
+              "href": "/species/crataegus-spp--hawthorn?state=36"
+            },
+            {
+              "text": "14.80 yd",
+              "href": "/trees/139135"
+            },
+            {
+              "text": "78''",
+              "href": "/trees/139333"
+            },
+            {
+              "text": "16.17 yd",
+              "href": "/trees/140034"
+            }
+          ]
+        },
+        "message": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details: recordedStatesGrid grid row [\"Pennsylvania\",\"14.80 yd\",\"78''\",\"16.17 yd\"] present in new but not in legacy",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details",
+        "field": "recordedStatesGrid.rows",
+        "actual": {
+          "cells": [
+            "Texas",
+            "14.10 yd",
+            "29''",
+            "-"
+          ],
+          "links": [
+            {
+              "text": "Texas",
+              "href": "/species/crataegus-spp--hawthorn?state=41"
+            },
+            {
+              "text": "14.10 yd",
+              "href": "/trees/320681"
+            },
+            {
+              "text": "29''",
+              "href": "/trees/320681"
+            },
+            null
+          ]
+        },
+        "message": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details: recordedStatesGrid grid row [\"Texas\",\"14.10 yd\",\"29''\",\"-\"] present in new but not in legacy",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details",
+        "field": "recordedStatesGrid.rows",
+        "actual": {
+          "cells": [
+            "West Virginia",
+            "10.47 yd",
+            "40''",
+            "-"
+          ],
+          "links": [
+            {
+              "text": "West Virginia",
+              "href": "/species/crataegus-spp--hawthorn?state=47"
+            },
+            {
+              "text": "10.47 yd",
+              "href": "/trees/203681"
+            },
+            {
+              "text": "40''",
+              "href": "/trees/203681"
+            },
+            null
+          ]
+        },
+        "message": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details: recordedStatesGrid grid row [\"West Virginia\",\"10.47 yd\",\"40''\",\"-\"] present in new but not in legacy",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details",
+        "field": "global.maxHeight.text",
+        "expected": "9.87 yd",
+        "actual": "14.80 yd",
+        "message": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details: global.maxHeight.text: expected \"9.87 yd\", got \"14.80 yd\"",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details",
+        "field": "global.maxHeight.href",
+        "expected": "/Browse/Trees/243560/Details",
+        "actual": "/trees/139135",
+        "message": "https://www.treesdb.org/Browse/Species/Crataegus%20%20spp.%20(Hawthorn)/Details: global.maxHeight.href: URLs not route-equivalent (legacy \"/Browse/Trees/243560/Details\" vs new \"/trees/139135\")",
+        "waiverHint": "W-010"
+      }
+    }
+  ]
+}

@@ -53,6 +53,7 @@ import { compareExport, legacyExportWithPlainNumbers, type ExportArtifact } from
 import { compareMarkers } from "./verify/markers";
 import { compareAutocomplete, compareSearch, type AutocompleteRow, type SearchResultRow } from "./verify/search";
 import { classifyPageArtifact, comparePageJson } from "./verify/pages";
+import { joinStreamedHtml } from "./verify/join-streamed-html";
 import { compareRedirect } from "./verify/redirects";
 import {
   applyFilterAndLimit,
@@ -160,7 +161,8 @@ async function fetchNew(baseUrl: string, newPath: string, opts: FetchOpts = {}):
   if (opts.unitsPreference) headers.Cookie = `unitsPreference=${opts.unitsPreference}`;
   if (opts.ajax) headers["X-Requested-With"] = "XMLHttpRequest";
   const res = await fetch(`${baseUrl}${newPath}`, { headers, redirect: opts.manual302 ? "manual" : "follow" });
-  const body = await res.text();
+  const text = await res.text();
+  const body = res.headers.get("content-type")?.startsWith("text/html") ? joinStreamedHtml(text) : text;
   return { status: res.status, body, headers: res.headers };
 }
 

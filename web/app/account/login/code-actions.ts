@@ -4,6 +4,7 @@
 import * as Sentry from "@sentry/nextjs";
 import { CredentialsSignin } from "next-auth";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { signIn } from "@/auth";
 import { loginCodeEmail } from "@/lib/email/templates";
@@ -11,6 +12,7 @@ import { getMailTransport } from "@/lib/email/transport";
 import { LOGIN_CODE_LIFETIME_MINUTES, loginEmailError, sendLoginCode } from "@/lib/login-code";
 import { isPasswordLoginEnabled } from "@/lib/password-login";
 import { sameOriginPath } from "@/lib/same-origin-path";
+import { allowLoginCode, visitorKey } from "@/lib/visitor-limit";
 import type { CodeLoginState } from "./code-login-form";
 import { applyRememberMe } from "./remember-me";
 
@@ -56,6 +58,11 @@ export async function codeLoginAction(
       if (isRedirectError(error)) await applyRememberMe(rememberMe);
       throw error;
     }
+  }
+
+  if (!allowLoginCode(visitorKey(await headers()), Date.now())) {
+    const message = "Too many codes have been requested from your connection. Please try again in an hour.";
+    return intent === "resend" ? codeStep({ error: message }) : emailStep(message);
   }
 
   try {

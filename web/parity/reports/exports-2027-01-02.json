@@ -1,0 +1,620 @@
+{
+  "category": "exports",
+  "generatedAt": "2027-01-02T05:07:36.759Z",
+  "checksRun": 2540,
+  "pass": 2066,
+  "fail": 1,
+  "waived": 473,
+  "diffs": [
+    {
+      "kind": "field",
+      "table": "https://www.treesdb.org/Export/Species/Vitis%20labrusca%20(Northern%20Fox%20Grape%20(Vine))",
+      "field": "body",
+      "expected": "Measurer(s)\",\"Measured\",\"Trip report url\",\"Photos available\"",
+      "actual": "Measurer(s)\",\"Measured\",\"Trip report url\",\"Photos available\"\r\n\"Northern Fox Grape (Vine)\",\"Vitis labrusca\",\"Ohio\",\"Lake\"",
+      "message": "https://www.treesdb.org/Export/Species/Vitis%20labrusca%20(Northern%20Fox%20Grape%20(Vine)): body length mismatch (legacy 373 chars, new 637 chars) - shorter side is a prefix of the longer"
+    }
+  ],
+  "waivedDiffs": [
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/447",
+        "field": "body",
+        "expected": ", 159.2, 159.8). Base was marked off 4.5 ft from mid-slope. \n \nTree was found and first measured by Steve Galehouse and ",
+        "actual": ", 159.2, 159.8). Base was marked off 4.5 ft from mid-slope. \r\n \r\nTree was found and first measured by Steve Galehouse an",
+        "message": "https://www.treesdb.org/Export/Sites/447: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/605",
+        "field": "body",
+        "expected": " rangefinder/sine\",\"11.3\",\"136\",\"\",\"last measured 9/29/2016 \nheight rounded to lowest foot\nno tape wrap\n eyeballed the b",
+        "actual": " rangefinder/sine\",\"11.3\",\"136\",\"\",\"last measured 9/29/2016 \r\nheight rounded to lowest foot\r\nno tape wrap\r\n eyeballed th",
+        "message": "https://www.treesdb.org/Export/Sites/605: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/890",
+        "field": "body",
+        "expected": ",\"134\",\"90.0\",\"Possibly C. ovalis. Species to be determined.\ncrown spread is maximun, average of two-axis method is 80'\"",
+        "actual": ",\"134\",\"90.0\",\"Possibly C. ovalis. Species to be determined.\r\ncrown spread is maximun, average of two-axis method is 80'",
+        "message": "https://www.treesdb.org/Export/Sites/890: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/22051",
+        "field": "body",
+        "expected": "asure on either side of Anita Road near the intersection of \nAZ 180/64\",\"\",\"75123\",\"1\",\"\",\"\",\"6400.0\",\"Public - Kaibab N",
+        "actual": "asure on either side of Anita Road near the intersection of \r\nAZ 180/64\",\"\",\"75123\",\"1\",\"\",\"\",\"6400.0\",\"Public - Kaibab ",
+        "message": "https://www.treesdb.org/Export/Sites/22051: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/22093",
+        "field": "body",
+        "expected": "\",\"\",\"\",\"This park is administered by the the NPS Rock Creek\nPark staff\",\"\",\"76122\",\"1\",\"\",\"\",\"200.0\",\"Public - National",
+        "actual": "\",\"\",\"\",\"This park is administered by the the NPS Rock Creek\r\nPark staff\",\"\",\"76122\",\"1\",\"\",\"\",\"200.0\",\"Public - Nationa",
+        "message": "https://www.treesdb.org/Export/Sites/22093: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/24339",
+        "field": "body",
+        "expected": ",\"See post of 3/18/2008 for trips on 12/28/2007, 12/31/2007.\nSee post of 9/9/2008 for trips on 3/28/2008, 4/4/2008.\",\"\",",
+        "actual": ",\"See post of 3/18/2008 for trips on 12/28/2007, 12/31/2007.\r\nSee post of 9/9/2008 for trips on 3/28/2008, 4/4/2008.\",\"\"",
+        "message": "https://www.treesdb.org/Export/Sites/24339: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/32716",
+        "field": "body",
+        "expected": "s Natural Area\",\"\",\"\",\"Four trees were measured on 7/12/2009\nTrees measured were away from the area of an almost pure st",
+        "actual": "s Natural Area\",\"\",\"\",\"Four trees were measured on 7/12/2009\r\nTrees measured were away from the area of an almost pure s",
+        "message": "https://www.treesdb.org/Export/Sites/32716: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/35873",
+        "field": "body",
+        "expected": "-079 59.522\",\"Trips were made 7/2/2003, 9/5/2003,10/10/2003,\n11/3/2003,5/24/2004,10/15/2004\",\"\",\"120250\",\"1\",\"42 07.110\"",
+        "actual": "-079 59.522\",\"Trips were made 7/2/2003, 9/5/2003,10/10/2003,\r\n11/3/2003,5/24/2004,10/15/2004\",\"\",\"120250\",\"1\",\"42 07.110",
+        "message": "https://www.treesdb.org/Export/Sites/35873: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/38257",
+        "field": "body",
+        "expected": "r At Mill Grove\",\"\",\"\",\"130 Acres with nine miles of trails.\nTrees were also measured on 12/14/2008.\",\"\",\"134294\",\"1\",\"\"",
+        "actual": "r At Mill Grove\",\"\",\"\",\"130 Acres with nine miles of trails.\r\nTrees were also measured on 12/14/2008.\",\"\",\"134294\",\"1\",\"",
+        "message": "https://www.treesdb.org/Export/Sites/38257: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/38258",
+        "field": "body",
+        "expected": "\"Middleton Estate\",\"\",\"\",\"Two trees were measured 12/9/2008.\nAlso see: \nhttp://www.nativetreesociety.org/fieldtrips/penn",
+        "actual": "\"Middleton Estate\",\"\",\"\",\"Two trees were measured 12/9/2008.\r\nAlso see: \r\nhttp://www.nativetreesociety.org/fieldtrips/pe",
+        "message": "https://www.treesdb.org/Export/Sites/38258: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/38284",
+        "field": "body",
+        "expected": "8\",\"-075 27.446\",\"Measurements were also made on 2/5,6/2006.\nSee: http://www.nativetreesociety.org/fieldtrips/penna/wawa",
+        "actual": "8\",\"-075 27.446\",\"Measurements were also made on 2/5,6/2006.\r\nSee: http://www.nativetreesociety.org/fieldtrips/penna/waw",
+        "message": "https://www.treesdb.org/Export/Sites/38284: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/38392",
+        "field": "body",
+        "expected": "ortland Mills\",\"\",\"\",\"Some trees were measured om 4/21/2009.\nMuch of the land is owned by the Pennyslvania fish and Boat",
+        "actual": "ortland Mills\",\"\",\"\",\"Some trees were measured om 4/21/2009.\r\nMuch of the land is owned by the Pennyslvania fish and Boa",
+        "message": "https://www.treesdb.org/Export/Sites/38392: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/38410",
+        "field": "body",
+        "expected": "ber Woods\",\"\",\"\",\"Owned by Western Pennsylvania Conservancy.\nEstimated heights of 105' for Quercus bicolor and Prunus se",
+        "actual": "ber Woods\",\"\",\"\",\"Owned by Western Pennsylvania Conservancy.\r\nEstimated heights of 105' for Quercus bicolor and Prunus s",
+        "message": "https://www.treesdb.org/Export/Sites/38410: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/38423",
+        "field": "body",
+        "expected": " and the numbers are for NTS convenience for identification.\nCoordinates fo island #2 are: 41 28.512, -079 28.155\",\"\",\"1",
+        "actual": " and the numbers are for NTS convenience for identification.\r\nCoordinates fo island #2 are: 41 28.512, -079 28.155\",\"\",\"",
+        "message": "https://www.treesdb.org/Export/Sites/38423: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/38425",
+        "field": "body",
+        "expected": ",\"852 acres with 32 acres old growth White Pine and Hemlock.\nPart of the natural area is in Cameron County.\",\"\",\"139432\"",
+        "actual": ",\"852 acres with 32 acres old growth White Pine and Hemlock.\r\nPart of the natural area is in Cameron County.\",\"\",\"139432",
+        "message": "https://www.treesdb.org/Export/Sites/38425: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/38527",
+        "field": "body",
+        "expected": "ngefinder/sine\",\"7.2\",\"86\",\"\",\"Height is Not Less Than (NLT)\nKnown as the \"\"Chunk Meister\"\".\",\"Will Blozan, Dale Luthrin",
+        "actual": "ngefinder/sine\",\"7.2\",\"86\",\"\",\"Height is Not Less Than (NLT)\r\nKnown as the \"\"Chunk Meister\"\".\",\"Will Blozan, Dale Luthri",
+        "message": "https://www.treesdb.org/Export/Sites/38527: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/38535",
+        "field": "body",
+        "expected": ",\"20.5\",\"Originally measured 7/9/2003 at 9.6\"\" x 37.' x 16'.\nCrown spread is maximum. average is 14' and 14' for the 200",
+        "actual": ",\"20.5\",\"Originally measured 7/9/2003 at 9.6\"\" x 37.' x 16'.\r\nCrown spread is maximum. average is 14' and 14' for the 20",
+        "message": "https://www.treesdb.org/Export/Sites/38535: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/38555",
+        "field": "body",
+        "expected": "gefinder/sine\",\"9.6\",\"115\",\"\",\"Height is Not Less Than (NLT)\nBridle Trail area.\",\"Dale Luthringer\",\"2003-12-31\",\"http%3A",
+        "actual": "gefinder/sine\",\"9.6\",\"115\",\"\",\"Height is Not Less Than (NLT)\r\nBridle Trail area.\",\"Dale Luthringer\",\"2003-12-31\",\"http%3",
+        "message": "https://www.treesdb.org/Export/Sites/38555: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/38564",
+        "field": "body",
+        "expected": "lats\",\"\",\"\",\"American Chestnuts were measured  on 8/9 /2005.\nSee: http://www.nativetreesociety.org/fieldtrips/penna_cook",
+        "actual": "lats\",\"\",\"\",\"American Chestnuts were measured  on 8/9 /2005.\r\nSee: http://www.nativetreesociety.org/fieldtrips/penna_coo",
+        "message": "https://www.treesdb.org/Export/Sites/38564: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/38588",
+        "field": "body",
+        "expected": "ngefinder/sine\",\"4.1\",\"49\",\"\",\"Height is Not Less Than (NLT)\nAt MacBeth's Cabins - # 15\",\"Dale Luthringer\",\"2008-09-12\",",
+        "actual": "ngefinder/sine\",\"4.1\",\"49\",\"\",\"Height is Not Less Than (NLT)\r\nAt MacBeth's Cabins - # 15\",\"Dale Luthringer\",\"2008-09-12\"",
+        "message": "https://www.treesdb.org/Export/Sites/38588: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/38596",
+        "field": "body",
+        "expected": " Dr. Over 150' Tall and at The Base 203\"\" Around 6' Diameter\nCan Only Guess Over 300 Years Old ? Oak, Poplar, Maple all ",
+        "actual": " Dr. Over 150' Tall and at The Base 203\"\" Around 6' Diameter\r\nCan Only Guess Over 300 Years Old ? Oak, Poplar, Maple all",
+        "message": "https://www.treesdb.org/Export/Sites/38596: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/38729",
+        "field": "body",
+        "expected": "rown Spread is maximum. Average of two-axis method is 77.5'.\nvar. atropuncia\",\"Turner Sharp, Turner Sharp\",\"2017-10-12\",",
+        "actual": "rown Spread is maximum. Average of two-axis method is 77.5'.\r\nvar. atropuncia\",\"Turner Sharp, Turner Sharp\",\"2017-10-12\"",
+        "message": "https://www.treesdb.org/Export/Sites/38729: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/38827",
+        "field": "body",
+        "expected": "gefinder/sine\",\"4.7\",\"56\",\"\",\"Circumference at 1/2' is 2.9'.\nThis Saguaro has 5 arms.\",\"Turner Sharp\",\"2017-02-05\",\"http",
+        "actual": "gefinder/sine\",\"4.7\",\"56\",\"\",\"Circumference at 1/2' is 2.9'.\r\nThis Saguaro has 5 arms.\",\"Turner Sharp\",\"2017-02-05\",\"htt",
+        "message": "https://www.treesdb.org/Export/Sites/38827: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/38830",
+        "field": "body",
+        "expected": "ter/laser rangefinder/sine\",\"\",\"\",\"\",\"Along Mica View Trail.\n6 arms\",\"Turner Sharp, Susan Sharp\",\"2017-02-08\",\"http%3A%2",
+        "actual": "ter/laser rangefinder/sine\",\"\",\"\",\"\",\"Along Mica View Trail.\r\n6 arms\",\"Turner Sharp, Susan Sharp\",\"2017-02-08\",\"http%3A%",
+        "message": "https://www.treesdb.org/Export/Sites/38830: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/38905",
+        "field": "body",
+        "expected": "stimate the girth to be at least 14 to 15 ft circumference. \n\nQuite possibly the same tree measured by Steve Galehouse a",
+        "actual": "stimate the girth to be at least 14 to 15 ft circumference. \r\n\r\nQuite possibly the same tree measured by Steve Galehouse",
+        "message": "https://www.treesdb.org/Export/Sites/38905: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/38972",
+        "field": "body",
+        "expected": "as started in 1924 and presently(2017) contains 9,600 acres.\nThree State Nature Preserves are located in the State Fores",
+        "actual": "as started in 1924 and presently(2017) contains 9,600 acres.\r\nThree State Nature Preserves are located in the State Fore",
+        "message": "https://www.treesdb.org/Export/Sites/38972: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/39011",
+        "field": "body",
+        "expected": ", 158') rounded down to lowest foot. Handheld, No tape wrap.\n\nThis tree was previously measured by me at 155' ht x 9' 7\"",
+        "actual": ", 158') rounded down to lowest foot. Handheld, No tape wrap.\r\n\r\nThis tree was previously measured by me at 155' ht x 9' ",
+        "message": "https://www.treesdb.org/Export/Sites/39011: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/39022",
+        "field": "body",
+        "expected": "oves the quality of the Rucker Index for the state of Ohio. \n  - Stefan R.\",\"\",\"162568\",\"1\",\"\",\"\",\"\",\"public\",\"151.9\",\"C",
+        "actual": "oves the quality of the Rucker Index for the state of Ohio. \r\n  - Stefan R.\",\"\",\"162568\",\"1\",\"\",\"\",\"\",\"public\",\"151.9\",\"",
+        "message": "https://www.treesdb.org/Export/Sites/39022: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/39023",
+        "field": "body",
+        "expected": "Matt Markworth to a height of 170' x 9'11\"\"cbh on 1/31/2015.\n\nI used my highest measurement due to better visibility of ",
+        "actual": "Matt Markworth to a height of 170' x 9'11\"\"cbh on 1/31/2015.\r\n\r\nI used my highest measurement due to better visibility o",
+        "message": "https://www.treesdb.org/Export/Sites/39023: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/39036",
+        "field": "body",
+        "expected": "laser rangefinder/sine\",\"13.7\",\"164\",\"\",\"Circumference at 3'\nTag # 56\",\"Turner Sharp\",\"2018-04-27\",\"http%3A%2F%2Fwww.ent",
+        "actual": "laser rangefinder/sine\",\"13.7\",\"164\",\"\",\"Circumference at 3'\r\nTag # 56\",\"Turner Sharp\",\"2018-04-27\",\"http%3A%2F%2Fwww.en",
+        "message": "https://www.treesdb.org/Export/Sites/39036: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/39042",
+        "field": "body",
+        "expected": " the Forest.. This tree is a Louisiana Purchase Legacy tree.\nEstimated circumference - 20'\",\"Turner Sharp\",\"2018-04-29\",",
+        "actual": " the Forest.. This tree is a Louisiana Purchase Legacy tree.\r\nEstimated circumference - 20'\",\"Turner Sharp\",\"2018-04-29\"",
+        "message": "https://www.treesdb.org/Export/Sites/39042: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/39044",
+        "field": "body",
+        "expected": "\",\"Pennsylvania\",\"Forest\",\"CFSP-River Road\",\"\",\"\",\"Also see:\nhttp://www.nativetreesociety.org/fieldtrips/penna_cook_fore",
+        "actual": "\",\"Pennsylvania\",\"Forest\",\"CFSP-River Road\",\"\",\"\",\"Also see:\r\nhttp://www.nativetreesociety.org/fieldtrips/penna_cook_for",
+        "message": "https://www.treesdb.org/Export/Sites/39044: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/39045",
+        "field": "body",
+        "expected": "anch of the Patapsco River near Woodbine, Howard County, MD.\nPrevious measurements made in September of 2007 with height",
+        "actual": "anch of the Patapsco River near Woodbine, Howard County, MD.\r\nPrevious measurements made in September of 2007 with heigh",
+        "message": "https://www.treesdb.org/Export/Sites/39045: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/39066",
+        "field": "body",
+        "expected": "efinder/sine\",\"8.5\",\"102\",\"\",\"P. fraxinfolia x P stenoptera \n         or\nCaucasian Wingnut x Chinese Wingnut\",\"Turner Sh",
+        "actual": "efinder/sine\",\"8.5\",\"102\",\"\",\"P. fraxinfolia x P stenoptera \r\n         or\r\nCaucasian Wingnut x Chinese Wingnut\",\"Turner ",
+        "message": "https://www.treesdb.org/Export/Sites/39066: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/39070",
+        "field": "body",
+        "expected": "finder/sine\",\"8.7\",\"104\",\"\",\"Measured 7/19/2018 by T. Sharp.\nLocated next to parking lot of post office in White Bird, .",
+        "actual": "finder/sine\",\"8.7\",\"104\",\"\",\"Measured 7/19/2018 by T. Sharp.\r\nLocated next to parking lot of post office in White Bird, ",
+        "message": "https://www.treesdb.org/Export/Sites/39070: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/39090",
+        "field": "body",
+        "expected": "gefinder/sine\",\"23.3\",\"280\",\"38.0\",\"Tree is known as \"\"Gus\"\"\nCircumference at 5 1/2'  is 262\"\" or 21.8'\",\"Turner Sharp\",",
+        "actual": "gefinder/sine\",\"23.3\",\"280\",\"38.0\",\"Tree is known as \"\"Gus\"\"\r\nCircumference at 5 1/2'  is 262\"\" or 21.8'\",\"Turner Sharp\"",
+        "message": "https://www.treesdb.org/Export/Sites/39090: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/39115",
+        "field": "body",
+        "expected": "\"Ave. ht. of three different measurements (154, 156, 157.7).\n\nPossibly same tree measured by Galehouse in 2011 at 158.3.",
+        "actual": "\"Ave. ht. of three different measurements (154, 156, 157.7).\r\n\r\nPossibly same tree measured by Galehouse in 2011 at 158.",
+        "message": "https://www.treesdb.org/Export/Sites/39115: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/39116",
+        "field": "body",
+        "expected": "\"Three measurements of 148.1' , 151.9', 151.8' was obtained.\nFinal result based on highest repeatable value of 151'.\",\"S",
+        "actual": "\"Three measurements of 148.1' , 151.9', 151.8' was obtained.\r\nFinal result based on highest repeatable value of 151'.\",\"",
+        "message": "https://www.treesdb.org/Export/Sites/39116: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/39174",
+        "field": "body",
+        "expected": "g the largest one were measured on 2/3/2013 by M. Markworth.\n\nsee:http://www.ents-bbs.org/viewtopic.php?f=111&t=5009#p21",
+        "actual": "g the largest one were measured on 2/3/2013 by M. Markworth.\r\n\r\nsee:http://www.ents-bbs.org/viewtopic.php?f=111&t=5009#p",
+        "message": "https://www.treesdb.org/Export/Sites/39174: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/39181",
+        "field": "body",
+        "expected": ",\"Fort Hil Earthworks And Nature Preserve\",\"\",\"\",\"1300 Acres\nBased on three trip reports on the NTS BBS board dated:\n2/2",
+        "actual": ",\"Fort Hil Earthworks And Nature Preserve\",\"\",\"\",\"1300 Acres\r\nBased on three trip reports on the NTS BBS board dated:\r\n2",
+        "message": "https://www.treesdb.org/Export/Sites/39181: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/39183",
+        "field": "body",
+        "expected": "\",\"\",\"\",\"From trip reports posted on the NTS BBS page dated:\n8/28/2012, 11/2/14.\",\"\",\"168938\",\"1\",\"\",\"\",\"\",\"Private\",\"11",
+        "actual": "\",\"\",\"\",\"From trip reports posted on the NTS BBS page dated:\r\n8/28/2012, 11/2/14.\",\"\",\"168938\",\"1\",\"\",\"\",\"\",\"Private\",\"1",
+        "message": "https://www.treesdb.org/Export/Sites/39183: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/39201",
+        "field": "body",
+        "expected": "tate Nature Preserve\",\"\",\"\",\"714 Winter Road, Delaware, Ohio\n115 Acres\",\"\",\"169294\",\"1\",\"\",\"\",\"\",\"Public -state\",\"117.0\"",
+        "actual": "tate Nature Preserve\",\"\",\"\",\"714 Winter Road, Delaware, Ohio\r\n115 Acres\",\"\",\"169294\",\"1\",\"\",\"\",\"\",\"Public -state\",\"117.0",
+        "message": "https://www.treesdb.org/Export/Sites/39201: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/39202",
+        "field": "body",
+        "expected": "ature Preserve\",\"\",\"\",\"700 Marion-meiman Road, Bucyrus, Ohio\n34 acres\",\"\",\"169299\",\"1\",\"\",\"\",\"\",\"Public - state\",\"70.0\",",
+        "actual": "ature Preserve\",\"\",\"\",\"700 Marion-meiman Road, Bucyrus, Ohio\r\n34 acres\",\"\",\"169299\",\"1\",\"\",\"\",\"\",\"Public - state\",\"70.0\"",
+        "message": "https://www.treesdb.org/Export/Sites/39202: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/39203",
+        "field": "body",
+        "expected": "ate Nature Preserve\",\"\",\"\",\"4400 Boyd Road, Plain City, Ohio\n0.6 acres\",\"\",\"169303\",\"1\",\"\",\"\",\"\",\"Public -state\",\"54.0\",",
+        "actual": "ate Nature Preserve\",\"\",\"\",\"4400 Boyd Road, Plain City, Ohio\r\n0.6 acres\",\"\",\"169303\",\"1\",\"\",\"\",\"\",\"Public -state\",\"54.0\"",
+        "message": "https://www.treesdb.org/Export/Sites/39203: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/39220",
+        "field": "body",
+        "expected": "amilton\",\"California Woods Nature Preserve\",\"\",\"\",\"113 Acres\nMeasurements made from 2014 thru 2017\",\"\",\"169514\",\"1\",\"\",\"",
+        "actual": "amilton\",\"California Woods Nature Preserve\",\"\",\"\",\"113 Acres\r\nMeasurements made from 2014 thru 2017\",\"\",\"169514\",\"1\",\"\",",
+        "message": "https://www.treesdb.org/Export/Sites/39220: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/39224",
+        "field": "body",
+        "expected": "Pioneer Mother's Memorial Forest\",\"\",\"\",\"Near Paoli, Indiana\n88 Acres\",\"\",\"169616\",\"1\",\"\",\"\",\"\",\"Public - federal\",\"40.0",
+        "actual": "Pioneer Mother's Memorial Forest\",\"\",\"\",\"Near Paoli, Indiana\r\n88 Acres\",\"\",\"169616\",\"1\",\"\",\"\",\"\",\"Public - federal\",\"40.",
+        "message": "https://www.treesdb.org/Export/Sites/39224: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/39239",
+        "field": "body",
+        "expected": "st elevation and farthest inland of an Atlantic Cedar Swamp.\n850 acres in the Natural Area\",\"\",\"169981\",\"1\",\"\",\"\",\"\",\"Pu",
+        "actual": "st elevation and farthest inland of an Atlantic Cedar Swamp.\r\n850 acres in the Natural Area\",\"\",\"169981\",\"1\",\"\",\"\",\"\",\"P",
+        "message": "https://www.treesdb.org/Export/Sites/39239: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/39265",
+        "field": "body",
+        "expected": "recently reduced from 164' to 162' that is more repeatable. \n\nThis tree was first located and measured in Feb. 2011 at a",
+        "actual": "recently reduced from 164' to 162' that is more repeatable. \r\n\r\nThis tree was first located and measured in Feb. 2011 at",
+        "message": "https://www.treesdb.org/Export/Sites/39265: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/39282",
+        "field": "body",
+        "expected": " located in Saddler's Woods, Haddon Township, Camden County.\n25 acres\",\"\",\"170604\",\"1\",\"\",\"\",\"\",\"Public - township\",\"123",
+        "actual": " located in Saddler's Woods, Haddon Township, Camden County.\r\n25 acres\",\"\",\"170604\",\"1\",\"\",\"\",\"\",\"Public - township\",\"12",
+        "message": "https://www.treesdb.org/Export/Sites/39282: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    },
+    {
+      "waiverId": "W-010",
+      "diff": {
+        "kind": "field",
+        "table": "https://www.treesdb.org/Export/Sites/39296",
+        "field": "body",
+        "expected": "efinder/sine\",\"25.3\",\"304\",\"\",\"Height is NTL (Not Less Than)\nTree located in Little Black Slough area.\",\"Don Bragg, Beth",
+        "actual": "efinder/sine\",\"25.3\",\"304\",\"\",\"Height is NTL (Not Less Than)\r\nTree located in Little Black Slough area.\",\"Don Bragg, Bet",
+        "message": "https://www.treesdb.org/Export/Sites/39296: body differs only in name-cell whitespace runs - identical after collapsing whitespace on the differing cells (W-010)",
+        "waiverHint": "W-010"
+      }
+    }
+  ]
+}

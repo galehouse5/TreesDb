@@ -40,7 +40,7 @@ export function PhotoGallery(props: PhotoGalleryProps) {
   const inputId = `photo-${ownerKind}-${ownerId}`;
   return (
     <section className="space-y-3 border-t pt-4" aria-label="Photos">
-      <h4 className="text-sm font-medium">Photos</h4>
+      <h3 className="text-sm font-medium">Photos</h3>
       {photos.length > 0 ? (
         <ul className="grid gap-3 sm:grid-cols-2">
           {photos.map((photo) => (

@@ -104,8 +104,8 @@ runners. The table dumps stay on the runner and are deleted at the end.
   before the switch: Vercel would then supply the treesdb.org address, and the
   links would open the legacy site.
 - Members can only log in by email (D-042), so check before the switch that
-  Resend's sending limit covers a busy day, and that login codes are rate limited
-  by visitor as well as by address. `PASSWORD_LOGIN=1` brings passwords back.
+  Resend's sending limit covers a busy day. Codes are limited by address and by
+  visitor (D-047). `PASSWORD_LOGIN=1` brings passwords back.
 - HSTS + HTTP→HTTPS on Vercel (default).
 
 ## Backups and rollback
@@ -118,8 +118,10 @@ Before the switch:
 2. Take a dump that doesn't depend on Neon, and store it somewhere private (it
    holds emails and password hashes):
    `pg_dump "$DATABASE_URL_UNPOOLED" --format=custom --no-owner --file=treesdb.dump`
-3. Restore that dump into an empty local database and compare row counts. A
-   backup counts only once it has been restored.
+3. Restore that dump into an empty local database with `pg_restore --no-owner
+   --exit-on-error`, and compare `web/scripts/maintenance/table-fingerprints.sql`
+   on both. A backup counts only once it has been restored. Rehearsed on
+   2027-01-02 with the local copy: identical, in seconds.
 4. Photos aren't in the database. Keep the legacy photo container until P4-05.
 
 If something goes wrong:

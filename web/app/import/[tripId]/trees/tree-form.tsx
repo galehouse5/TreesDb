@@ -380,7 +380,7 @@ export function TreeForm({
 
         {isMulti ? (
           <div className="space-y-3 rounded-r-md border-l-4 border-primary/30 bg-muted/30 p-3">
-            <h5 className="text-sm font-medium text-primary">Trunks</h5>
+            <h3 className="text-sm font-medium text-primary">Trunks</h3>
             {trunks.length === 0 ? <p className="text-sm text-muted-foreground">No trunks added yet.</p> : null}
             {trunks.map((trunk, trunkIndex) => {
               const trunkInput = redisplay?.trunkInputs[trunk.id] ?? defaultTrunkInputFor(trunk);

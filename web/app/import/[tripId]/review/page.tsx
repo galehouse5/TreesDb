@@ -184,13 +184,13 @@ export default async function ReviewStepPage({ params, searchParams }: ReviewSte
             <CardTitle as="h2" className="text-base text-destructive">Fix these before finishing</CardTitle>
           </CardHeader>
           <CardContent>
-            <ul className="space-y-1 text-sm text-destructive">
-              {requiredMessages.map((message, i) => (
-                <li key={i} role="alert">
-                  {message}
-                </li>
-              ))}
-            </ul>
+            <div role="alert">
+              <ul className="space-y-1 text-sm text-destructive">
+                {requiredMessages.map((message, i) => (
+                  <li key={i}>{message}</li>
+                ))}
+              </ul>
+            </div>
           </CardContent>
         </Card>
       ) : null}
