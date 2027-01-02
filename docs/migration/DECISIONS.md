@@ -581,3 +581,13 @@ made in this plan; the executor appends from D-016 onward.
 - To come back to later: trunk-by-trunk entry with a fuller screen for it. To
   offer the type again, remove the `savedAsMulti` condition in
   `web/app/import/[tripId]/trees/tree-form.tsx`.
+
+## D-044: Detail pages don't repeat the name under the title
+
+- Date / phase: 2027-01-01, after Phase 4. Chosen by the repo owner.
+- The tree, site, state and species pages no longer show name rows that repeat
+  the page title. On tree pages the botanical name in the title links to the
+  species. Botanical names in titles are italic.
+- An older measurement of a tree can name a different species; its name rows
+  still show.
+- The rows stay in the HTML with `hidden`, because the parity check reads them.

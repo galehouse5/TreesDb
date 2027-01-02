@@ -45,7 +45,7 @@ export default function TreeDetailsLoading() {
   return (
     <div className="mx-auto grid w-full max-w-6xl flex-1 gap-6 p-4 md:grid-cols-2">
       <div className="min-w-0 space-y-4">
-        <PortletSkeleton headingWidth="w-28" rows={14} />
+        <PortletSkeleton headingWidth="w-28" rows={9} />
         <PortletSkeleton headingWidth="w-40" rows={4} />
       </div>
       <div className="min-w-0 space-y-4">

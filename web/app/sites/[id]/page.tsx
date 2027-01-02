@@ -201,7 +201,7 @@ export default async function SiteDetailsPage({ params, searchParams }: SiteDeta
               concept). */}
           <div id="SiteSummary">
             <ReportTable>
-              <ReportRow label="Name">{data.name}</ReportRow>
+              <ReportRow label="Name" hidden>{data.name}</ReportRow>
               <ReportRow label="RHI5">{formatRuckerField(data.computedRhi5, units)}</ReportRow>
               <ReportRow label="RHI10">{formatRuckerField(data.computedRhi10, units)}</ReportRow>
               <ReportRow label="RHI20">{formatRuckerField(data.computedRhi20, units)}</ReportRow>

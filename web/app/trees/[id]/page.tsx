@@ -103,7 +103,15 @@ interface TreeCardFields {
  * values -- extracted rows (`toReportRowsExcluding`) come only from here;
  * the pager/Measurers/Measured-on footer lives OUTSIDE in
  * measurement-view.tsx. */
-function treeCardTable(f: TreeCardFields, units: Units, speciesHref: string, key: number) {
+function treeCardTable(
+  f: TreeCardFields,
+  title: { scientificName: string; commonName: string },
+  units: Units,
+  speciesHref: string,
+  key: number,
+) {
+  // The page title already names the species (D-044). An older measurement can name a different one.
+  const namedInTitle = f.scientificName === title.scientificName && f.commonName === title.commonName;
   const tdi2 = calculateTDI2(f);
   const tdi3 = calculateTDI3(f);
   const champion = championPointsRow(f.championPoints, f.abbreviatedChampionPoints);
@@ -120,12 +128,12 @@ function treeCardTable(f: TreeCardFields, units: Units, speciesHref: string, key
         ]}
       />
       <ReportTable>
-        <ReportRow label="Botanical name" tone="text">
+        <ReportRow label="Botanical name" tone="text" hidden={namedInTitle}>
           <Link href={speciesHref} className="italic text-link hover:underline">
             {f.scientificName}
           </Link>
         </ReportRow>
-        <ReportRow label="Common name" tone="text">
+        <ReportRow label="Common name" tone="text" hidden={namedInTitle}>
           <Link href={speciesHref} className="text-link hover:underline">
             {f.commonName}
           </Link>
@@ -180,7 +188,7 @@ export default async function TreeDetailsPage({ params }: TreeDetailsPageProps) 
   // measurement row) so the served default is byte-identical to the
   // pre-pager page for the extractor.
   const measurementTables = orderedMeasurements.map((m, i) =>
-    treeCardTable(i === defaultIndex ? data : m, units, speciesHref, m.id),
+    treeCardTable(i === defaultIndex ? data : m, data, units, speciesHref, m.id),
   );
   const measurementDates = orderedMeasurements.map((m) => formatDateMMDDYYYY(m.measured));
   const measurementMeasurers = orderedMeasurements.map((m) => concatenateNames(m.measurers));
@@ -216,7 +224,10 @@ export default async function TreeDetailsPage({ params }: TreeDetailsPageProps) 
       <PageTitle
         note={
           <>
-            {data.scientificName}, at <Link href={`/sites/${data.siteId}`}>{data.siteName}</Link>
+            <Link href={speciesHref} className="italic">
+              {data.scientificName}
+            </Link>
+            , at <Link href={`/sites/${data.siteId}`}>{data.siteName}</Link>
           </>
         }
       >

@@ -205,7 +205,7 @@ export default async function StateDetailsPage({ params, searchParams }: StateDe
               page's promoted badge were conflicting treatments of the same
               concept). */}
           <ReportTable>
-            <ReportRow label="Name">{data.name}</ReportRow>
+            <ReportRow label="Name" hidden>{data.name}</ReportRow>
             <ReportRow label="Code">{codeOf(data.doubleLetterCode, data.tripleLetterCode)}</ReportRow>
             <ReportRow label="RHI5">{formatRuckerField(data.computedRhi5, units)}</ReportRow>
             <ReportRow label="RHI10">{formatRuckerField(data.computedRhi10, units)}</ReportRow>

@@ -324,14 +324,14 @@ export default async function SpeciesDetailsPage({ params, searchParams }: Speci
        (parity/extractors/new/species-details.ts assigns .eq(0)=state,
        .eq(1)=site by document order) -- the band below preserves that. */
     <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 p-4">
-      <PageTitle note={scientificName}>{commonName}</PageTitle>
+      <PageTitle note={<span className="italic">{scientificName}</span>}>{commonName}</PageTitle>
       <div className="grid items-start gap-6 md:grid-cols-2">
         <Portlet heading="Species" tabNav={<ExportDataLink href={`/export/${exportSegment}`} />}>
           <ReportTable>
-            <ReportRow label="Botanical name">
+            <ReportRow label="Botanical name" hidden>
               <span className="italic">{scientificName}</span>
             </ReportRow>
-            <ReportRow label="Common name">{commonName}</ReportRow>
+            <ReportRow label="Common name" hidden>{commonName}</ReportRow>
             <MaximaRows maxima={global} units={units} />
           </ReportTable>
         </Portlet>

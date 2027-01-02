@@ -80,7 +80,7 @@ export function ReportRow({
    * happens to be one of those conventions (e.g. "(none)").
    */
   tone?: "data" | "text";
-  /** Kept in the page for the parity check, which reads the HTML, but not shown: `KeyFigures` shows it. */
+  /** Kept in the page for the parity check, which reads the HTML, but not shown: `KeyFigures` or the page title shows it. */
   hidden?: boolean;
   children: ReactNode;
 }) {
