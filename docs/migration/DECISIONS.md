@@ -599,7 +599,7 @@ made in this plan; the executor appends from D-016 onward.
   "(not enough data)". Screen readers still hear the words.
 - Empty comments, ownership contact, ownership type and county rows, and the
   Photos card when there are no photos, don't show. "(private)" still does.
-- Site and state pages show the six Rucker indexes in a small grid
-  (`ScoreGrid`): height and girth, each for the top 5, 10 and 20 species.
+- A small grid for the six Rucker indexes on site and state pages was tried and
+  taken out again the same day; they stay as rows.
 - All the original rows and words stay in the HTML for the parity check. The dash
   is drawn by CSS so the check doesn't read it.

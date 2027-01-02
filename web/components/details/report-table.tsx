@@ -89,7 +89,7 @@ export function ReportRow({
    * is hidden. "(private)" always shows (D-045).
    */
   tone?: "data" | "text";
-  /** Kept in the page for the parity check, which reads the HTML, but not shown: `KeyFigures`, `ScoreGrid` or the page title shows it. */
+  /** Kept in the page for the parity check, which reads the HTML, but not shown: `KeyFigures` or the page title shows it. */
   hidden?: boolean;
   children: ReactNode;
 }) {
@@ -139,41 +139,6 @@ export function KeyFigures({ figures }: { figures: { label: string; value: strin
         );
       })}
     </dl>
-  );
-}
-
-/**
- * A site's or state's six Rucker indexes: height and girth, each for its top
- * 5, 10 and 20 species (D-045). Outside every table the parity check reads;
- * the same values stay in hidden `ReportRow`s.
- */
-export function ScoreGrid({ rhi, rgi }: { rhi: [string, string, string]; rgi: [string, string, string] }) {
-  return (
-    <table className="w-full border-b border-border/60 text-sm tabular-nums [&_td]:py-1 [&_td]:pl-2 [&_td]:text-right [&_th]:py-1 [&_th]:font-normal [&_th]:text-muted-foreground [&_tr:last-child>*]:pb-2">
-      <thead>
-        <tr>
-          <th scope="col" className="w-2/5 text-left">Top species</th>
-          {[5, 10, 20].map((n) => (
-            <th key={n} scope="col" className="w-1/5 pl-2 text-right">{n}</th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {[
-          { label: "Height (RHI)", values: rhi },
-          { label: "Girth (RGI)", values: rgi },
-        ].map(({ label, values }) => (
-          <tr key={label}>
-            <th scope="row" className="text-left">{label}</th>
-            {values.map((value, i) => (
-              <td key={i}>
-                {isEmptyValueText(value) ? <MissingValue text={value} /> : <span className="font-semibold">{value}</span>}
-              </td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
   );
 }
 
