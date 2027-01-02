@@ -58,7 +58,7 @@ export default function StateDetailsLoading() {
   return (
     <div className="mx-auto grid w-full max-w-6xl flex-1 gap-6 p-4 md:grid-cols-2">
       <div className="min-w-0 space-y-4">
-        <PortletSkeleton headingWidth="w-14" rows={9} />
+        <PortletSkeleton headingWidth="w-14" rows={6} />
         <GridSkeleton headingWidth="w-16" />
       </div>
       <div className="min-w-0 space-y-4">

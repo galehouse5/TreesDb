@@ -45,7 +45,7 @@ import {
 import { readUnitsPreference } from "@/lib/units/cookie";
 import { Units, distanceSubunit, formatDistance, formatRuckerIndex } from "@/lib/units/format";
 import { speciesSlug } from "@/lib/slug";
-import { ExportDataLink, Portlet, ReportRow, ReportTable, PageTitle } from "@/components/details/report-table";
+import { ExportDataLink, Portlet, ReportRow, ReportTable, PageTitle, ScoreGrid } from "@/components/details/report-table";
 import { RuckerIndexNotes } from "@/components/details/metric-notes";
 import { BrowseGrid, type BrowseGridColumn, type BrowseGridRow } from "@/components/grids/browse-grid";
 import { codeOf, formatCoordinatesValue, formatDateMMDDYYYY, formatRuckerField, isValidAndSpecifiedFormat } from "@/components/details/legacy-format";
@@ -204,15 +204,19 @@ export default async function StateDetailsPage({ params, searchParams }: StateDe
               never enlarged its identity row; trees' enlarged link and this
               page's promoted badge were conflicting treatments of the same
               concept). */}
+          <ScoreGrid
+            rhi={[formatRuckerField(data.computedRhi5, units), formatRuckerField(data.computedRhi10, units), formatRuckerField(data.computedRhi20, units)]}
+            rgi={[formatRuckerField(data.computedRgi5, units), formatRuckerField(data.computedRgi10, units), formatRuckerField(data.computedRgi20, units)]}
+          />
           <ReportTable>
             <ReportRow label="Name" hidden>{data.name}</ReportRow>
             <ReportRow label="Code">{codeOf(data.doubleLetterCode, data.tripleLetterCode)}</ReportRow>
-            <ReportRow label="RHI5">{formatRuckerField(data.computedRhi5, units)}</ReportRow>
-            <ReportRow label="RHI10">{formatRuckerField(data.computedRhi10, units)}</ReportRow>
-            <ReportRow label="RHI20">{formatRuckerField(data.computedRhi20, units)}</ReportRow>
-            <ReportRow label="RGI5">{formatRuckerField(data.computedRgi5, units)}</ReportRow>
-            <ReportRow label="RGI10">{formatRuckerField(data.computedRgi10, units)}</ReportRow>
-            <ReportRow label="RGI20">{formatRuckerField(data.computedRgi20, units)}</ReportRow>
+            <ReportRow label="RHI5" hidden>{formatRuckerField(data.computedRhi5, units)}</ReportRow>
+            <ReportRow label="RHI10" hidden>{formatRuckerField(data.computedRhi10, units)}</ReportRow>
+            <ReportRow label="RHI20" hidden>{formatRuckerField(data.computedRhi20, units)}</ReportRow>
+            <ReportRow label="RGI5" hidden>{formatRuckerField(data.computedRgi5, units)}</ReportRow>
+            <ReportRow label="RGI10" hidden>{formatRuckerField(data.computedRgi10, units)}</ReportRow>
+            <ReportRow label="RGI20" hidden>{formatRuckerField(data.computedRgi20, units)}</ReportRow>
             <ReportRow label="Trees measured">
               {data.computedTreesMeasuredCount === null ? "" : String(data.computedTreesMeasuredCount)}
             </ReportRow>

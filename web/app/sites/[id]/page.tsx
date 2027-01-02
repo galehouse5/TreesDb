@@ -30,7 +30,7 @@ import { siteDetails, siteSpeciesGrid, SITE_SPECIES_GRID_PAGE_SIZE } from "@/db/
 import { readUnitsPreference } from "@/lib/units/cookie";
 import { distanceSubunit, formatDistance } from "@/lib/units/format";
 import { speciesSlug } from "@/lib/slug";
-import { ExportDataLink, Portlet, PhotoSummaryTable, ReportRow, ReportTable, PageTitle, ViewOnMapLink } from "@/components/details/report-table";
+import { ExportDataLink, Portlet, PhotoSummaryTable, ReportRow, ReportTable, PageTitle, ScoreGrid, ViewOnMapLink } from "@/components/details/report-table";
 import { RuckerIndexNotes } from "@/components/details/metric-notes";
 import { BrowseGrid, type BrowseGridColumn, type BrowseGridRow } from "@/components/grids/browse-grid";
 import {
@@ -199,15 +199,19 @@ export default async function SiteDetailsPage({ params, searchParams }: SiteDeta
               never enlarged its identity row; trees' enlarged link and this
               page's promoted badge were conflicting treatments of the same
               concept). */}
+          <ScoreGrid
+            rhi={[formatRuckerField(data.computedRhi5, units), formatRuckerField(data.computedRhi10, units), formatRuckerField(data.computedRhi20, units)]}
+            rgi={[formatRuckerField(data.computedRgi5, units), formatRuckerField(data.computedRgi10, units), formatRuckerField(data.computedRgi20, units)]}
+          />
           <div id="SiteSummary">
             <ReportTable>
               <ReportRow label="Name" hidden>{data.name}</ReportRow>
-              <ReportRow label="RHI5">{formatRuckerField(data.computedRhi5, units)}</ReportRow>
-              <ReportRow label="RHI10">{formatRuckerField(data.computedRhi10, units)}</ReportRow>
-              <ReportRow label="RHI20">{formatRuckerField(data.computedRhi20, units)}</ReportRow>
-              <ReportRow label="RGI5">{formatRuckerField(data.computedRgi5, units)}</ReportRow>
-              <ReportRow label="RGI10">{formatRuckerField(data.computedRgi10, units)}</ReportRow>
-              <ReportRow label="RGI20">{formatRuckerField(data.computedRgi20, units)}</ReportRow>
+              <ReportRow label="RHI5" hidden>{formatRuckerField(data.computedRhi5, units)}</ReportRow>
+              <ReportRow label="RHI10" hidden>{formatRuckerField(data.computedRhi10, units)}</ReportRow>
+              <ReportRow label="RHI20" hidden>{formatRuckerField(data.computedRhi20, units)}</ReportRow>
+              <ReportRow label="RGI5" hidden>{formatRuckerField(data.computedRgi5, units)}</ReportRow>
+              <ReportRow label="RGI10" hidden>{formatRuckerField(data.computedRgi10, units)}</ReportRow>
+              <ReportRow label="RGI20" hidden>{formatRuckerField(data.computedRgi20, units)}</ReportRow>
               <ReportRow label="Trees measured">
                 {data.computedTreesMeasuredCount === null ? "" : String(data.computedTreesMeasuredCount)}
               </ReportRow>
@@ -227,13 +231,13 @@ export default async function SiteDetailsPage({ params, searchParams }: SiteDeta
           <RuckerIndexNotes />
         </Portlet>
 
-        <div className="space-y-6">
+        <div className="flex flex-col gap-6">
         <Portlet heading="Location">
           <div id="LocationSummary">
             <ReportTable>
               <ReportRow label={coordinatesRow.label}>{coordinatesRow.value}</ReportRow>
-              <ReportRow label="Ownership type">{data.ownershipType}</ReportRow>
-              <ReportRow label="County">{data.county}</ReportRow>
+              <ReportRow label="Ownership type" hidden={data.ownershipType === ""}>{data.ownershipType}</ReportRow>
+              <ReportRow label="County" hidden={data.county === ""}>{data.county}</ReportRow>
               <ReportRow label="State" tone="text">
                 <Link href={`/states/${data.stateId}`} className="text-link hover:underline">
                   {formatStateWithCountry(data.stateName, data.countryDoubleLetterCode, data.countryTripleLetterCode)}
@@ -246,7 +250,7 @@ export default async function SiteDetailsPage({ params, searchParams }: SiteDeta
           )}
         </Portlet>
 
-        <Portlet heading="Photos">
+        <Portlet heading="Photos" hidden={photoRows.length === 0}>
           <PhotoSummaryTable rows={photoRows} photoRefType={5} />
         </Portlet>
 
@@ -295,7 +299,7 @@ export default async function SiteDetailsPage({ params, searchParams }: SiteDeta
                           {formatDateMMDDYYYY(v.visited)}
                         </span>
                       </td>
-                      <td className="block min-w-0 flex-1 p-0 [&_td.description]:sr-only [&_td.value]:block [&_td.value]:py-0.5 [&_td.value]:text-left [&_tr]:border-0">
+                      <td className="block min-w-0 flex-1 p-0 [&_td.description]:sr-only [&_td.value]:block [&_td.value]:py-0.5 [&_td.value]:text-left [&_tr]:border-0!">
                         <ReportTable>
                           <ReportRow label="Visitors" tone="text">
                             <span className="font-medium">{concatenateNames(v.visitors)}</span>

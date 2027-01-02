@@ -41,8 +41,9 @@ from legacy) remains as the decorative mark on error/not-found pages.
 - Detail rows: label left (muted), value right — values that are DATA
   (names, counts, dates, coordinates, measurements) are semibold dark
   text, and links are underlined teal (D-041, was amber pills); empty
-  values are muted "(no data)" / "(none)" text. A tree's height, girth and
-  crown spread are shown large above its rows, under an amber line.
+  numbers are a muted dash and empty text rows are hidden (D-045). A
+  tree's height, girth and crown spread are shown large above its rows,
+  under an amber line.
 - Tables: `primary` green header row with white text; zebra-subtle rows;
   linked cells in `link` teal.
 - Pill toggles for view switches (Summary/Trip history/Map): active =

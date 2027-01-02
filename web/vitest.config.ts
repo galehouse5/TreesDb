@@ -25,6 +25,7 @@ export default defineConfig({
       // app/ at the time) -- purely additive, doesn't affect any other
       // suite's discovery.
       "app/**/*.test.ts",
+      "components/**/*.test.tsx",
     ],
     // Many suites boot an in-memory PGlite (WASM Postgres) in beforeAll.
     // At full thread parallelism the concurrent WASM boots contend for CPU

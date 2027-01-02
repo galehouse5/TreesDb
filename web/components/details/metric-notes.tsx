@@ -20,7 +20,8 @@ export function RuckerIndexNotes() {
         <strong>RGI5, RGI10, RGI20</strong> (Rucker Girth Index): the same, using the largest girth of each species.
       </p>
       <p>
-        A place needs at least that many species. One without a height or girth counts as zero, which lowers the average.
+        A dash means the place doesn&apos;t have that many species measured yet. A species without a height or girth counts
+        as zero, which lowers the average.
       </p>
     </Notes>
   );
@@ -39,6 +40,7 @@ export function TreeIndexNotes() {
       <p>
         <strong>Champion points</strong>: girth in inches + height in feet + a quarter of the average crown spread in feet.
       </p>
+      <p>A dash means there aren&apos;t enough measurements yet.</p>
     </Notes>
   );
 }

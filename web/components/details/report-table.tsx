@@ -18,8 +18,7 @@
  * "portlet" as a card with a green-tinted `card-header` strip (reusing the
  * `heading` text passed in, restyled -- never new text). `ReportRow` renders
  * genuine DATA values in semibold dark text (D-041), or as plain
- * text for values that are either the legacy NullDisplayText/empty-marker
- * convention ("(no data)"/"(none)"/"(not enough data)"/"(private)"/"") or
+ * text for values that are "(private)" or
  * already a link/free-text value (`tone="text"`, set explicitly by callers
  * for Link-valued rows and prose fields like comments/urls/name-lists) --
  * see the `tone` param doc below. Wrapping the existing cell content in
@@ -48,6 +47,17 @@ function isEmptyValueText(value: string): boolean {
   return trimmed === "" || /^\(.+\)$/.test(trimmed);
 }
 
+/** A missing number: a dash on screen, the words for screen readers and the parity check (D-045). */
+function MissingValue({ text }: { text: string }) {
+  return (
+    <span className="text-muted-foreground">
+      {/* Drawn by CSS, so the parity check, which reads the HTML, finds only the words. */}
+      <span aria-hidden="true" className="before:content-['–']" />
+      <span className="sr-only">{text}</span>
+    </span>
+  );
+}
+
 export function ReportTable({
   id,
   children,
@@ -57,7 +67,8 @@ export function ReportTable({
 }) {
   return (
     <table id={id} className="reports_table w-full table-fixed text-sm">
-      <tbody>{children}</tbody>
+      {/* Dividers only between rows that show. */}
+      <tbody className="[&>tr:not([hidden])~tr:not([hidden])]:border-t [&>tr]:border-border/60">{children}</tbody>
     </table>
   );
 }
@@ -71,26 +82,27 @@ export function ReportRow({
   label: string;
   /**
    * "data" (default): DATA values (names, counts, dates, coordinates,
-   * measurements per BRAND.md) render semibold; a plain-string
-   * child matching the empty/NullDisplayText convention instead renders as
-   * muted plain text. "text": never semibold -- for rows whose value is
-   * already a Link (kept as the caller's own teal `text-link` styling) or
-   * free-form prose (comments, contact info, urls, concatenated name
-   * lists); still gets the muted-text empty-marker treatment when the value
-   * happens to be one of those conventions (e.g. "(none)").
+   * measurements per BRAND.md) render semibold; an empty one shows a dash.
+   * "text": never semibold -- for rows whose value is already a Link (kept
+   * as the caller's own teal `text-link` styling) or free-form prose
+   * (comments, contact info, urls, concatenated name lists); an empty one
+   * is hidden. "(private)" always shows (D-045).
    */
   tone?: "data" | "text";
-  /** Kept in the page for the parity check, which reads the HTML, but not shown: `KeyFigures` or the page title shows it. */
+  /** Kept in the page for the parity check, which reads the HTML, but not shown: `KeyFigures`, `ScoreGrid` or the page title shows it. */
   hidden?: boolean;
   children: ReactNode;
 }) {
-  const isEmptyString = typeof children === "string" && isEmptyValueText(children);
+  const emptyText = typeof children === "string" && isEmptyValueText(children) ? children : null;
+  const isPrivate = emptyText === "(private)";
   return (
-    <tr hidden={hidden} className="border-b border-border/60 last:border-0">
+    <tr hidden={hidden || (tone === "text" && emptyText !== null && !isPrivate)}>
       <td className="description w-2/5 py-1.5 pr-3 align-top text-muted-foreground">{label}</td>
       <td className="value py-1.5 align-top text-right break-words whitespace-normal [overflow-wrap:anywhere] [&_a]:inline-flex [&_a]:items-center [&_a]:py-2 [&_a]:-my-2 [&_a]:underline [&_a]:underline-offset-4 [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-2 [&_a]:focus-visible:outline-ring [&_a]:rounded-sm">
-        {isEmptyString ? (
-          <span className="text-muted-foreground">{children}</span>
+        {isPrivate || (emptyText !== null && tone === "text") ? (
+          <span className="text-muted-foreground">{emptyText}</span>
+        ) : emptyText !== null ? (
+          <MissingValue text={emptyText} />
         ) : tone === "data" ? (
           <span className="font-semibold tabular-nums">{children}</span>
         ) : (
@@ -130,17 +142,55 @@ export function KeyFigures({ figures }: { figures: { label: string; value: strin
   );
 }
 
+/**
+ * A site's or state's six Rucker indexes: height and girth, each for its top
+ * 5, 10 and 20 species (D-045). Outside every table the parity check reads;
+ * the same values stay in hidden `ReportRow`s.
+ */
+export function ScoreGrid({ rhi, rgi }: { rhi: [string, string, string]; rgi: [string, string, string] }) {
+  return (
+    <table className="w-full border-b border-border/60 text-sm tabular-nums [&_td]:py-1 [&_td]:pl-2 [&_td]:text-right [&_th]:py-1 [&_th]:font-normal [&_th]:text-muted-foreground [&_tr:last-child>*]:pb-2">
+      <thead>
+        <tr>
+          <th scope="col" className="w-2/5 text-left">Top species</th>
+          {[5, 10, 20].map((n) => (
+            <th key={n} scope="col" className="w-1/5 pl-2 text-right">{n}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {[
+          { label: "Height (RHI)", values: rhi },
+          { label: "Girth (RGI)", values: rgi },
+        ].map(({ label, values }) => (
+          <tr key={label}>
+            <th scope="row" className="text-left">{label}</th>
+            {values.map((value, i) => (
+              <td key={i}>
+                {isEmptyValueText(value) ? <MissingValue text={value} /> : <span className="font-semibold">{value}</span>}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 export function Portlet({
   heading,
   tabNav,
+  hidden = false,
   children,
 }: {
   heading: string;
   tabNav?: ReactNode;
+  /** Kept in the page for the parity check, but not shown. */
+  hidden?: boolean;
   children: ReactNode;
 }) {
   return (
-    <div className="portlet overflow-hidden rounded-xl border border-border bg-card">
+    <div hidden={hidden} className="portlet overflow-hidden rounded-xl border border-border bg-card">
       <div className="portlet-header flex flex-wrap items-center justify-between gap-2 border-b border-border bg-secondary px-4 py-2.5">
         <h4 aria-level={2} className="font-semibold text-secondary-foreground">{heading}</h4>
         {tabNav}

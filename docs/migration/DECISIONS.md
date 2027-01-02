@@ -591,3 +591,15 @@ made in this plan; the executor appends from D-016 onward.
 - An older measurement of a tree can name a different species; its name rows
   still show.
 - The rows stay in the HTML with `hidden`, because the parity check reads them.
+
+## D-045: Missing numbers are a dash; missing text is hidden
+
+- Date / phase: 2027-01-01, after Phase 4. Chosen by the repo owner from mock-ups.
+- On the detail pages a missing number shows a dash instead of "(no data)" or
+  "(not enough data)". Screen readers still hear the words.
+- Empty comments, ownership contact, ownership type and county rows, and the
+  Photos card when there are no photos, don't show. "(private)" still does.
+- Site and state pages show the six Rucker indexes in a small grid
+  (`ScoreGrid`): height and girth, each for the top 5, 10 and 20 species.
+- All the original rows and words stay in the HTML for the parity check. The dash
+  is drawn by CSS so the check doesn't read it.

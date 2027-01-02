@@ -249,7 +249,7 @@ export default async function TreeDetailsPage({ params }: TreeDetailsPageProps) 
           <TreeIndexNotes />
         </Portlet>
 
-        <div className="space-y-6">
+        <div className="flex flex-col gap-6">
         <Portlet heading="Location">
           <div id="LocationSummary">
             <ReportTable>
@@ -259,8 +259,8 @@ export default async function TreeDetailsPage({ params }: TreeDetailsPageProps) 
                   {data.siteName}
                 </Link>
               </ReportRow>
-              <ReportRow label="Ownership type">{data.ownershipType}</ReportRow>
-              <ReportRow label="County">{data.county}</ReportRow>
+              <ReportRow label="Ownership type" hidden={data.ownershipType === ""}>{data.ownershipType}</ReportRow>
+              <ReportRow label="County" hidden={data.county === ""}>{data.county}</ReportRow>
               <ReportRow label="State" tone="text">
                 <Link href={`/states/${data.stateId}`} className="text-link hover:underline">
                   {formatStateWithCountry(data.stateName, data.countryDoubleLetterCode, data.countryTripleLetterCode)}
@@ -273,7 +273,7 @@ export default async function TreeDetailsPage({ params }: TreeDetailsPageProps) 
           )}
         </Portlet>
 
-        <Portlet heading="Photos">
+        <Portlet heading="Photos" hidden={photoRows.length === 0}>
           <PhotoSummaryTable rows={photoRows} photoRefType={7} />
         </Portlet>
         </div>
